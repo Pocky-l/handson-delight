@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.8.1+1.21.1] - Unreleased
+### Fixed
+- Fabric: the game no longer crashes with [Cooking for Blockheads](https://modrinth.com/mod/cooking-for-blockheads) on a Fabric Loader older than 0.19.4.
+
 ## [1.8.0+1.21.1] - 2026-11-27
 ### New
 - [Twilight's Flavor & Delight](https://modrinth.com/mod/twilight-delight)'s fiery cooking pot is a pot station with a molten broth that glows like lava.

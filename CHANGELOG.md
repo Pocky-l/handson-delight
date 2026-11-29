@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.8.1+1.21.1] - Unreleased
+## [1.8.1+1.21.1] - 2026-11-29
 ### Fixed
 - Fabric: the game no longer crashes with [Cooking for Blockheads](https://modrinth.com/mod/cooking-for-blockheads) on a Fabric Loader older than 0.19.4.
 

@@ -105,6 +105,10 @@ Built on [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis).
   rest in and lay ice in the chest. Rime grows on the zinc, cold mist rolls out, and what has set hops up onto the rack.
   The melt water drips into the pan below, which stops the cold once it is full: fill a bucket from it or tip it out.
   Its book has every recipe with its container, its liquid, ice and the time.
+- **Dough shaping board** of [Extra Delight](https://modrinth.com/mod/extradelight). Flour on the counter, a rolling pin and
+  two cutters: lay the dough in the flour and pick a shape in the book beside it. The pin rolls the dough out wide over the
+  board, the cutter is pressed into it piece by piece and the pieces go to your inventory. One dough a pick, all the dough
+  on the board with Shift; a click on the pin rolls the dough out, a click on the cutters makes the same shape again.
 - **Kettle** of [Farmer's Respite](https://modrinth.com/mod/farmers-respite-unofficial-port). Lift its lid off onto the stove, pour
   a bucket in at the opening and drop the leaves in: they float, soak and sink, giving the water their colour while it
   brews over the fire, with steam rising from the spout. Done, the kettle whistles. Click the spout with a bottle and
@@ -196,7 +200,7 @@ Built on [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis).
 
 [![Sodium](https://raw.githubusercontent.com/Pocky-l/handson-delight/1.21.1/docs/compat/sodium.png)](https://modrinth.com/mod/sodium) ✅ **[Sodium](https://modrinth.com/mod/sodium)** and [![Iris](https://raw.githubusercontent.com/Pocky-l/handson-delight/1.21.1/docs/compat/iris.png)](https://modrinth.com/mod/iris) **[Iris](https://modrinth.com/mod/iris)** (optional) - the stations draw as usual
 
-[![Extra Delight](https://raw.githubusercontent.com/Pocky-l/handson-delight/1.21.1/docs/compat/extra-delight.png)](https://modrinth.com/mod/extradelight) ✅ **[Extra Delight](https://modrinth.com/mod/extradelight)** (optional) - its mixing bowl, vat, melting pot, oven and chiller are stations
+[![Extra Delight](https://raw.githubusercontent.com/Pocky-l/handson-delight/1.21.1/docs/compat/extra-delight.png)](https://modrinth.com/mod/extradelight) ✅ **[Extra Delight](https://modrinth.com/mod/extradelight)** (optional) - its mixing bowl, vat, melting pot, oven, chiller and dough shaping board are stations
 
 [![Create Aeronautics](https://raw.githubusercontent.com/Pocky-l/handson-delight/1.21.1/docs/compat/create-aeronautics.png)](https://modrinth.com/mod/create-aeronautics) ✅ **[Create Aeronautics](https://modrinth.com/mod/create-aeronautics)** (optional) - the stations open on its flying ships and stay with the ship as it flies and turns
 
@@ -217,7 +221,7 @@ How much of each mod's kitchen opens as stations right in the world. A dash mean
 | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/cultural-delights.png" width="20" height="20" align="top"> [Cultural Delights](https://modrinth.com/mod/cultural-delights) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-100.png" width="64" height="8"> 100% | - | ✅ |
 | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/dungeons_delight.png" width="20" height="20" align="top"> [Dungeons Delight](https://modrinth.com/mod/dungeons_delight) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-100.png" width="64" height="8"> 100% | ✅ | ✅ |
 | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/ends-delight.png" width="20" height="20" align="top"> [End's Delight](https://www.curseforge.com/minecraft/mc-mods/ends-delight) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-100.png" width="64" height="8"> 100% | ✅ | ✅ |
-| <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/extradelight.png" width="20" height="20" align="top"> [Extra Delight](https://modrinth.com/mod/extradelight) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-83.png" width="64" height="8"> 83% | - | ✅ |
+| <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/extradelight.png" width="20" height="20" align="top"> [Extra Delight](https://modrinth.com/mod/extradelight) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-100.png" width="64" height="8"> 100% | - | ✅ |
 | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/farmers-respite.png" width="20" height="20" align="top"> [Farmer's Respite](https://modrinth.com/mod/farmers-respite) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-100.png" width="64" height="8"> 100% | ✅ | ✅ |
 | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/farmers-spell.png" width="20" height="20" align="top"> [Farmer's Spell 'n Spell Book](https://modrinth.com/mod/farmers-spell) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-100.png" width="64" height="8"> 100% | ✅ | ✅ |
 | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/gensokyo-delight-youkais-feasts.png" width="20" height="20" align="top"> [Gensokyo Delight: Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-100.png" width="64" height="8"> 100% | ✅ | ✅ |

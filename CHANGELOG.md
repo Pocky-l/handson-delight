@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.9.0+1.21.1] - Unreleased
+### New
+- [Extra Delight](https://modrinth.com/mod/extradelight)'s dough shaping board is a station: the rolling pin rolls the dough out, the cutter is pressed into it piece by piece, and the shapes are picked in the book beside it. One dough a pick, all the dough on the board with Shift.
+
+### Fixed
+- At the skillet and every other station, the row of your inventory no longer disappears when nothing you carry can be used there: one empty slot stays in its place.
+- On the cutting board, the last layer of a dish no longer stays behind and vanishes when the dish is made: every layer sinks into it.
+- Needs [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.22.
+
 ## [1.8.1+1.21.1] - 2026-11-29
 ### Fixed
 - Fabric: the game no longer crashes with [Cooking for Blockheads](https://modrinth.com/mod/cooking-for-blockheads) on a Fabric Loader older than 0.19.4.

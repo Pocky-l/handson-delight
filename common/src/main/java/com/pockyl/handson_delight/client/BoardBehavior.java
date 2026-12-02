@@ -486,7 +486,9 @@ public final class BoardBehavior implements StationBehavior {
             });
         }
         float lastLanded = landing > 0 ? (landing - 1) * LAYER_STAGGER + PLAYER_LAND_TIME : 0.0F;
-        if (!layers.isEmpty()) {
+        // While the layers turn into their dish they are the animation's: the state can still show the layers before the last one
+        // went on (the dish's word comes before the state), and the last one would never sink.
+        if (!layers.isEmpty() && Float.isNaN(melting)) {
             lastLayers.clear();
             layers.forEach(layer -> lastLayers.add(layer.copy()));
         }

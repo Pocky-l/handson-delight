@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.7.2+1.20.1] - Unreleased
+### Fixed
+- At the skillet and every other station, the row of your inventory no longer disappears when nothing you carry can be used there: one empty slot stays in its place.
+- On the cutting board, the last layer of a dish no longer stays behind and vanishes when the dish is made: every layer sinks into it.
+- Needs [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.22.
+
 ## [1.7.1+1.20.1] - 2026-11-27
 ### Fixed
 - A steamer rack put with Shift on [Gensokyo Delight: Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts)' steamer now sits on the pot or the tower instead of floating over it.

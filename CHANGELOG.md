@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.7.1+1.21.11] - Unreleased
+### Fixed
+- On the cutting board, the last layer of a dish no longer stays behind and vanishes when the dish is made: every layer sinks into it.
+
 ## [1.7.0+1.21.11] - 2026-11-27
 ### New
 - [Cooking for Blockheads](https://modrinth.com/mod/cooking-for-blockheads)'s oven is a station: food bakes on its rack, fuel goes in at the fire and a skillet or pot stands on its burners.

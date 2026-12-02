@@ -8,6 +8,7 @@ import com.pockyl.diegesis.api.client.DiegesisClient;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.client.LiquidLook;
 import com.pockyl.diegesis.api.client.ParticleStyle;
+import com.pockyl.handson_delight.HandsOnConfig;
 import com.pockyl.handson_delight.HandsOnDelight;
 import com.pockyl.handson_delight.assembly.BoardDishes;
 import com.pockyl.handson_delight.station.BasinStation;
@@ -29,6 +30,7 @@ import com.pockyl.handson_delight.station.StoveStation;
 import com.pockyl.handson_delight.station.SteamerStation;
 import com.pockyl.handson_delight.station.VatLogic;
 import com.pockyl.handson_delight.station.VatStation;
+import com.pockyl.handson_delight.station.DoughShapingStation;
 import com.pockyl.handson_delight.station.EdVatStation;
 import com.pockyl.handson_delight.station.YoukaiPotStation;
 
@@ -80,6 +82,11 @@ public final class HandsOnDelightClient {
         // What has melted in the melting pot (chocolate syrup, marshmallow fluff), coloured by the code; thick, so that it moves slowly.
         DiegesisClient.registerLiquid(MeltingPotLogic.MELTED_LIQUID, LiquidLook.of(0xF0FFFFFF).thick(0.8F));
         DiegesisClient.registerBehavior(ChillerStation.ID, ChillerBehavior::new);
+        // Extra Delight's dough shaping board is worked through that block's own menu: the client's own station, registered here.
+        if (HandsOnConfig.doughShaping()) {
+            DoughShapingStation.register();
+        }
+        DiegesisClient.registerBehavior(DoughShapingStation.ID, DoughShapingBehavior::new);
         // What sets in the chiller (syrup, milk, cream, juice), coloured by the code and thick; and the melt water in its drip pan.
         DiegesisClient.registerLiquid(ChillerLogic.SYRUP_LIQUID, LiquidLook.of(0xF4FFFFFF).thick(0.8F));
         DiegesisClient.registerLiquid(ChillerLogic.MELT_WATER_LIQUID, LiquidLook.of(0xB04A7FE0));

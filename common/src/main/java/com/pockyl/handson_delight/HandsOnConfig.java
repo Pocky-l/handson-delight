@@ -50,6 +50,8 @@ public final class HandsOnConfig {
             "mixing_bowl: Extra Delight's mixing bowl as a station, when that mod is there. Off, it keeps its own menu.",
             "ed_vat: Extra Delight's vat as a station, when that mod is there. Off, it keeps its own menu. It keeps its own",
             "  aging times. On, it also ages with no containers in it and keeps what it made to be drawn into them.",
+            "dough_shaping: Extra Delight's dough shaping board as a station, when that mod is there. Off, it keeps its own",
+            "  menu. Each player's own: read on their client.",
             "cask: Hearth and Harvest's cask as a station, when that mod is there. Off, it keeps its own menu. It keeps its own",
             "  aging times (faster in the dark).",
             "youkai_hints: Youkai's Feasts' squares on the right of the screen while one of its blocks is looked at (what it",
@@ -90,6 +92,7 @@ public final class HandsOnConfig {
     private static boolean youkaiHints = false;
     private static boolean mixingBowl = true;
     private static boolean edVat = true;
+    private static boolean doughShaping = true;
     private static boolean cask = true;
     private static boolean removeCraftingRecipes = true;
     private static boolean stirringRequired = true;
@@ -135,6 +138,7 @@ public final class HandsOnConfig {
         youkaiHints = read(values, "youkai_hints", youkaiHints);
         mixingBowl = read(values, "mixing_bowl", mixingBowl);
         edVat = read(values, "ed_vat", edVat);
+        doughShaping = read(values, "dough_shaping", doughShaping);
         cask = read(values, "cask", cask);
         removeCraftingRecipes = read(values, "remove_crafting_recipes", removeCraftingRecipes);
         stirringRequired = read(values, "stirring_required", stirringRequired);
@@ -224,6 +228,11 @@ public final class HandsOnConfig {
     /** Extra Delight's vat as a station; with it, its recipes also age without their containers (they are drawn into them after). */
     public static boolean edVat() {
         return edVat;
+    }
+
+    /** Extra Delight's dough shaping board as a station: it works through that block's own menu, so each client decides for itself. */
+    public static boolean doughShaping() {
+        return doughShaping;
     }
 
     public static boolean meltingPot() {

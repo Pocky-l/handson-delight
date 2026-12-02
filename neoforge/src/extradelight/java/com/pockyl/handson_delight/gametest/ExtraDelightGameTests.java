@@ -164,4 +164,19 @@ public final class ExtraDelightGameTests {
     public static void aFullPanStopsTheColdUntilItIsEmptied(GameTestHelper helper) {
         ChillerTests.aFullPanStopsTheColdUntilItIsEmptied(helper);
     }
+
+    @GameTest(template = "empty")
+    public static void theDoughBoardReadsItsShapes(GameTestHelper helper) {
+        DoughShapingTests.theDoughBoardReadsItsShapes(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void everyShapeIsCutThroughTheBoardsMenu(GameTestHelper helper) {
+        DoughShapingTests.everyShapeIsCutThroughTheBoardsMenu(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void nothingIsCutWithoutRoomAndTheDoughComesBack(GameTestHelper helper) {
+        DoughShapingTests.nothingIsCutWithoutRoomAndTheDoughComesBack(helper);
+    }
 }

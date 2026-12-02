@@ -1,5 +1,6 @@
 package com.pockyl.handson_delight.client;
 
+import it.unimi.dsi.fastutil.floats.FloatConsumer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
@@ -690,6 +691,97 @@ final class KitchenMotions {
             node.setVisible(false);
             node.rotateTo(0.0F, 0.0F, 0.0F, 0.0F);
             node.scaleTo(scale, 0.0F);
+        }
+    }
+
+    /**
+     * A rolling pin worked over dough: taken from where it lies to the dough, rolled across it and back, and laid where it lay. The
+     * dough hears how far it is rolled out, 0 to 1, as the pin goes over it, and each pass is told as it starts. Places are the
+     * pin's moves from its own place in the scene, as {@code NodeView.moveTo} takes them.
+     */
+    static final class Roll extends Motion {
+        private static final float COME = 0.14F;
+        private static final float PASS = 0.16F;
+        private static final float AWAY = 0.16F;
+
+        private final NodeView pin;
+        private final Vector3f lies;
+        private final Vector3f middle;
+        private final Vector3f reach;
+        private final int passes;
+        private final FloatConsumer rolled;
+        private final Runnable onPass;
+        private int told;
+        private boolean done;
+
+        /**
+         * @param pin    the pin's node, lying at {@code lies}
+         * @param middle the pin resting on the middle of the dough
+         * @param reach  from the middle to the end of a pass; the pin starts at that end and crosses to the one opposite
+         * @param passes how many times it crosses the dough
+         * @param rolled hears how far the dough is rolled out, 0 to 1
+         * @param onPass runs as each pass starts
+         */
+        Roll(NodeView pin, Vector3f lies, Vector3f middle, Vector3f reach, int passes, FloatConsumer rolled, Runnable onPass) {
+            this.pin = pin;
+            this.lies = new Vector3f(lies);
+            this.middle = new Vector3f(middle);
+            this.reach = new Vector3f(reach);
+            this.passes = Math.max(1, passes);
+            this.rolled = rolled;
+            this.onPass = onPass;
+        }
+
+        /** Seconds from the start until the dough is rolled out. */
+        static float rolledAfter(int passes) {
+            return COME + Math.max(1, passes) * PASS;
+        }
+
+        @Override
+        boolean frame(StationView view, float dt) {
+            age += dt;
+            if (age < COME) {
+                place(end(1.0F), smooth(age / COME));
+                return true;
+            }
+            float t = age - COME;
+            if (t < passes * PASS) {
+                int pass = Math.min(passes - 1, (int) (t / PASS));
+                if (told <= pass) {
+                    told = pass + 1;
+                    onPass.run();
+                }
+                float k = smooth((t - pass * PASS) / PASS);
+                // The first pass goes from the near end across, the next one comes back.
+                float side = pass % 2 == 0 ? 1.0F - 2.0F * k : 2.0F * k - 1.0F;
+                Vector3f at = end(side);
+                pin.moveTo(at.x, at.y, at.z, 0.0F);
+                rolled.accept((pass + k) / passes);
+                return true;
+            }
+            if (!done) {
+                done = true;
+                rolled.accept(1.0F);
+            }
+            float away = (t - passes * PASS) / AWAY;
+            place(end(passes % 2 == 0 ? 1.0F : -1.0F), 1.0F - smooth(away));
+            return away < 1.0F;
+        }
+
+        /** The pin over the dough, {@code side} of the way from its middle to the end of a pass. */
+        private Vector3f end(float side) {
+            return new Vector3f(reach).mul(side).add(middle);
+        }
+
+        /** Between where it lies and {@code over} the dough: 0 lying, 1 there. */
+        private void place(Vector3f over, float share) {
+            Vector3f at = new Vector3f(lies).lerp(over, share);
+            pin.moveTo(at.x, at.y, at.z, 0.0F);
+        }
+
+        @Override
+        void stop() {
+            pin.moveTo(lies.x, lies.y, lies.z, 0.0F);
         }
     }
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.7.1+26.2] - Unreleased
+### Fixed
+- On the cutting board, the last layer of a dish no longer stays behind and vanishes when the dish is made: every layer sinks into it.
+
 ## [1.7.0+26.2] - 2026-11-28
 ### New
 - Minecraft 26.2, on Fabric with [Farmer's Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated): everything of 1.7.0 on 26.3, [Cultural Delights](https://modrinth.com/mod/cultural-delights)' oven and vat, [Chopper's Delight](https://modrinth.com/mod/choppers-delight)'s decorated board and [Cooking for Blockheads](https://modrinth.com/mod/cooking-for-blockheads)' oven included.

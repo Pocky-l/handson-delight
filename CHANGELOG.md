@@ -4,6 +4,7 @@
 ### Fixed
 - At the skillet and every other station, the row of your inventory no longer disappears when nothing you carry can be used there: one empty slot stays in its place.
 - On the cutting board, the last layer of a dish no longer stays behind and vanishes when the dish is made: every layer sinks into it.
+- The game no longer crashes when you pour into [Brewin' and Chewin'](https://modrinth.com/mod/brewin-and-chewin)'s keg or draw a drink from it at the station with Brewin' and Chewin' 3.0 or 3.1.
 - Needs [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.22.
 
 ## [1.7.1+1.20.1] - 2026-11-27

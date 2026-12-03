@@ -92,7 +92,9 @@ abstract class KegMixin implements KitchenKeg {
 
     @Override
     public List<ItemStack> handson$use(ItemStack held, int most, boolean creative) {
-        return handson$self().extractInWorld(held, most, creative);
+        // The form with the keg as its first argument is in every 1.20.1 build (3.0.0 on); the one without it only since 3.2.0, which
+        // turned the first into a call of the second. Calling the newer one crashed the game at the first pour or tap on 3.0-3.1.
+        return handson$self().extractInWorld(handson$self(), held, most, creative);
     }
 
     @Override

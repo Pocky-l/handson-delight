@@ -834,6 +834,11 @@ public final class ModGameTests {
         YoukaiKettleTests.youkaiBlackTeaBoilsBrewsAndIsPoured(helper);
     }
 
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void youkaiSakuraHoneyTeaIsPoured(GameTestHelper helper) {
+        YoukaiKettleTests.youkaiSakuraHoneyTeaIsPoured(helper);
+    }
+
     @GameTest(template = "empty")
     public static void youkaiKettleReadsItsRecipes(GameTestHelper helper) {
         YoukaiKettleTests.youkaiKettleReadsItsRecipes(helper);

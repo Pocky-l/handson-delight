@@ -238,6 +238,56 @@ public final class YoukaiKettleTests {
         });
     }
 
+    /**
+     * Sakura honey tea (CurseForge #100049555): two cherry leaves and a honey bottle steep in the water; the tea is poured into a glass
+     * bottle at the spout, from the hand and from the inventory, as black tea is.
+     */
+    public static void youkaiSakuraHoneyTeaIsPoured(GameTestHelper helper) {
+        Setup setup = kettle(helper, true);
+        if (setup == null) {
+            return;
+        }
+        Player player = helper.makeMockPlayer();
+        lid(setup, player, true);
+        pourWater(setup, player);
+        List<ItemStack> parts = List.of(new ItemStack(Items.CHERRY_LEAVES), new ItemStack(Items.CHERRY_LEAVES), new ItemStack(Items.HONEY_BOTTLE));
+        for (int slot = 0; slot < parts.size(); slot++) {
+            helper.assertTrue(setup.logic.mayPlace(setup.station, player, SlotRef.of(KettleStation.INGREDIENTS, slot), parts.get(slot)),
+                    parts.get(slot) + " goes in");
+            setup.station.state().setItem(SlotRef.of(KettleStation.INGREDIENTS, slot), parts.get(slot).copy());
+            setup.logic.onSlotChanged(setup.station, SlotRef.of(KettleStation.INGREDIENTS, slot));
+        }
+        setup.kettle.handson$data().set(2, 999);
+        helper.runAfterDelay(6, () -> {
+            helper.assertTrue(setup.kettle.handson$data().get(0) > 0, "sakura honey tea brews in boiling water");
+            setup.kettle.handson$data().set(0, setup.kettle.handson$data().get(1) - 2);
+        });
+        helper.runAfterDelay(12, () -> {
+            String inside = BuiltInRegistries.FLUID.getKey(setup.kettle.handson$fluid()) + " " + setup.kettle.handson$amount() + " mB, slots "
+                    + setup.kettle.handson$getItem(0) + " " + setup.kettle.handson$getItem(1) + " " + setup.kettle.handson$getItem(2) + " "
+                    + setup.kettle.handson$getItem(3);
+            helper.assertTrue(BuiltInRegistries.FLUID.getKey(setup.kettle.handson$fluid()).equals(Youkai.id("sakura_honey_tea")),
+                    "the water became sakura honey tea, got " + inside);
+            Item tea = setup.kettle.handson$drinkOf(setup.kettle.handson$fluid()).getItem();
+            helper.assertTrue(tea != Items.AIR, "sakura honey tea has a drink");
+            setup.logic.tick(setup.station);
+            player.inventoryMenu.setCarried(new ItemStack(Items.GLASS_BOTTLE, 2));
+            helper.assertTrue(setup.kettle.handson$canServe(player.inventoryMenu.getCarried()), "a bottle fills at the spout: " + inside);
+            setup.logic.onCustomAction(setup.station, player, KettleStation.ACTION_USE, at(KettleStation.SPOUT, false));
+            helper.assertTrue(player.getInventory().countItem(tea) == 1, "one sakura honey tea from the hand's bottle: " + inside
+                    + ", hand " + player.inventoryMenu.getCarried());
+            player.inventoryMenu.setCarried(ItemStack.EMPTY);
+            player.getInventory().setItem(5, new ItemStack(Items.GLASS_BOTTLE, 5));
+            helper.assertTrue(KettleLogic.containerSlot(setup.kettle, player.getInventory()) == 5, "an empty hand is offered the bottles");
+            CompoundTag offered = at(KettleStation.SPOUT, false);
+            offered.putBoolean(KettleStation.FROM_INVENTORY, true);
+            setup.logic.onCustomAction(setup.station, player, KettleStation.ACTION_USE, offered);
+            helper.assertTrue(player.getInventory().countItem(tea) == 2, "a second one from the inventory's bottles, got "
+                    + player.getInventory().countItem(tea) + ", " + setup.kettle.handson$amount() + " mB left");
+            helper.succeed();
+        });
+    }
+
     /** Its recipes are read as the kettle brews them: a full kettle of water, four of a leaf, the tea it becomes. */
     public static void youkaiKettleReadsItsRecipes(GameTestHelper helper) {
         Setup setup = kettle(helper, false);

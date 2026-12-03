@@ -93,6 +93,13 @@ public final class KettleBehavior implements StationBehavior {
      */
     private static final Vector3f POUR_WAY = new Vector3f(-1.0F, 0.0F, 1.0F).normalize();
     /**
+     * Where a cup brought on the cursor is filled at the spout: wherever on the kettle a player brings it, not only the spout's few
+     * pixels (CurseForge #100049555: a bottle dragged onto the kettle did nothing). The lid stays the lid.
+     */
+    private static final List<String> CUP_AT = List.of("spout", "body_north", "body_south", "body_west", "body_east", "handle", "mouth", "drink");
+    /** Where an empty hand pours into the cup offered under the spout: the spout itself, or the kettle taken by its body or handle. */
+    private static final List<String> OFFER_AT = List.of("spout", "body_north", "body_south", "body_west", "body_east", "handle");
+    /**
      * The lid: lifted clear of the rim, slid out under the handle to the cook's right and set down on its edge, leaning on the kettle's
      * side, its bottom edge on the stove (its own origin is the middle of its underside). Seconds each way; points in the kettle's frame.
      */
@@ -299,7 +306,8 @@ public final class KettleBehavior implements StationBehavior {
             toggleLid(view);
         } else if (event instanceof SceneEvent.Click click && click.node().equals("book_open")) {
             book.click(view, click.button());
-        } else if (event instanceof SceneEvent.Click click && click.node().equals("spout") && click.button() == 0 && !offered.isEmpty()) {
+        } else if (event instanceof SceneEvent.Click click && OFFER_AT.contains(click.node()) && click.button() <= 1 && !offered.isEmpty()) {
+            // Either button: a right click is how a player uses a bottle in the world.
             boolean all = Screen.hasShiftDown();
             pourOut(view, offered, false, all);
             CompoundTag how = new CompoundTag();
@@ -327,7 +335,10 @@ public final class KettleBehavior implements StationBehavior {
         return "book_open".equals(node) && book.scroll(amount);
     }
 
-    /** A cup clicked on the spout fills; a bucket or a drink clicked on the opening pours in; the book and the lid take their clicks. */
+    /**
+     * A cup clicked on the kettle (its spout, body, handle or opening) fills at the spout; a bucket or a drink clicked on the opening
+     * pours in; the book and the lid take their clicks.
+     */
     @Override
     public boolean onItemClick(StationView view, String node, ItemStack stack, int button, boolean shift) {
         if ("book_open".equals(node)) {
@@ -342,8 +353,8 @@ public final class KettleBehavior implements StationBehavior {
         if (kettle == null) {
             return false;
         }
-        boolean spout = "spout".equals(node) && kettle.handson$canServe(stack);
         boolean in = ("mouth".equals(node) || "drink".equals(node)) && kettle.handson$canPour(stack);
+        boolean spout = !in && CUP_AT.contains(node) && kettle.handson$canServe(stack) && ("spout".equals(node) || !kettle.handson$dropsIn(stack));
         if (!spout && !in) {
             return "mouth".equals(node) && kettle.handson$perSlot() > 1 && FullZone.offer(view, KettleStation.INGREDIENTS, stack, button);
         }
@@ -929,7 +940,7 @@ public final class KettleBehavior implements StationBehavior {
         NodeView node = view.node("offer").orElse(null);
         LocalPlayer player = Minecraft.getInstance().player;
         KitchenKettle kettle = kettle(view);
-        boolean hovered = view.node("spout").map(NodeView::isHovered).orElse(false);
+        boolean hovered = OFFER_AT.stream().anyMatch(id -> view.node(id).map(NodeView::isHovered).orElse(false));
         if (node == null || player == null || kettle == null || !inUse || !view.isFocused() || !hovered
                 || !player.inventoryMenu.getCarried().isEmpty() || cups.busy()) {
             if (node != null) {

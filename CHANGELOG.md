@@ -5,6 +5,7 @@
 - At the skillet and every other station, the row of your inventory no longer disappears when nothing you carry can be used there: one empty slot stays in its place.
 - On the cutting board, the last layer of a dish no longer stays behind and vanishes when the dish is made: every layer sinks into it.
 - The game no longer crashes when you pour into [Brewin' and Chewin'](https://modrinth.com/mod/brewin-and-chewin)'s keg or draw a drink from it at the station with Brewin' and Chewin' 3.0 or 3.1.
+- At the kettles of [Gensokyo Delight: Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts) and [Farmer's Respite](https://modrinth.com/mod/farmers-respite), a bottle or cup now also fills when you bring it to the kettle's sides or into its open top, and at Youkai's Feasts' kettle to its handle. With an empty hand, the cup offered under the spout also fills with a right click, or when you click the kettle's side or handle.
 - Needs [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.22.
 
 ## [1.7.1+1.20.1] - 2026-11-27

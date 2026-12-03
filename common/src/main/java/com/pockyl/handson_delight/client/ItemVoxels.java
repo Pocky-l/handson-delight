@@ -18,10 +18,13 @@ import org.joml.Vector3f;
 import com.pockyl.diegesis.api.client.MeshShape;
 import com.pockyl.handson_delight.mixin.SpriteContentsAccessor;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.IntBinaryOperator;
 
 /**
  * An item lying flat, built from its icon's pixels as one pixel thick voxels, so that a knife can cut it where it came down: the
@@ -367,6 +370,182 @@ final class ItemVoxels {
             }
         }
         return shape.build();
+    }
+
+    /**
+     * The icon {@code size} pixels across at its longest side, lying flat as a slab {@code thick} pixels high: dough rolled out, a
+     * piece cut from it. Pixels for which {@code cut} says true are left out (a hole where a piece was cut), with walls round them.
+     */
+    static MeshShape slab(Icon icon, float size, float thick, IntBinaryOperator cut) {
+        int width = icon.width();
+        int height = icon.height();
+        float pixel = icon.pixel(size);
+        MeshShape.Builder shape = MeshShape.builder();
+        for (int row = 0; row < height; row++) {
+            for (int column = 0; column < width; column++) {
+                if (!kept(icon, cut, column, row)) {
+                    continue;
+                }
+                float left = (width / 2.0F - column) * pixel;
+                float right = left - pixel;
+                float far = (height / 2.0F - row) * pixel;
+                float near = far - pixel;
+                float u0 = (float) column / width;
+                float u1 = (float) (column + 1) / width;
+                float vFar = (float) row / height;
+                float vNear = (float) (row + 1) / height;
+                shape.corner(right, thick, near, u1, vNear, 0, 1, 0).corner(right, thick, far, u1, vFar, 0, 1, 0)
+                        .corner(left, thick, far, u0, vFar, 0, 1, 0).corner(left, thick, near, u0, vNear, 0, 1, 0);
+                float u = (column + 0.5F) / width;
+                float v = (row + 0.5F) / height;
+                if (!kept(icon, cut, column - 1, row)) {
+                    side(shape, new Vector3f(left, 0, near), new Vector3f(left, thick, near), new Vector3f(left, thick, far),
+                            new Vector3f(left, 0, far), 1, 0, 0, u, v);
+                }
+                if (!kept(icon, cut, column + 1, row)) {
+                    side(shape, new Vector3f(right, 0, near), new Vector3f(right, thick, near), new Vector3f(right, thick, far),
+                            new Vector3f(right, 0, far), -1, 0, 0, u, v);
+                }
+                if (!kept(icon, cut, column, row - 1)) {
+                    side(shape, new Vector3f(left, 0, far), new Vector3f(left, thick, far), new Vector3f(right, thick, far),
+                            new Vector3f(right, 0, far), 0, 0, 1, u, v);
+                }
+                if (!kept(icon, cut, column, row + 1)) {
+                    side(shape, new Vector3f(left, 0, near), new Vector3f(left, thick, near), new Vector3f(right, thick, near),
+                            new Vector3f(right, 0, near), 0, 0, -1, u, v);
+                }
+            }
+        }
+        return shape.build();
+    }
+
+    /**
+     * Dough being rolled out, {@code size} pixels across and {@code thick} high, one pixel of it per pixel of the dough's icon. Not
+     * rolled at all ({@code rolled} 0) it is the item itself lying flat: the icon's own outline and pixels. As it is rolled the picture
+     * spreads until it fills the sheet, and the outline turns into the rounder, squarer one of a sheet rolled to and fro (from half
+     * way); from there the icon's darkest pixels (its outline and shading, which would grow into a dark rim) give way to its body
+     * colours laid smooth. Pixels for which {@code cut} gives non-zero are left out, with walls round them.
+     */
+    static MeshShape rolled(Icon dough, float size, float thick, float rolled, IntBinaryOperator cut) {
+        int across = Math.max(dough.width(), dough.height());
+        int[] bounds = dough.bounds();
+        if (bounds[1] < bounds[0]) {
+            bounds = new int[] {0, dough.width() - 1, 0, dough.height() - 1};
+        }
+        int[] body = innerPixels(dough);
+        int darkest = brightness(dough.colors()[body[0]]);
+        float spread = Math.min(1.0F, rolled * 2.0F);
+        float square = 2.0F + 8.0F * Math.max(0.0F, rolled - 0.5F);
+        float pixel = size / across;
+        boolean[] kept = new boolean[across * across];
+        int[] source = new int[across * across];
+        for (int row = 0; row < across; row++) {
+            for (int column = 0; column < across; column++) {
+                // Where this pixel of the sheet takes its colour in the icon: itself, spreading to the icon's drawn part over the sheet.
+                float stretchedColumn = bounds[0] + (column + 0.5F) / across * (bounds[1] - bounds[0] + 1) - 0.5F;
+                float stretchedRow = bounds[2] + (row + 0.5F) / across * (bounds[3] - bounds[2] + 1) - 0.5F;
+                int fromColumn = Math.round(Mth.lerp(spread, column, stretchedColumn));
+                int fromRow = Math.round(Mth.lerp(spread, row, stretchedRow));
+                boolean inside;
+                if (rolled < 0.5F) {
+                    inside = dough.solid(fromColumn, fromRow);
+                } else {
+                    float x = Math.abs((column + 0.5F) / across * 2.0F - 1.0F);
+                    float z = Math.abs((row + 0.5F) / across * 2.0F - 1.0F);
+                    float edge = 1.0F - 0.1F * ((column * 7 + row * 13) % 5) / 4.0F;
+                    inside = Math.pow(x, square) + Math.pow(z, square) <= edge;
+                }
+                int index = row * across + column;
+                kept[index] = inside && (cut == null || cut.applyAsInt(column, row) == 0);
+                int own = fromRow * dough.width() + fromColumn;
+                boolean usable = dough.solid(fromColumn, fromRow)
+                        && (rolled < 0.5F || brightness(dough.colors()[own]) > darkest);
+                source[index] = usable ? own : body[smooth(body.length, across, column, row)];
+            }
+        }
+        MeshShape.Builder shape = MeshShape.builder();
+        for (int row = 0; row < across; row++) {
+            for (int column = 0; column < across; column++) {
+                if (!kept[row * across + column]) {
+                    continue;
+                }
+                int from = source[row * across + column];
+                float u = (from % dough.width() + 0.5F) / dough.width();
+                float v = (from / dough.width() + 0.5F) / dough.height();
+                float left = (across / 2.0F - column) * pixel;
+                float right = left - pixel;
+                float far = (across / 2.0F - row) * pixel;
+                float near = far - pixel;
+                shape.corner(right, thick, near, u, v, 0, 1, 0).corner(right, thick, far, u, v, 0, 1, 0)
+                        .corner(left, thick, far, u, v, 0, 1, 0).corner(left, thick, near, u, v, 0, 1, 0);
+                if (column == 0 || !kept[row * across + column - 1]) {
+                    side(shape, new Vector3f(left, 0, near), new Vector3f(left, thick, near), new Vector3f(left, thick, far),
+                            new Vector3f(left, 0, far), 1, 0, 0, u, v);
+                }
+                if (column == across - 1 || !kept[row * across + column + 1]) {
+                    side(shape, new Vector3f(right, 0, near), new Vector3f(right, thick, near), new Vector3f(right, thick, far),
+                            new Vector3f(right, 0, far), -1, 0, 0, u, v);
+                }
+                if (row == 0 || !kept[(row - 1) * across + column]) {
+                    side(shape, new Vector3f(left, 0, far), new Vector3f(left, thick, far), new Vector3f(right, thick, far),
+                            new Vector3f(right, 0, far), 0, 0, 1, u, v);
+                }
+                if (row == across - 1 || !kept[(row + 1) * across + column]) {
+                    side(shape, new Vector3f(left, 0, near), new Vector3f(left, thick, near), new Vector3f(right, thick, near),
+                            new Vector3f(right, 0, near), 0, 0, -1, u, v);
+                }
+            }
+        }
+        return shape.build();
+    }
+
+    /**
+     * The icon's pixels inside its outline (solid with all four neighbours solid), darkest first, as row * width + column, without
+     * the darkest third (shading and outline): the dough's own body colours. All solid ones if it has no inside.
+     */
+    private static int[] innerPixels(Icon icon) {
+        List<Integer> inner = new ArrayList<>();
+        List<Integer> solid = new ArrayList<>();
+        for (int row = 0; row < icon.height(); row++) {
+            for (int column = 0; column < icon.width(); column++) {
+                if (!icon.solid(column, row)) {
+                    continue;
+                }
+                solid.add(row * icon.width() + column);
+                if (icon.solid(column - 1, row) && icon.solid(column + 1, row) && icon.solid(column, row - 1)
+                        && icon.solid(column, row + 1)) {
+                    inner.add(row * icon.width() + column);
+                }
+            }
+        }
+        List<Integer> from = inner.isEmpty() ? solid : inner;
+        if (from.isEmpty()) {
+            return new int[] {0};
+        }
+        from.sort(Comparator.comparingInt(index -> brightness(icon.colors()[index])));
+        return from.subList(from.size() / 3, from.size()).stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    private static int brightness(int argb) {
+        return (argb >> 16 & 0xFF) * 3 + (argb >> 8 & 0xFF) * 6 + (argb & 0xFF);
+    }
+
+    /**
+     * Which of {@code count} colours, darkest first, a sheet pixel takes: light in the middle, darker towards the rim, with two slow
+     * waves across it, so neighbours differ little and the dough reads smooth.
+     */
+    private static int smooth(int count, int across, int column, int row) {
+        float x = (column + 0.5F) / across * 2.0F - 1.0F;
+        float z = (row + 0.5F) / across * 2.0F - 1.0F;
+        float middle = 1.0F - 0.45F * (x * x + z * z);
+        float waves = 0.08F * Mth.sin(x * 2.3F + z * 1.1F + 0.7F) + 0.06F * Mth.sin(z * 2.9F - x * 0.8F);
+        float light = Mth.clamp(middle + waves, 0.0F, 1.0F);
+        return Mth.clamp(Math.round(light * (count - 1)), 0, count - 1);
+    }
+
+    /** A pixel of a slab that is drawn: solid in the icon and not cut out ({@code cut} gives non-zero for a cut one). */
+    private static boolean kept(Icon icon, IntBinaryOperator cut, int column, int row) {
+        return icon.solid(column, row) && (cut == null || cut.applyAsInt(column, row) == 0);
     }
 
     /** Drizzled lines: a line every so many rows of the icon, zigzagging this many rows up and down every so many columns. */

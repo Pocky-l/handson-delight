@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/Pocky-l/diegesis/main/docs/schema/scene.schema.json",
-  "$comment": "Extra Delight's dough shaping board: flour dusted on the counter, a rolling pin and two cutters, a block 4 px high with no block entity. The scene is that block taken apart (it is hidden while somebody works at it): flour, pin, the cutter lying flat (11, 5) and the one on its edge (6, 4) are its own elements, each a model of its own put back where the block has it, so that the pin and a cutter can move. The camera stands to the board as the cutting board's to its board, the book at the same place on the screen. DoughShapingBehavior clears the board on coming: the pin goes aside to the back, the flat cutter into the front corner (13.2, 2.8), and the one on its edge, which stands in the dough's way, off the board to the cook until they leave. input is the dough's slot in the middle of the flour (7, 7); it draws nothing itself: dough shows the dough, a lump 4 px across that the pin rolls out to a sheet of 12, all the flour between the pin and the board's front, while the slot keeps the lump's box (the sheet would take the clicks meant for the cutter); the flat cutter, lifted while the pin passes under it, is pressed into it. pin has the box of the pin lying straight, as it lies while the board is worked; pin_wood is the block's pin, which lies askew until the cook takes it. The cutters are frames of thin walls, so the flat one has a box (a click in a frame's middle would pass through it); the other one is not on the board while it is worked and takes no clicks. piece_0..3 are the pieces just cut, lying where the cutter was pressed until they spring up.",
+  "$comment": "Extra Delight's dough shaping board: flour dusted on the counter, a rolling pin and two cutters, a block 4 px high with no block entity; this mod shows it in the world without the cutter standing on its edge (pot_pack blockstate of these parts), so the scene has one cutter too. The scene is that block taken apart (it is hidden while somebody works at it): flour, pin and the cutter lying flat (11, 5) are its own elements, each a model of its own put back where the block has it, so that the pin and the cutter can move. The camera stands to the board as the cutting board's to its board, the book at the same place on the screen. DoughShapingBehavior clears the board on coming: the pin goes aside to the back, the cutter into the front corner (13.2, 2.8). input is the dough's slot in the middle of the flour (7, 7); it draws nothing itself: dough shows the dough, built from its icon's pixels, a lump 6 px across and 1.5 high that the cook rolls out with the pin to a sheet of 12, 0.6 high, while the slot keeps the lump's box. pin and cutter take strokes: the pin is pushed to and fro by the hand, the cutter carried and pressed into the sheet at a grid of nine places; each piece's shape is cut out of the sheet. pin has the box of the pin lying straight; pin_wood is the block's pin, which lies askew until the cook takes it. The cutter has a box (a click in a frame's middle would pass through it). piece_0..7 are the pieces pressed, 1 px thick, lying in the sheet where the cutter was pressed until they spring up.",
   "work_plane": 2,
   "idle_visible": false,
   "camera": {"position": [8, 35.5, -21], "target": [8, 1, 8], "fov": 30, "interactive_at": 0.6},
@@ -8,19 +8,22 @@
   "inventory_drawer": {"side": "bottom", "style": "minimal", "always_open": true, "compact": true, "background": "#00000000", "slot_color": "#8C1E140C"},
   "nodes": [
     {"id": "flour", "pos": [8, 0, 8], "pickable": false, "visual": {"model": "handson_delight:diegesis/dough_shaping/flour", "lit_as_block": true, "translucent": true}},
-    {"id": "pin", "pos": [7.35, 1.5, 9.27], "collider": {"from": [-8, -1.5, -1.5], "to": [8, 1.5, 1.5]},
+    {"id": "pin", "pos": [7.35, 1.5, 9.27], "strokes": true, "collider": {"from": [-8, -1.5, -1.5], "to": [8, 1.5, 1.5]},
       "children": [
         {"id": "pin_wood", "pos": [0, 0, 0], "pickable": false, "visual": {"model": "handson_delight:diegesis/dough_shaping/pin", "anchor": [7.35, 1.5, 9.27], "lit_as_block": true}}
       ]},
-    {"id": "cutter", "pos": [11, 0, 5], "collider": {"from": [-2.9, 0, -2.9], "to": [2.9, 2, 2.9]}, "visual": {"model": "handson_delight:diegesis/dough_shaping/cutter", "anchor": [11, 0, 5], "lit_as_block": true}},
-    {"id": "cutter_leaning", "pos": [6, 2, 4], "pickable": false, "visual": {"model": "handson_delight:diegesis/dough_shaping/cutter_leaning", "anchor": [6, 2, 4], "lit_as_block": true}},
+    {"id": "cutter", "pos": [11, 0, 5], "strokes": true, "collider": {"from": [-2.9, 0, -2.9], "to": [2.9, 2, 2.9]}, "visual": {"model": "handson_delight:diegesis/dough_shaping/cutter", "anchor": [11, 0, 5], "lit_as_block": true}},
     {"id": "input", "pos": [7, 0.2, 7],
       "slot": {"slot": "input[0]", "ghost": ["#c:dough", "#c:cookie_dough/sugar", "#c:cookie_dough/gingerbread"], "display": "hidden", "size": 5, "counts": "hover", "idle_highlight": 0.55}},
-    {"id": "dough", "pos": [7, 0.45, 7], "hidden": true, "pickable": false},
-    {"id": "piece_0", "pos": [7, 0.45, 7], "hidden": true, "pickable": false},
-    {"id": "piece_1", "pos": [7, 0.45, 7], "hidden": true, "pickable": false},
-    {"id": "piece_2", "pos": [7, 0.45, 7], "hidden": true, "pickable": false},
-    {"id": "piece_3", "pos": [7, 0.45, 7], "hidden": true, "pickable": false},
+    {"id": "dough", "pos": [7, 0.12, 7], "hidden": true, "pickable": false},
+    {"id": "piece_0", "pos": [7, 0.12, 7], "hidden": true, "pickable": false},
+    {"id": "piece_1", "pos": [7, 0.12, 7], "hidden": true, "pickable": false},
+    {"id": "piece_2", "pos": [7, 0.12, 7], "hidden": true, "pickable": false},
+    {"id": "piece_3", "pos": [7, 0.12, 7], "hidden": true, "pickable": false},
+    {"id": "piece_4", "pos": [7, 0.12, 7], "hidden": true, "pickable": false},
+    {"id": "piece_5", "pos": [7, 0.12, 7], "hidden": true, "pickable": false},
+    {"id": "piece_6", "pos": [7, 0.12, 7], "hidden": true, "pickable": false},
+    {"id": "piece_7", "pos": [7, 0.12, 7], "hidden": true, "pickable": false},
     {"id": "book_open", "pos": [16.33, 15.72, -4], "rotation": [-50, 0, 0], "scale": 0.69, "hidden": true, "collider": {"from": [-5.3, -0.4, -3.9], "to": [5.3, 1.4, 3.9]}}
   ]
 }

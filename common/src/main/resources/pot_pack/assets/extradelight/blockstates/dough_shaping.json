@@ -1,0 +1,109 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "handson_delight:diegesis/dough_shaping/flour"
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "handson_delight:diegesis/dough_shaping/pin"
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "handson_delight:diegesis/dough_shaping/cutter"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "handson_delight:diegesis/dough_shaping/flour",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "handson_delight:diegesis/dough_shaping/pin",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "handson_delight:diegesis/dough_shaping/cutter",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "handson_delight:diegesis/dough_shaping/flour",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "handson_delight:diegesis/dough_shaping/pin",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "handson_delight:diegesis/dough_shaping/cutter",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "handson_delight:diegesis/dough_shaping/flour",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "handson_delight:diegesis/dough_shaping/pin",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "handson_delight:diegesis/dough_shaping/cutter",
+        "y": 270
+      }
+    }
+  ]
+}

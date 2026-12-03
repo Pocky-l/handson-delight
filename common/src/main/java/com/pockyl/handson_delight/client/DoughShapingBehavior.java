@@ -4,8 +4,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -21,125 +21,146 @@ import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
 import com.pockyl.handson_delight.station.DoughShapingStation;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * Extra Delight's dough shaping board worked by hand. The board is its block: flour on the counter, the rolling pin lying across
- * it, two cutters in front. Coming to it the cook clears the board: the pin goes aside to the back, one cutter into the front
- * corner, the spare one off the board to the cook (it is back on leaving). The dough lies in the flour: laid there from the hand
- * that opened the board, by a click, or by the shape picked. A shape picked in the book (the board's list of shapes) is made as
- * a baker makes it: the pin rolls the dough out wide over the board (the cutter is lifted out of its way), the cutter is
- * pressed into the sheet piece by piece, and the pieces spring up
- * and go to the inventory, never onto the cursor. One dough a pick, all the dough on the board with Shift. The pin clicked rolls
- * the dough out by itself; a cutter clicked cuts the shape the book is open at again. Picks during a cut are made after it.
- * Without the dough of a shape, or without room for its pieces, the cutter only taps. Everything is the block's own menu: its slot,
- * its buttons, its result, clicked as its screen would.
+ * Extra Delight's dough shaping board worked by hand. The board is its block, as this mod shows it in the world: flour on the
+ * counter, the rolling pin lying across it, a cutter in front (Extra Delight's second cutter is left out, in the world too).
+ * Coming to it the cook clears the board: the pin goes aside to the back, the cutter into the front corner (both are back as the
+ * block has them on leaving). The dough lies in the flour: laid there from the
+ * hand that opened the board, by a click, or from the inventory when its shape is picked in the book (the board's list of shapes).
+ * The cook rolls it out: the pin is taken by its handle and pushed to and fro over the dough, which spreads and thins as far as it
+ * was rolled. Then the cutter is taken and pressed into the sheet where the cook clicks, one piece a press, in a grid of places
+ * that fills the sheet: the piece's shape is cut out of the sheet and the piece lies in it. The shape is the one the book is open
+ * at, or the dough's first. At the last press the pieces spring up and go to the inventory, and the cutter goes back to its
+ * corner. Shift on the last press cuts all the dough on the board. Everything is the block's own menu: its slot, its buttons, its
+ * result, clicked as its screen would.
  */
 final class DoughShapingBehavior implements StationBehavior {
-    private static final String INPUT = DoughShapingStation.INPUT;
     /**
      * The dough as it is seen. The slot itself draws nothing: its box stays the lump's, so the sheet rolled out over the board
-     * does not take the clicks meant for the cutter beside it.
+     * does not take the clicks meant for the cutter.
      */
     private static final String DOUGH = "dough";
+    private static final String INPUT = DoughShapingStation.INPUT;
     private static final String PIN = "pin";
     /** The pin itself, which the block has lying askew: turned straight while the board is worked. */
     private static final String PIN_WOOD = "pin_wood";
     private static final String CUTTER = "cutter";
-    /** The block's second cutter, standing on its edge there: in the way of the dough, so the cook takes it off the board. */
-    private static final String CUTTER_SPARE = "cutter_leaning";
     private static final String PIECE = "piece_";
     private static final String BOOK = "book_open";
 
     /**
-     * Where the dough lies (scene x, z) and how much wider it is rolled out: from a lump 4 px across to a sheet of 12, all the
-     * flour between the pin at the back and the board's front. A smaller sheet read as dough hardly rolled at all.
+     * Where the dough lies (scene x, z), the height of the board under it, how wide it is (a lump 6 px across, rolled out to a
+     * sheet of 12, all the flour between the pin at the back and the board's front) and how thick: a lump, then the sheet.
      */
     private static final float DOUGH_X = 7.0F;
     private static final float DOUGH_Z = 7.0F;
-    private static final float LUMP = 4.0F;
-    private static final float ROLLED_OUT = 2.0F;
-    /** An item lying flat is drawn at scale 1 with the square of its texture this many pixels across. */
+    private static final float DOUGH_Y = 0.12F;
+    private static final float LUMP = 6.0F;
+    private static final float ROLLED_OUT = 1.0F;
+    /** The outline of the dough rolled out all the way, as {@code ItemVoxels.rolled} draws it (the power of its rounded square). */
+    private static final float SHEET_OUTLINE = 6.0F;
+    private static final float LUMP_THICK = 1.5F;
+    private static final float SHEET_THICK = 0.6F;
+    /** An item lying flat is drawn at scale 1 with the square of its texture this many pixels across (no icon to build from). */
     private static final float ITEM_SQUARE = 16.0F;
-    /**
-     * The pin, as moves from where the block has it: aside at the back of the board while the cook works, turned straight along
-     * the board's back (the block has it lying askew); on the middle of the dough; from there to the end of a pass.
-     */
-    private static final Vector3f PIN_ASIDE = new Vector3f(0.65F, 0.0F, 5.23F);
+
+    /** The pin's node lies at this z; moves are from there. Aside at the back, turned straight (the block has it askew). */
+    private static final float PIN_Z = 9.27F;
+    private static final float PIN_X = 0.65F;
+    private static final float PIN_BACK = 5.23F;
+    /** As far to the front as the pin is pushed: its middle on the sheet's front edge. */
+    private static final float PIN_FRONT = DOUGH_Z - LUMP * (1.0F + ROLLED_OUT) / 2.0F - PIN_Z;
     private static final float PIN_STRAIGHT = 22.5F;
-    private static final Vector3f PIN_ON_DOUGH = new Vector3f(DOUGH_X - 7.35F, 0.8F, DOUGH_Z - 9.27F);
-    private static final Vector3f PIN_REACH = new Vector3f(0.0F, 0.0F, 4.2F);
-    /** An even number: the last pass ends at the back, where the pin lies, clear of the cutter coming to the sheet. */
-    private static final int PASSES = 2;
-    private static final float PIN_TIME = 0.3F;
+    /** The height it is followed at, and how fast it follows the hand. */
+    private static final float PIN_HEIGHT = 1.5F;
+    private static final float PIN_FOLLOW = 18.0F;
+    /** Pixels the pin travels over the dough to roll it out all the way: about two passes there and back over the sheet. */
+    private static final float ROLL_TRAVEL = 30.0F;
+    /** A sound and some flour every this many pixels rolled. */
+    private static final float ROLL_STEP = 3.5F;
+    private static final float ASIDE_TIME = 0.3F;
+
     /**
-     * The flat cutter while the board is worked, as moves from where the block has it (11, 5): into the front corner, cornerwise
-     * as the block has it (seen from the front, all four walls of a cutter lying so show); lifted there while the pin rolls,
-     * which passes under it; to over the dough, how far from the dough's middle each press lands, and how high it is carried
-     * and pressed in.
+     * The flat cutter: its node lies at (11, 5) with the cutter cornerwise. While the board is worked it lies in the front corner
+     * (13.2, 2.8), turned as the block has it; it is lifted while the pin is in the hand, which passes under it. In the hand it is
+     * turned square to the places it is pressed at.
      */
+    private static final Vector3f CUTTER_HOME = new Vector3f(11.0F, 0.0F, 5.0F);
     private static final Vector3f CUTTER_ASIDE = new Vector3f(2.2F, 0.0F, -2.2F);
-    private static final float LIFTED = 4.6F;
+    private static final float SQUARE = 45.0F;
+    private static final float LIFTED = 4.0F;
     private static final float LIFT_TIME = 0.12F;
-    private static final Vector3f CUTTER_TO_DOUGH = new Vector3f(DOUGH_X - 11.0F, 0.0F, DOUGH_Z - 5.0F);
-    private static final float SPOT = 2.8F;
+    /** The cutter in the hand: how high it is carried, how deep it goes in a press (through the dough), and the press's times. */
     private static final float CARRIED = 2.6F;
-    private static final float PRESSED = 0.3F;
-    /** The spare cutter shrinks to this on its way off the board. */
-    private static final float SPARE_SMALL = 0.5F;
-    /** A cut, seconds: the cutter comes over, each press (down, then on to the next place), the way back. */
-    private static final float COME = 0.14F;
-    private static final float PRESS = 0.13F;
-    private static final float DOWN = 0.05F;
-    private static final float BACK = 0.16F;
-    /** One dough is cut with a press a piece, up to this many: more pieces come two and more a press. */
-    private static final int MOST_PRESSES = 4;
-    /** The pieces lie where they were cut, this big, then spring up this high and are gone in this time. */
+    private static final float PRESSED = 0.05F;
+    private static final float DOWN = 0.06F;
+    private static final float UP = 0.12F;
+    private static final float CUTTER_FOLLOW = 22.0F;
+    /** A short click takes a tool in the hand until the next click; a press held and let go puts it back. */
+    private static final float CLICK = 0.25F;
+
+    /** The places pressed, from the dough's middle: three by three, a little closer than the cutter's width, inside the sheet's corners. */
+    private static final float CELL = 3.7F;
+    private static final int CELLS = 9;
+    /** Pieces a dough is cut into, up to one a place; one place stays free. */
+    private static final int MOST_PRESSES = 8;
+    /** A piece: its size and thickness (it stands out of the sheet it was cut from); it springs up this high, gone in this time. */
     private static final float PIECE_SIZE = 3.2F;
+    private static final float PIECE_THICK = 1.0F;
     private static final float POP_HEIGHT = 3.0F;
     private static final float POP = 0.3F;
+    /** The sheet is cut out round a piece's pixels this far, pixels: the cutter's wall. */
+    private static final float CUT_WALL = 0.25F;
     /** Dough that comes from the inventory flies in for this long, this high. */
     private static final float FLIGHT = 0.3F;
     private static final float FLIGHT_ARC = 3.0F;
-    /** Picks of the same shape kept during a cut, to be made after it. */
-    private static final int MOST_QUEUED = 8;
-    /** How long a pick waits for its dough to come from the inventory before it is given up, seconds. */
-    private static final float LONGEST_WAIT = 1.0F;
     private static final int FLOUR = 0xFFEDE3CC;
 
     private final RecipeBook book = new RecipeBook(new DoughShapingBook(this));
     private final UsableCache usable = new UsableCache();
 
-    /** What happens later in the work under way, each at its second on {@link #clock}. */
-    private record Cue(float at, Runnable run) {
-    }
-
-    private final List<Cue> cues = new ArrayList<>();
-    private float clock;
-    /** The work under way: none, the dough still flying in, the pin rolling, the cutter cutting. */
-    private boolean busy;
-    private float startIn = -1.0F;
-    private KitchenMotions.Roll roll;
-    private boolean cut;
-    /** The shape being made (null: the pin only rolls), whether of all the dough, whether its pieces were taken. */
-    private ResourceLocation shape;
-    private boolean all;
-    private boolean sent;
-    private int queued;
-    private ResourceLocation nextShape;
-    private boolean nextAll;
-    /** How far the dough on the board is rolled out, 0 to 1, and which dough that is. */
+    /** How far the dough on the board is rolled out, 0 to 1, which dough that is, and the travel since the last sound. */
     private float rolled;
     private ItemStack rolledDough = ItemStack.EMPTY;
+    private float sinceStep;
+    /** The dough's icon as it is drawn (null: drawn as its item), and what lies there. */
+    private ItemVoxels.Icon doughIcon;
+    private ItemStack shown = ItemStack.EMPTY;
+    /** The pin: in the hand, held by a click (until the next one), since when, where it is now (z from its node), how high. */
+    private boolean pinInHand;
+    private boolean pinByClick;
+    private float pinSince;
+    private float pinZ;
+    private float pinY;
+    /** The cutter: in the hand, just taken (the click that took it ends next), where it is, a press under way. */
+    private boolean cutterInHand;
+    private boolean cutterJustTaken;
+    /**
+     * Whether the cutter's stroke is kept going after a click (a held stroke ends on the next press), and whether the button of that
+     * press is still down: its coming up ends the stroke kept again, which is no press.
+     */
+    private boolean cutterHeld;
+    private boolean awaitRelease;
+    private float cutterSince;
+    private final Vector3f cutterAt = new Vector3f();
+    private float pressing = -1.0F;
+    /** Places pressed into this sheet (bit a place), the shape and the pieces they make, how many presses it takes. */
+    private int pressed;
+    private ResourceLocation shape;
+    private ItemStack pieces = ItemStack.EMPTY;
+    private ItemVoxels.Icon pieceIcon;
+    private int presses;
+    /** The place each piece shown was pressed at. */
+    private final int[] pieceCell = new int[MOST_PRESSES];
+    private boolean liftedForPin;
+    private float time;
     /** What lay on the board a tick ago; dough the station itself brought flies in from the player. */
     private ItemStack last = ItemStack.EMPTY;
     private boolean bringing;
-    private float waited;
     private float popped = -1.0F;
-    /** Seconds until the spare cutter, on its way to the cook, is out of sight; negative: it is not on its way. */
-    private float spareGoes = -1.0F;
 
     DoughShapingBehavior(StationView view) {
     }
@@ -156,23 +177,12 @@ final class DoughShapingBehavior implements StationBehavior {
         reset(view);
         last = dough(view).copy();
         show(view, last);
-        // The cook takes the pin aside: the middle of the board is for the dough.
-        view.node(PIN_WOOD).ifPresent(wood -> wood.rotateTo(0.0F, PIN_STRAIGHT, 0.0F, PIN_TIME));
-        view.node(PIN).ifPresent(pin -> pin.moveTo(PIN_ASIDE.x, PIN_ASIDE.y, PIN_ASIDE.z, PIN_TIME));
-        // And the cutters out of the dough's way: one into the front corner, the spare one off the board to the cook.
-        view.node(CUTTER).ifPresent(cutter -> cutter.moveTo(CUTTER_ASIDE.x, CUTTER_ASIDE.y, CUTTER_ASIDE.z, PIN_TIME));
-        view.node(CUTTER_SPARE).ifPresent(spare -> {
-            Vector3fc base = spare.definition().transform().pos();
-            Vector3f away = FromPlayer.point(view, base.y(), 0, 1).map(to -> to.sub(base.x(), base.y(), base.z())).orElse(null);
-            if (away == null) {
-                spare.setVisible(false);
-                return;
-            }
-            spare.setVisible(true);
-            spare.hopTo(away.x, away.y, away.z, 2.0F, PIN_TIME);
-            spare.scaleTo(SPARE_SMALL, PIN_TIME);
-            spareGoes = PIN_TIME;
-        });
+        // The cook clears the board: the pin aside to the back, the cutter into the front corner.
+        view.node(PIN_WOOD).ifPresent(wood -> wood.rotateTo(0.0F, PIN_STRAIGHT, 0.0F, ASIDE_TIME));
+        pinZ = PIN_BACK;
+        pinY = 0.0F;
+        view.node(PIN).ifPresent(pin -> pin.moveTo(PIN_X, 0.0F, PIN_BACK, ASIDE_TIME));
+        view.node(CUTTER).ifPresent(cutter -> cutter.moveTo(CUTTER_ASIDE.x, CUTTER_ASIDE.y, CUTTER_ASIDE.z, ASIDE_TIME));
         book.opened(view);
         // Dough in the hand that opened the board is meant for it: it goes where a click would lay it.
         LocalPlayer player = Minecraft.getInstance().player;
@@ -189,36 +199,39 @@ final class DoughShapingBehavior implements StationBehavior {
         finishNow(view);
         book.shut(view);
         reset(view);
-        view.node(PIN_WOOD).ifPresent(wood -> wood.rotateTo(0.0F, 0.0F, 0.0F, PIN_TIME));
-        view.node(PIN).ifPresent(pin -> pin.moveTo(0.0F, 0.0F, 0.0F, PIN_TIME));
-        view.node(CUTTER).ifPresent(cutter -> cutter.moveTo(0.0F, 0.0F, 0.0F, PIN_TIME));
-        spareGoes = -1.0F;
-        view.node(CUTTER_SPARE).ifPresent(spare -> {
-            spare.setVisible(true);
-            spare.scaleTo(1.0F, PIN_TIME);
-            spare.moveTo(0.0F, 0.0F, 0.0F, PIN_TIME);
+        view.node(PIN_WOOD).ifPresent(wood -> wood.rotateTo(0.0F, 0.0F, 0.0F, ASIDE_TIME));
+        view.node(PIN).ifPresent(pin -> pin.moveTo(0.0F, 0.0F, 0.0F, ASIDE_TIME));
+        view.node(CUTTER).ifPresent(cutter -> {
+            cutter.moveTo(0.0F, 0.0F, 0.0F, ASIDE_TIME);
+            cutter.rotateTo(0.0F, 0.0F, 0.0F, ASIDE_TIME);
         });
     }
 
-    /** Nothing under way, every part where it lies. */
+    /** Nothing in the hand, nothing cut, the dough a lump. */
     private void reset(StationView view) {
-        cues.clear();
-        busy = false;
-        cut = false;
-        startIn = -1.0F;
-        queued = 0;
-        nextShape = null;
-        shape = null;
+        pinInHand = false;
+        pinByClick = false;
+        cutterInHand = false;
+        cutterJustTaken = false;
+        cutterHeld = false;
+        awaitRelease = false;
+        pressing = -1.0F;
+        liftedForPin = false;
         bringing = false;
         popped = -1.0F;
         rolled = 0.0F;
         rolledDough = ItemStack.EMPTY;
-        if (roll != null) {
-            roll.stop();
-            roll = null;
-        }
+        clearCuts(view);
         view.node(DOUGH).ifPresent(node -> node.moveTo(0.0F, 0.0F, 0.0F, 0.0F));
-        size(view, 0.0F);
+    }
+
+    /** No place pressed in the sheet. */
+    private void clearCuts(StationView view) {
+        pressed = 0;
+        shape = null;
+        pieces = ItemStack.EMPTY;
+        pieceIcon = null;
+        presses = 0;
         for (int i = 0; i < MOST_PRESSES; i++) {
             view.node(PIECE + i).ifPresent(piece -> piece.setVisible(false));
         }
@@ -233,40 +246,106 @@ final class DoughShapingBehavior implements StationBehavior {
     /** Dough the station brought flies in from the player; another dough than the one rolled out is a lump again. */
     @Override
     public void tick(StationView view) {
+        if (popped >= 0.0F) {
+            // The cut sheet stays until its pieces are off the board; what changed on it is seen then.
+            return;
+        }
         ItemStack now = dough(view);
         if (!now.isEmpty() && (last.isEmpty() || !ItemStack.isSameItemSameComponents(now, last)) && bringing) {
             bringing = false;
             flyIn(view);
         }
-        if (rolled > 0.0F && roll == null && !cut && !ItemStack.isSameItemSameComponents(now, rolledDough)) {
+        boolean redraw = false;
+        if (rolled > 0.0F && !ItemStack.isSameItemSameComponents(now, rolledDough)) {
             rolled = 0.0F;
-            size(view, 0.12F);
+            rolledDough = ItemStack.EMPTY;
+            redraw = true;
         }
-        if (now.isEmpty() != last.isEmpty() || !ItemStack.isSameItemSameComponents(now, last)) {
+        if (pressed != 0 && !ItemStack.isSameItemSameComponents(now, rolledDough)) {
+            clearCuts(view);
+            redraw = true;
+        }
+        if (redraw || now.isEmpty() != last.isEmpty() || !ItemStack.isSameItemSameComponents(now, last)) {
             show(view, now);
         }
         last = now.copy();
     }
 
-    /**
-     * Shows what lies on the board, a lump or as far rolled out as it is; nothing when nothing lies there. The item lies flat
-     * in the flour.
-     */
+    /** Shows what lies on the board, a lump or as far rolled out as it is; nothing when nothing lies there. */
     private void show(StationView view, ItemStack lying) {
+        shown = lying.copyWithCount(1);
+        doughIcon = lying.isEmpty() ? null : ItemVoxels.icon(lying).orElse(null);
         view.node(DOUGH).ifPresent(node -> {
             if (lying.isEmpty()) {
                 node.setVisible(false);
                 return;
             }
-            KitchenMotions.showItem(node, lying.getItem(), LUMP, 0xFFFFFFFF);
-            node.rotateTo(-90.0F, 0.0F, 0.0F, 0.0F);
-            size(view, 0.0F);
+            if (doughIcon == null) {
+                KitchenMotions.showItem(node, lying.getItem(), LUMP, 0xFFFFFFFF);
+                node.rotateTo(-90.0F, 0.0F, 0.0F, 0.0F);
+            } else {
+                node.setTint(0xFFFFFFFF);
+                node.rotateTo(0.0F, 0.0F, 0.0F, 0.0F);
+                node.scaleTo(1.0F, 0.0F);
+                node.setVisible(true);
+            }
+            redraw(view);
         });
     }
 
-    /** The dough at the size it has now, a lump or as far rolled out as it is, reached in {@code seconds}. */
-    private void size(StationView view, float seconds) {
-        view.node(DOUGH).ifPresent(node -> node.scaleTo(LUMP * (1.0F + ROLLED_OUT * rolled) / ITEM_SQUARE, seconds));
+    /**
+     * The dough at the size and thickness it has now, with the pieces pressed so far cut out of it: laid down it is its item lying
+     * flat, and the picture spreads into a sheet as it is rolled ({@link ItemVoxels#rolled}). An item drawn as a block lies as its
+     * item, only grown.
+     */
+    private void redraw(StationView view) {
+        view.node(DOUGH).ifPresent(node -> {
+            if (shown.isEmpty()) {
+                return;
+            }
+            if (doughIcon == null) {
+                node.scaleTo(sheet() / ITEM_SQUARE, 0.0F);
+                return;
+            }
+            float size = sheet();
+            int across = Math.max(doughIcon.width(), doughIcon.height());
+            float pixel = size / across;
+            node.setShape(ItemVoxels.rolled(doughIcon, size, thick(), rolled, pressed == 0 || pieceIcon == null ? null
+                    : (column, row) -> cutAt((across / 2.0F - column - 0.5F) * pixel, (across / 2.0F - row - 0.5F) * pixel) ? 1 : 0),
+                    doughIcon.sprite());
+        });
+    }
+
+    /** Whether the sheet's point {@code x, z} (from the dough's middle) lies in a piece pressed out of it, or on the cutter's wall. */
+    private boolean cutAt(float x, float z) {
+        float piecePixel = pieceIcon.pixel(PIECE_SIZE);
+        for (int i = 0; i < CELLS; i++) {
+            if ((pressed & 1 << i) == 0) {
+                continue;
+            }
+            float px = x - cellX(i);
+            float pz = z - cellZ(i);
+            for (float dx = -CUT_WALL; dx <= CUT_WALL; dx += CUT_WALL) {
+                for (float dz = -CUT_WALL; dz <= CUT_WALL; dz += CUT_WALL) {
+                    int column = Mth.floor(pieceIcon.width() / 2.0F - (px + dx) / piecePixel);
+                    int row = Mth.floor(pieceIcon.height() / 2.0F - (pz + dz) / piecePixel);
+                    if (pieceIcon.solid(column, row)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /** How wide the dough is now, pixels. */
+    private float sheet() {
+        return LUMP * (1.0F + ROLLED_OUT * rolled);
+    }
+
+    /** How thick the dough is now: the lump thins as it is rolled out. */
+    private float thick() {
+        return LUMP_THICK + (SHEET_THICK - LUMP_THICK) * rolled;
     }
 
     private void flyIn(StationView view) {
@@ -279,75 +358,31 @@ final class DoughShapingBehavior implements StationBehavior {
     }
 
     /**
-     * A shape picked in the book, or asked again by a click on a cutter: one dough of it is rolled out and cut, or all the dough
-     * on the board; its dough is laid from the inventory first when another or none lies there.
+     * A shape picked in the book: its dough is laid on the board from the inventory when another or none lies there (the other
+     * goes back first). Rolling and cutting are the cook's.
      */
-    void shape(StationView view, ResourceLocation id, boolean everything) {
+    void shape(StationView view, ResourceLocation id) {
         MenuAccess menu = view.menu();
         LocalPlayer player = Minecraft.getInstance().player;
         if (menu == null || player == null) {
             return;
         }
-        if (busy) {
-            if (!everything && !all && nextShape == null && id.equals(shape)) {
-                queued = Math.min(MOST_QUEUED, queued + 1);
-            } else {
-                nextShape = id;
-                nextAll = everything;
-            }
-            return;
-        }
         DoughShapingStation.Shape wanted = DoughShapingStation.shapes(view.level()).stream().filter(it -> it.id().equals(id)).findFirst()
                 .orElse(null);
-        if (wanted == null) {
+        if (wanted == null || wanted.dough().test(dough(view))) {
             return;
         }
-        AbstractContainerMenu handle = menu.handle();
-        boolean lies = wanted.dough().test(dough(view));
-        int from = lies ? -1 : find(player.getInventory(), wanted.dough());
-        if (!lies && from < 0 || DoughShapingStation.landing(handle, wanted.pieces(), !everything) < 0) {
+        int from = find(player.getInventory(), wanted.dough());
+        if (from < 0) {
             refuse(view);
             return;
         }
-        shape = id;
-        all = everything;
-        busy = true;
-        if (from >= 0) {
-            if (!dough(view).isEmpty()) {
-                // The other dough goes back to the inventory, as a shift-click on it sends it.
-                menu.click(DoughShapingStation.INPUT_SLOT, 0, ClickType.QUICK_MOVE);
-            }
-            bringing = true;
-            menu.quickMoveFromInventory(from);
-            startIn = FLIGHT;
-            waited = 0.0F;
-        } else {
-            work(view);
+        if (!dough(view).isEmpty()) {
+            // The other dough goes back to the inventory, as a shift-click on it sends it.
+            menu.click(DoughShapingStation.INPUT_SLOT, 0, ClickType.QUICK_MOVE);
         }
-    }
-
-    /** The pin clicked: it rolls the dough out, nothing more. */
-    private void rollOnly(StationView view) {
-        if (busy) {
-            return;
-        }
-        if (dough(view).isEmpty() || rolled >= 1.0F) {
-            view.node(PIN).ifPresent(pin -> pin.shake(0.25F, 0.2F));
-            view.playSound(SoundEvents.WOOD_HIT, PIN, 0.2F, 1.3F);
-            return;
-        }
-        shape = null;
-        busy = true;
-        work(view);
-    }
-
-    /** A cutter clicked: the shape the book is open at, once more. */
-    private void cutAgain(StationView view) {
-        if (book.pickedKey() instanceof ResourceLocation id) {
-            shape(view, id, view.isShiftDown());
-        } else {
-            refuse(view);
-        }
+        bringing = true;
+        menu.quickMoveFromInventory(from);
     }
 
     /** The first inventory slot holding a shape's dough, the hotbar first; -1 when there is none. */
@@ -360,132 +395,232 @@ final class DoughShapingBehavior implements StationBehavior {
         return -1;
     }
 
-    /** No dough for this shape, or no room for its pieces: the cutter only taps the counter. */
+    /** Nothing to cut, the dough not rolled out, no room for the pieces: the cutter only taps. */
     private void refuse(StationView view) {
         view.node(CUTTER).ifPresent(cutter -> cutter.shake(0.3F, 0.2F));
         view.playSound(SoundEvents.WOOL_HIT, CUTTER, 0.4F, 0.7F);
     }
 
-    /** The dough lies on the board: it is rolled out unless it is already, then cut. */
-    private void work(StationView view) {
-        ItemStack lying = dough(view);
-        if (lying.isEmpty()) {
-            done(view);
-            return;
-        }
-        if (rolled >= 1.0F && ItemStack.isSameItemSameComponents(lying, rolledDough)) {
-            cut(view);
-            return;
-        }
-        rolledDough = lying.copyWithCount(1);
-        NodeView pin = view.node(PIN).orElse(null);
-        if (pin == null) {
-            rolled = 1.0F;
-            cut(view);
-            return;
-        }
-        // The pin comes all the way to the board's front: the cutter is lifted, and the pin passes under it.
-        view.node(CUTTER).ifPresent(cutter -> cutter.moveTo(CUTTER_ASIDE.x, LIFTED, CUTTER_ASIDE.z, LIFT_TIME));
-        roll = new KitchenMotions.Roll(pin, PIN_ASIDE, PIN_ON_DOUGH, PIN_REACH, PASSES, share -> {
-            rolled = share;
-            size(view, 0.0F);
-        }, () -> {
-            view.playSound(SoundEvents.WOOD_STEP, PIN, 0.3F, 1.2F + 0.2F * view.level().getRandom().nextFloat());
-            view.spawnParticles(DiegesisParticles.DUST, new Vector3f(DOUGH_X, 0.6F, DOUGH_Z), new Vector3f(0.0F, 1.5F, 0.0F), 3.0F, 4, FLOUR);
-        });
+    // ---- The pin -------------------------------------------------------------------------------------------------------------
+
+    private void takePin(StationView view) {
+        pinInHand = true;
+        pinByClick = false;
+        pinSince = time;
+        view.playSound(SoundEvents.WOOD_HIT, PIN, 0.2F, 1.5F);
     }
 
-    /** The dough is rolled out: the cutter comes over it, is pressed in piece by piece and goes back; the pieces are taken at the last press. */
-    private void cut(StationView view) {
-        if (shape == null) {
-            view.node(CUTTER).ifPresent(cutter -> cutter.moveTo(CUTTER_ASIDE.x, CUTTER_ASIDE.y, CUTTER_ASIDE.z, LIFT_TIME));
-            done(view);
-            return;
-        }
-        ItemStack pieces = DoughShapingStation.shapesOf(view.level(), dough(view)).stream().filter(it -> it.id().equals(shape))
-                .map(DoughShapingStation.Shape::pieces).findFirst().orElse(ItemStack.EMPTY);
-        NodeView cutter = view.node(CUTTER).orElse(null);
-        if (pieces.isEmpty() || cutter == null) {
-            if (cutter != null) {
-                refuse(view);
-            }
-            done(view);
-            return;
-        }
-        cut = true;
-        sent = false;
-        clock = 0.0F;
-        cues.clear();
-        int presses = Math.max(1, Math.min(MOST_PRESSES, pieces.getCount()));
-        for (int i = 0; i < MOST_PRESSES; i++) {
-            int index = i;
-            view.node(PIECE + i).ifPresent(piece -> {
-                KitchenMotions.showItem(piece, pieces.getItem(), PIECE_SIZE, 0xFFFFFFFF);
-                piece.setVisible(false);
-                Vector3f spot = spot(index, presses);
-                piece.moveTo(spot.x, 0.0F, spot.z, 0.0F);
-                // Lying in the flour where it was cut.
-                piece.rotateTo(-90.0F, 0.0F, 0.0F, 0.0F);
-            });
-        }
-        Vector3f first = over(0, presses);
-        cutter.hopTo(first.x, CARRIED, first.z, 1.2F, COME);
-        for (int i = 0; i < presses; i++) {
-            int index = i;
-            float at = COME + i * PRESS;
-            boolean lastPress = i == presses - 1;
-            cues.add(new Cue(at, () -> {
-                Vector3f here = over(index, presses);
-                cutter.moveTo(here.x, PRESSED, here.z, DOWN);
-            }));
-            cues.add(new Cue(at + DOWN, () -> {
-                Vector3f here = over(index, presses);
-                view.playSound(SoundEvents.WOOL_PLACE, INPUT, 0.4F, 1.4F + 0.2F * view.level().getRandom().nextFloat());
-                view.spawnParticles(DiegesisParticles.DUST, new Vector3f(11.0F + here.x, 0.6F, 5.0F + here.z), new Vector3f(0.0F, 1.2F, 0.0F),
-                        1.5F, 2, FLOUR);
-                view.node(PIECE + index).ifPresent(piece -> piece.setVisible(true));
-                if (lastPress) {
-                    take(view);
-                    cutter.hopTo(CUTTER_ASIDE.x, CUTTER_ASIDE.y, CUTTER_ASIDE.z, 1.6F, BACK);
-                } else {
-                    Vector3f next = over(index + 1, presses);
-                    cutter.hopTo(next.x, CARRIED, next.z, 0.4F, PRESS - DOWN);
-                }
-            }));
-        }
-        cues.add(new Cue(COME + presses * PRESS + BACK, () -> done(view)));
-    }
-
-    /** Where press {@code index} of {@code presses} lands, from the middle of the dough: one in the middle, more round it. */
-    private static Vector3f spot(int index, int presses) {
-        if (presses == 1) {
-            return new Vector3f();
-        }
-        if (presses == 2) {
-            return new Vector3f(index == 0 ? SPOT : -SPOT, 0.0F, 0.0F);
-        }
-        // Along the back from the screen's left, then along the front.
-        return new Vector3f(index % 2 == 0 ? SPOT : -SPOT, 0.0F, index < 2 ? SPOT : -SPOT);
-    }
-
-    /** The cutter over press {@code index}, as a move from where the block has it. */
-    private static Vector3f over(int index, int presses) {
-        return spot(index, presses).add(CUTTER_TO_DOUGH);
+    /** The pin let go: back aside to the back of the board. */
+    private void putPinDown(StationView view) {
+        pinInHand = false;
+        pinByClick = false;
+        pinZ = PIN_BACK;
+        pinY = 0.0F;
+        view.node(PIN).ifPresent(pin -> pin.moveTo(PIN_X, 0.0F, PIN_BACK, ASIDE_TIME));
     }
 
     /**
-     * The last press is in: the pieces go to the inventory by the menu's own clicks and spring up off the board. Sent only now,
-     * so the dough is seen under the cutter all the cut long.
+     * The pin follows the hand to and fro, along the board only. Over the dough it rides on it, and the way it goes over it rolls
+     * the dough out.
      */
-    private void take(StationView view) {
-        sent = true;
+    private void movePin(StationView view, float dt) {
+        Optional<Vector3f> cursor = view.cursorOn(PIN_HEIGHT);
+        if (cursor.isEmpty()) {
+            return;
+        }
+        float want = Mth.clamp(cursor.get().z - PIN_Z, PIN_FRONT, PIN_BACK);
+        float follow = 1.0F - (float) Math.exp(-dt * PIN_FOLLOW);
+        float before = pinZ;
+        pinZ += (want - pinZ) * follow;
+        float middle = PIN_Z + pinZ;
+        float half = sheet() / 2.0F + 0.5F;
+        boolean onDough = !dough(view).isEmpty() && Math.abs(middle - DOUGH_Z) < half;
+        pinY += ((onDough ? DOUGH_Y + thick() : 0.0F) - pinY) * follow;
+        view.node(PIN).ifPresent(pin -> pin.moveTo(PIN_X, pinY, pinZ, 0.0F));
+        if (!onDough || rolled >= 1.0F || pressed != 0) {
+            return;
+        }
+        float moved = Math.abs(pinZ - before);
+        ItemStack lying = dough(view);
+        if (!ItemStack.isSameItemSameComponents(lying, rolledDough)) {
+            rolledDough = lying.copyWithCount(1);
+            rolled = 0.0F;
+        }
+        rolled = Math.min(1.0F, rolled + moved / ROLL_TRAVEL);
+        redraw(view);
+        sinceStep += moved;
+        if (sinceStep >= ROLL_STEP || rolled >= 1.0F) {
+            sinceStep = 0.0F;
+            view.playSound(SoundEvents.WOOD_STEP, PIN, 0.25F, 1.2F + 0.2F * view.level().getRandom().nextFloat());
+            view.spawnParticles(DiegesisParticles.DUST, new Vector3f(DOUGH_X, 0.6F, middle), new Vector3f(0.0F, 1.2F, 0.0F), 3.0F, 2,
+                    FLOUR);
+        }
+    }
+
+    // ---- The cutter ----------------------------------------------------------------------------------------------------------
+
+    private void takeCutter(StationView view) {
+        cutterInHand = true;
+        cutterJustTaken = true;
+        cutterHeld = false;
+        awaitRelease = false;
+        cutterSince = time;
+        cutterAt.set(CUTTER_ASIDE.x, CARRIED, CUTTER_ASIDE.z);
+        view.node(CUTTER).ifPresent(cutter -> {
+            cutter.moveTo(cutterAt.x, cutterAt.y, cutterAt.z, LIFT_TIME);
+            cutter.rotateTo(0.0F, SQUARE, 0.0F, LIFT_TIME);
+        });
+        view.playSound(SoundEvents.CHAIN_HIT, CUTTER, 0.2F, 1.6F);
+    }
+
+    /** The cutter laid back into its corner, turned as the block has it. */
+    private void putCutterDown(StationView view) {
+        cutterInHand = false;
+        cutterJustTaken = false;
+        cutterHeld = false;
+        pressing = -1.0F;
+        view.node(CUTTER).ifPresent(cutter -> {
+            cutter.hopTo(CUTTER_ASIDE.x, CUTTER_ASIDE.y, CUTTER_ASIDE.z, 1.2F, ASIDE_TIME);
+            cutter.rotateTo(0.0F, 0.0F, 0.0F, ASIDE_TIME);
+        });
+    }
+
+    private void moveCutter(StationView view, float dt) {
+        if (pressing >= 0.0F) {
+            return;
+        }
+        Optional<Vector3f> cursor = view.cursorOn(CARRIED);
+        if (cursor.isEmpty()) {
+            return;
+        }
+        float follow = 1.0F - (float) Math.exp(-dt * CUTTER_FOLLOW);
+        cutterAt.x += (cursor.get().x - CUTTER_HOME.x - cutterAt.x) * follow;
+        cutterAt.z += (cursor.get().z - CUTTER_HOME.z - cutterAt.z) * follow;
+        cutterAt.y = CARRIED;
+        view.node(CUTTER).ifPresent(cutter -> cutter.moveTo(cutterAt.x, cutterAt.y, cutterAt.z, 0.0F));
+    }
+
+    /** The place under the cursor on the sheet: the free one nearest to it; -1 when none is free, -2 when the cursor is off the sheet. */
+    private int placeUnderCursor(StationView view) {
+        Optional<Vector3f> cursor = view.cursorOn(DOUGH_Y + thick());
+        if (cursor.isEmpty() || dough(view).isEmpty()) {
+            return -2;
+        }
+        float x = cursor.get().x - DOUGH_X;
+        float z = cursor.get().z - DOUGH_Z;
+        // On the dough only: inside its outline as it is drawn.
+        float half = sheet() / 2.0F;
+        if (Math.pow(Math.abs(x) / half, SHEET_OUTLINE) + Math.pow(Math.abs(z) / half, SHEET_OUTLINE) > 1.0) {
+            return -2;
+        }
+        int best = -1;
+        float nearest = Float.MAX_VALUE;
+        for (int i = 0; i < CELLS; i++) {
+            if ((pressed & 1 << i) != 0) {
+                continue;
+            }
+            float dx = cellX(i) - x;
+            float dz = cellZ(i) - z;
+            float distance = dx * dx + dz * dz;
+            if (distance < nearest) {
+                nearest = distance;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    private static float cellX(int cell) {
+        return (cell % 3 - 1) * CELL;
+    }
+
+    private static float cellZ(int cell) {
+        return (cell / 3 - 1) * CELL;
+    }
+
+    /**
+     * A click with the cutter in the hand. Over the sheet it is pressed in at the free place nearest the cursor (the dough must be
+     * rolled out, and a shape must fit it): the piece's shape is cut out of the sheet and the piece lies in it. Elsewhere the cutter
+     * is put back.
+     *
+     * @return whether the cutter stays in the hand
+     */
+    private boolean press(StationView view) {
+        int place = placeUnderCursor(view);
+        if (place == -2) {
+            putCutterDown(view);
+            return false;
+        }
+        if (place < 0 || rolled < 1.0F || !readyToCut(view)) {
+            refuse(view);
+            return true;
+        }
+        int index = Integer.bitCount(pressed);
+        pressed |= 1 << place;
+        pieceCell[index] = place;
+        float x = DOUGH_X + cellX(place);
+        float z = DOUGH_Z + cellZ(place);
+        cutterAt.set(x - CUTTER_HOME.x, CARRIED, z - CUTTER_HOME.z);
+        pressing = 0.0F;
+        view.node(CUTTER).ifPresent(cutter -> cutter.moveTo(cutterAt.x, PRESSED, cutterAt.z, DOWN));
+        view.node(PIECE + index).ifPresent(piece -> showPiece(piece, place));
+        redraw(view);
+        if (index + 1 >= presses) {
+            take(view, view.isShiftDown());
+            return false;
+        }
+        return true;
+    }
+
+    /** A piece lying where it was pressed out, thicker than the sheet round it. */
+    private void showPiece(NodeView piece, int place) {
+        if (pieceIcon != null) {
+            piece.setTint(0xFFFFFFFF);
+            piece.setShape(ItemVoxels.slab(pieceIcon, PIECE_SIZE, PIECE_THICK, null), pieceIcon.sprite());
+            piece.rotateTo(0.0F, 0.0F, 0.0F, 0.0F);
+            piece.scaleTo(1.0F, 0.0F);
+            piece.setVisible(true);
+        } else {
+            KitchenMotions.showItem(piece, pieces.getItem(), PIECE_SIZE, 0xFFFFFFFF);
+            piece.rotateTo(-90.0F, 0.0F, 0.0F, 0.0F);
+        }
+        piece.moveTo(cellX(place), 0.0F, cellZ(place), 0.0F);
+    }
+
+    /** The shape of this sheet: chosen at its first press, the book's page when it fits the dough, else the dough's first shape. */
+    private boolean readyToCut(StationView view) {
+        if (pressed != 0 && shape != null) {
+            return true;
+        }
+        List<DoughShapingStation.Shape> fitting = DoughShapingStation.shapesOf(view.level(), dough(view));
+        if (fitting.isEmpty()) {
+            return false;
+        }
+        Object picked = book.pickedKey();
+        DoughShapingStation.Shape chosen = fitting.stream().filter(it -> it.id().equals(picked)).findFirst().orElse(fitting.get(0));
+        MenuAccess menu = view.menu();
+        if (menu == null || DoughShapingStation.landing(menu.handle(), chosen.pieces(), true) < 0) {
+            return false;
+        }
+        shape = chosen.id();
+        pieces = chosen.pieces();
+        pieceIcon = ItemVoxels.icon(pieces).orElse(null);
+        presses = Math.max(1, Math.min(MOST_PRESSES, pieces.getCount()));
+        return true;
+    }
+
+    /**
+     * The last press is in: the pieces go to the inventory by the menu's own clicks and spring up out of the sheet, the cutter goes
+     * back to its corner, and once the pieces are off the board the next dough of the stack is a lump again.
+     */
+    private void take(StationView view, boolean everything) {
         MenuAccess menu = view.menu();
         boolean taken = false;
         if (menu != null && shape != null) {
-            if (!all && !menu.handle().getCarried().isEmpty()) {
+            if (!everything && !menu.handle().getCarried().isEmpty()) {
                 view.putAwayCarried();
             }
-            taken = DoughShapingStation.cut(view.level(), menu.handle(), shape, all, new DoughShapingStation.Clicks() {
+            taken = DoughShapingStation.cut(view.level(), menu.handle(), shape, everything, new DoughShapingStation.Clicks() {
                 @Override
                 public void button(int id) {
                     menu.pressButton(id);
@@ -497,22 +632,31 @@ final class DoughShapingBehavior implements StationBehavior {
                 }
             }) >= 0;
         }
-        // The next dough of the stack is a lump again.
-        rolled = 0.0F;
-        rolledDough = ItemStack.EMPTY;
-        size(view, 0.1F);
+        // The sheet is cut: nothing more is pressed into it or taken from it.
+        shape = null;
+        if (cutterInHand) {
+            cutterInHand = false;
+            cutterJustTaken = false;
+            cutterHeld = false;
+            pressing = -1.0F;
+            view.node(CUTTER).ifPresent(cutter -> {
+                cutter.hopTo(CUTTER_ASIDE.x, CUTTER_ASIDE.y, CUTTER_ASIDE.z, 2.0F, ASIDE_TIME);
+                cutter.rotateTo(0.0F, 0.0F, 0.0F, ASIDE_TIME);
+            });
+        }
         if (!taken) {
-            for (int i = 0; i < MOST_PRESSES; i++) {
-                view.node(PIECE + i).ifPresent(piece -> piece.setVisible(false));
-            }
+            rolled = 0.0F;
+            rolledDough = ItemStack.EMPTY;
+            clearCuts(view);
+            redraw(view);
             refuse(view);
-            queued = 0;
             return;
         }
         popped = 0.0F;
         for (int i = 0; i < MOST_PRESSES; i++) {
+            int cell = pieceCell[i];
             view.node(PIECE + i).ifPresent(piece -> {
-                piece.hopTo(0.0F, POP_HEIGHT, 0.0F, 1.0F, POP);
+                piece.hopTo(cellX(cell), POP_HEIGHT, cellZ(cell), 1.0F, POP);
                 piece.scaleTo(0.0F, POP);
             });
         }
@@ -523,112 +667,145 @@ final class DoughShapingBehavior implements StationBehavior {
         }
     }
 
-    /** The work is over: what was picked meanwhile is made next. */
-    private void done(StationView view) {
-        busy = false;
-        cut = false;
-        cues.clear();
-        if (queued > 0 && shape != null) {
-            queued--;
-            ResourceLocation again = shape;
-            shape(view, again, false);
-        } else if (nextShape != null) {
-            ResourceLocation next = nextShape;
-            boolean everything = nextAll;
-            nextShape = null;
-            queued = 0;
-            shape(view, next, everything);
-        } else {
-            queued = 0;
-        }
-    }
-
-    /** Leaving during a cut: the pieces are taken now, so the pick does not go with the menu. */
+    /** Leaving with pieces already pressed: they are taken now, so the cut does not go with the menu. */
     private void finishNow(StationView view) {
-        if (busy && shape != null && !sent && startIn < 0.0F && !dough(view).isEmpty()) {
-            take(view);
+        if (pressed != 0 && shape != null && !dough(view).isEmpty()) {
+            take(view, false);
         }
-        startIn = -1.0F;
-        nextShape = null;
-        queued = 0;
     }
 
     @Override
     public void frame(StationView view, float dt) {
+        time += dt;
         book.frame(view, dt);
         // The pin's box is its own node (it stays straight); the wood shows that the cursor is on it.
-        boolean onPin = view.node(PIN).map(NodeView::isHovered).orElse(false);
-        view.node(PIN_WOOD).ifPresent(wood -> wood.setOutlined(onPin));
-        if (spareGoes >= 0.0F) {
-            spareGoes -= dt;
-            if (spareGoes < 0.0F) {
-                view.node(CUTTER_SPARE).ifPresent(spare -> spare.setVisible(false));
+        boolean onPin = pinInHand || view.node(PIN).map(NodeView::isHovered).orElse(false);
+        view.node(PIN_WOOD).ifPresent(wood -> wood.setOutlined(onPin && !cutterInHand));
+        if (pinInHand) {
+            movePin(view, dt);
+        }
+        // The cutter lies in the pin's way: lifted while the pin is in the hand, which passes under it.
+        if (pinInHand != liftedForPin) {
+            liftedForPin = pinInHand;
+            if (!cutterInHand) {
+                float up = pinInHand ? LIFTED : 0.0F;
+                view.node(CUTTER).ifPresent(cutter -> cutter.moveTo(CUTTER_ASIDE.x, CUTTER_ASIDE.y + up, CUTTER_ASIDE.z, LIFT_TIME));
             }
         }
-        if (startIn >= 0.0F) {
-            startIn -= dt;
-            waited += dt;
-            if (startIn < 0.0F && dough(view).isEmpty() && waited < LONGEST_WAIT) {
-                // The server has not laid the dough yet.
-                startIn = 0.0F;
-            } else if (startIn < 0.0F) {
-                bringing = false;
-                sent = false;
-                work(view);
-            }
+        if (cutterInHand) {
+            moveCutter(view, dt);
         }
-        if (roll != null) {
-            boolean wasRolled = rolled >= 1.0F;
-            if (!roll.frame(view, dt)) {
-                roll = null;
+        if (pressing >= 0.0F) {
+            pressing += dt;
+            if (pressing >= DOWN && pressing - dt < DOWN) {
+                // In: a soft thud and a puff of flour, then the cutter comes up out of the dough.
+                view.playSound(SoundEvents.WOOL_PLACE, INPUT, 0.4F, 1.4F + 0.2F * view.level().getRandom().nextFloat());
+                view.spawnParticles(DiegesisParticles.DUST, new Vector3f(cutterAt.x + CUTTER_HOME.x, 0.8F, cutterAt.z + CUTTER_HOME.z),
+                        new Vector3f(0.0F, 1.2F, 0.0F), 1.5F, 3, FLOUR);
+                view.node(CUTTER).ifPresent(cutter -> cutter.moveTo(cutterAt.x, CARRIED, cutterAt.z, UP));
             }
-            if (!wasRolled && rolled >= 1.0F && busy && !cut) {
-                // Rolled out: the cutter comes while the pin is still on its way back.
-                sent = false;
-                cut(view);
-            }
-        }
-        if (cut) {
-            clock += dt;
-            while (!cues.isEmpty() && cues.get(0).at() <= clock) {
-                cues.remove(0).run().run();
+            if (pressing >= DOWN + UP) {
+                pressing = -1.0F;
             }
         }
         if (popped >= 0.0F) {
             popped += dt;
             if (popped >= POP) {
+                // The pieces are off the board: the next dough lies there as a lump, or nothing when the last one was cut.
                 popped = -1.0F;
-                for (int i = 0; i < MOST_PRESSES; i++) {
-                    view.node(PIECE + i).ifPresent(piece -> piece.setVisible(false));
-                }
+                clearCuts(view);
+                rolled = 0.0F;
+                rolledDough = ItemStack.EMPTY;
+                show(view, dough(view));
             }
         }
     }
 
     @Override
     public void onEvent(StationView view, SceneEvent event) {
-        if (event instanceof SceneEvent.Click click) {
-            clicked(view, click.node(), click.button());
+        if (event instanceof SceneEvent.Stroke stroke) {
+            if (PIN.equals(stroke.node())) {
+                pinStroke(view, stroke.phase());
+            } else if (CUTTER.equals(stroke.node())) {
+                cutterStroke(view, stroke.phase());
+            }
+        } else if (event instanceof SceneEvent.Click click && BOOK.equals(click.node())) {
+            book.click(view, click.button());
         }
     }
 
-    /** The book, the pin and the cutters take their click with a stack in the hand too. */
-    @Override
-    public boolean onItemClick(StationView view, String node, ItemStack stack, int button, boolean shift) {
-        return clicked(view, node, button);
+    /** A press on the pin takes it; held, it rolls until let go; a short click keeps it in the hand until the next click. */
+    private void pinStroke(StationView view, SceneEvent.Stroke.Phase phase) {
+        switch (phase) {
+            case START -> {
+                if (!pinInHand) {
+                    takePin(view);
+                }
+            }
+            case END -> {
+                if (!pinInHand) {
+                    return;
+                }
+                if (!pinByClick && time - pinSince < CLICK) {
+                    pinByClick = true;
+                    view.holdStroke();
+                } else {
+                    putPinDown(view);
+                }
+            }
+            default -> {
+            }
+        }
     }
 
-    private boolean clicked(StationView view, String node, int button) {
+    /**
+     * A click on the cutter takes it in the hand until it is put back; each click after it presses it into the sheet, a click off the
+     * sheet puts it back. Pressed and dragged, it is let go where the press ends: on the sheet that is a press, and it stays in the
+     * hand.
+     */
+    private void cutterStroke(StationView view, SceneEvent.Stroke.Phase phase) {
+        switch (phase) {
+            case START -> {
+                if (!cutterInHand) {
+                    takeCutter(view);
+                }
+            }
+            case END -> {
+                if (!cutterInHand) {
+                    return;
+                }
+                if (awaitRelease) {
+                    // The button that pressed comes up: the cutter stays in the hand for the next click.
+                    awaitRelease = false;
+                    view.holdStroke();
+                    return;
+                }
+                boolean byPress = cutterHeld;
+                boolean keep = cutterJustTaken && time - cutterSince < CLICK || press(view);
+                cutterJustTaken = false;
+                cutterHeld = keep && cutterInHand;
+                if (cutterHeld) {
+                    // A held stroke ends on the next press; the stroke kept now ends again as that button comes up.
+                    awaitRelease = byPress;
+                    view.holdStroke();
+                } else {
+                    awaitRelease = false;
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    /** The book takes its click with a stack in the hand too; a stack on the cursor goes back before a tool is taken. */
+    @Override
+    public boolean onItemClick(StationView view, String node, ItemStack stack, int button, boolean shift) {
         if (BOOK.equals(node)) {
             book.click(view, button);
             return true;
         }
-        if (PIN.equals(node)) {
-            rollOnly(view);
-            return true;
-        }
-        if (CUTTER.equals(node)) {
-            cutAgain(view);
+        if (PIN.equals(node) || CUTTER.equals(node)) {
+            view.putAwayCarried();
             return true;
         }
         return false;
@@ -640,7 +817,7 @@ final class DoughShapingBehavior implements StationBehavior {
         return BOOK.equals(node) && book.scroll(amount);
     }
 
-    /** Keys go to the book first: its search while it is typed, its page keys. A key that leaves finishes the cut under way. */
+    /** Keys go to the book first: its search while it is typed, its page keys. A key that leaves takes the pieces already pressed. */
     @Override
     public boolean onKey(StationView view, int keyCode, int scanCode, int modifiers) {
         if (book.key(view, keyCode, modifiers)) {

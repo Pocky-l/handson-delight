@@ -15,8 +15,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The dough board's book is its list of shapes: what each dough is cut into and how many pieces one dough gives. A shape picked is
- * cut out of the dough: one dough's pieces, or all the dough on the board with Shift.
+ * The dough board's book is its list of shapes: what each dough is cut into and how many pieces one dough gives. The page open is
+ * the shape the cutter cuts; a shape picked lays its dough on the board from the inventory when another or none lies there.
  */
 final class DoughShapingBook implements RecipeBook.Source {
     private final DoughShapingBehavior board;
@@ -68,7 +68,7 @@ final class DoughShapingBook implements RecipeBook.Source {
     @Override
     public void picked(StationView view, RecipeBook.Page page) {
         if (page.key() instanceof ResourceLocation shape) {
-            board.shape(view, shape, view.isShiftDown());
+            board.shape(view, shape);
         }
     }
 

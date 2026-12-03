@@ -38,7 +38,8 @@ import java.util.function.BooleanSupplier;
  * so does Twilight's Flavor & Delight's fiery cooking pot: its painted mouth is a real one;
  * so does Youkai's Feasts' kettle: its painted hole is a real opening under its lid, which the station lifts. Extra Delight's
  * melting pot comes the same way: its upper pot is open on what melts in it; and its chiller, whose three painted doors are real
- * ones that the station swings open. Hearth and Harvest's cask stands shut in the
+ * ones that the station swings open; and its dough shaping board, from the station's own parts with one cutter, as the cook
+ * works it. Hearth and Harvest's cask stands shut in the
  * world whether it is sealed or not, so that its block does not change under the cook: the station shows it open while it
  * is worked.
  * <p>
@@ -66,6 +67,7 @@ final class PotPack {
             Map.entry(ResourceLocation.fromNamespaceAndPath("extradelight", "blockstates/melting_pot.json"), HandsOnConfig::meltingPot),
             Map.entry(ResourceLocation.fromNamespaceAndPath("hearthandharvest", "blockstates/cask.json"), HandsOnConfig::cask),
             Map.entry(ResourceLocation.fromNamespaceAndPath("extradelight", "blockstates/chiller.json"), HandsOnConfig::chiller),
+            Map.entry(ResourceLocation.fromNamespaceAndPath("extradelight", "blockstates/dough_shaping.json"), HandsOnConfig::doughShaping),
             Map.entry(ResourceLocation.fromNamespaceAndPath("twilightdelight", "blockstates/fiery_cooking_pot.json"), HandsOnConfig::cookingPot));
     private static final String DYED_NAMESPACE = "vanilladelight";
     private static final String DYED_MODELS = "models/block/cooking_pot_";

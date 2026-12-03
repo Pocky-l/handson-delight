@@ -106,9 +106,9 @@ Built on [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis).
   The melt water drips into the pan below, which stops the cold once it is full: fill a bucket from it or tip it out.
   Its book has every recipe with its container, its liquid, ice and the time.
 - **Dough shaping board** of [Extra Delight](https://modrinth.com/mod/extradelight). Flour on the counter, a rolling pin and
-  two cutters: lay the dough in the flour and pick a shape in the book beside it. The pin rolls the dough out wide over the
-  board, the cutter is pressed into it piece by piece and the pieces go to your inventory. One dough a pick, all the dough
-  on the board with Shift; a click on the pin rolls the dough out, a click on the cutters makes the same shape again.
+  a cutter: lay the dough in the flour and pick a shape in the book beside it. Take the pin and roll it to and fro over the
+  dough until it is a wide sheet, then take the cutter and press it into the sheet where you click: each press cuts one
+  piece out of it. At the last press the pieces go to your inventory; Shift on it cuts all the dough on the board.
 - **Kettle** of [Farmer's Respite](https://modrinth.com/mod/farmers-respite-unofficial-port). Lift its lid off onto the stove, pour
   a bucket in at the opening and drop the leaves in: they float, soak and sink, giving the water their colour while it
   brews over the fire, with steam rising from the spout. Done, the kettle whistles. Click the spout with a bottle and

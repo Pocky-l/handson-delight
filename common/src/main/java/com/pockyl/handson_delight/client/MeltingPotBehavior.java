@@ -244,7 +244,7 @@ public final class MeltingPotBehavior implements StationBehavior {
     private void draw(StationView view, int slot, ItemStack empty, boolean all) {
         KitchenMeltingPot pot = pot(view);
         Fluid fluid = fluid(view);
-        int amount = view.state().getTank(MeltingPotStation.MELT).amount() * KitchenMeltingPot.TANK / 100;
+        int amount = MeltingPotStation.melted(view.state());
         boolean bucket = empty.is(Items.BUCKET);
         ItemStack full = pot == null ? ItemStack.EMPTY : bucket ? new ItemStack(fluid.getBucket()) : pot.handson$containerOf(fluid);
         if (fluid == Fluids.EMPTY || full.isEmpty() || full.is(Items.AIR) || amount < (bucket ? 1000 : 250)
@@ -671,9 +671,7 @@ public final class MeltingPotBehavior implements StationBehavior {
         if (pot == null || fluid(view) == Fluids.EMPTY || pot.handson$containerOf(fluid(view)).isEmpty()) {
             return 0;
         }
-        int amount = pot.handson$amount() > 0 ? pot.handson$amount()
-                : view.state().getTank(MeltingPotStation.MELT).amount() * KitchenMeltingPot.TANK / 100;
-        return amount / 250;
+        return MeltingPotStation.melted(view.state()) / 250;
     }
 
     private static String nameOf(Object value) {

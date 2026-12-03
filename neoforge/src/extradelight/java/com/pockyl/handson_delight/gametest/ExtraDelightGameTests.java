@@ -125,6 +125,11 @@ public final class ExtraDelightGameTests {
         MeltingPotTests.chocolateMeltsAndIsDrawnIntoABottle(helper);
     }
 
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void aBlockMeltsIntoFourBottlesAllDrawn(GameTestHelper helper) {
+        MeltingPotTests.aBlockMeltsIntoFourBottlesAllDrawn(helper);
+    }
+
     @GameTest(template = "empty")
     public static void everyChillingFromItsThingsLaidIn(GameTestHelper helper) {
         ChillerTests.everyChillingFromItsThingsLaidIn(helper);

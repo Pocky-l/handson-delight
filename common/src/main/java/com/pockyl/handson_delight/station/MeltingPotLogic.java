@@ -193,9 +193,10 @@ public final class MeltingPotLogic implements StationLogic {
         String fluid = pot.handson$fluid() == Fluids.EMPTY ? "" : BuiltInRegistries.FLUID.getKey(pot.handson$fluid()).toString();
         boolean heated = pot.handson$isHeated();
         if (own.getInt(MeltingPotStation.LEFT) != left || !own.getString(MeltingPotStation.FLUID).equals(fluid)
-                || own.getBoolean(MeltingPotStation.HEATED) != heated) {
+                || own.getInt(MeltingPotStation.AMOUNT) != pot.handson$amount() || own.getBoolean(MeltingPotStation.HEATED) != heated) {
             own.putInt(MeltingPotStation.LEFT, left);
             own.putString(MeltingPotStation.FLUID, fluid);
+            own.putInt(MeltingPotStation.AMOUNT, pot.handson$amount());
             own.putBoolean(MeltingPotStation.HEATED, heated);
             state.setData(own);
         }

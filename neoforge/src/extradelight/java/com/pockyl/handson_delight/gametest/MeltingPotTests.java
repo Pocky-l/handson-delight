@@ -89,4 +89,50 @@ public final class MeltingPotTests {
             helper.assertTrue(pot.handson$amount() == 0, "the syrup is drawn");
         });
     }
+
+    /**
+     * A chocolate block melts into four bottles, and the client counts and draws all four: the last 250 mB once read as 240 from the
+     * scene's level, and the station showed one bottle left that it would not draw (Discord, 2026-12-03).
+     */
+    public static void aBlockMeltsIntoFourBottlesAllDrawn(GameTestHelper helper) {
+        if (!Platform.INSTANCE.isLoaded(KitchenMeltingPot.MOD_ID)) {
+            helper.succeed();
+            return;
+        }
+        BlockPos at = new BlockPos(1, 2, 1);
+        Block stove = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("farmersdelight", "stove"));
+        BlockState lit = stove.defaultBlockState();
+        if (lit.hasProperty(BlockStateProperties.LIT)) {
+            lit = lit.setValue(BlockStateProperties.LIT, true);
+        }
+        helper.setBlock(at.below(), lit);
+        helper.setBlock(at, MeltingPotStation.POT.get());
+        BlockPos pos = helper.absolutePos(at);
+        PotTests.TestStation station = new PotTests.TestStation(helper.getLevel(), pos, MeltingPotStation.TYPE);
+        KitchenMeltingPot pot = KitchenMeltingPot.of(helper.getLevel().getBlockEntity(pos));
+        MeltingPotLogic logic = new MeltingPotLogic(station);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        station.users.add(player);
+        logic.onOpen(station, player);
+        player.getInventory().setItem(0, new ItemStack(extra("milk_chocolate_block")));
+        player.getInventory().setItem(1, new ItemStack(Items.GLASS_BOTTLE, 5));
+        CompoundTag put = new CompoundTag();
+        put.putInt(MeltingPotStation.FROM, 0);
+        logic.onCustomAction(station, player, MeltingPotStation.ACTION_PUT, put);
+        helper.onEachTick(() -> logic.tick(station));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(pot.handson$amount() == 1000 && pot.handson$input().isEmpty(), "the block has melted, got " + pot.handson$amount());
+            for (int bottle = 4; bottle > 0; bottle--) {
+                logic.tick(station);
+                int melted = MeltingPotStation.melted(station.state());
+                helper.assertTrue(melted / 250 == bottle, "the client counts " + bottle + " bottles left, got " + melted + " mB");
+                CompoundTag draw = new CompoundTag();
+                draw.putInt(MeltingPotStation.FROM, 1);
+                logic.onCustomAction(station, player, MeltingPotStation.ACTION_DRAW, draw);
+            }
+            helper.assertTrue(player.getInventory().countItem(extra("milk_chocolate_syrup_bottle")) == 4
+                    && player.getInventory().countItem(Items.GLASS_BOTTLE) == 1, "four bottles are drawn");
+            helper.assertTrue(pot.handson$amount() == 0 && MeltingPotStation.melted(station.state()) == 0, "nothing is left");
+        });
+    }
 }

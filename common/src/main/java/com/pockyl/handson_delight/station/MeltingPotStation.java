@@ -12,6 +12,7 @@ import com.pockyl.diegesis.api.state.ControlSpec;
 import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.diegesis.api.state.SlotRules;
 import com.pockyl.diegesis.api.state.StationSchema;
+import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.diegesis.api.state.TankSpec;
 import com.pockyl.diegesis.api.station.StationType;
 import com.pockyl.handson_delight.HandsOnDelight;
@@ -40,9 +41,10 @@ public final class MeltingPotStation {
     public static final String ALL = "all";
     /** A custom action: what has melted is drawn into the containers on the cursor or in slot {@link #FROM}, one or all. */
     public static final String ACTION_DRAW = "draw";
-    /** What the logic tells the clients in the station's data: ticks still to melt, the liquid, whether it is heated. */
+    /** What the logic tells the clients in the station's data: ticks still to melt, the liquid and its mB, whether it is heated. */
     public static final String LEFT = "left";
     public static final String FLUID = "fluid";
+    public static final String AMOUNT = "amount";
     public static final String HEATED = "heated";
     public static final SlotRef INPUT_SLOT = SlotRef.of(INPUT, 0);
     public static final Supplier<Block> POT = () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(KitchenMeltingPot.MOD_ID,
@@ -71,6 +73,15 @@ public final class MeltingPotStation {
         if (Platform.INSTANCE.isLoaded(KitchenMeltingPot.MOD_ID)) {
             Diegesis.register(TYPE);
         }
+    }
+
+    /**
+     * What has melted, in mB, as the logic tells it. The scene's level ({@link #MELT}) is in hundredths and rounded, too coarse to
+     * count bottles by (the last bottle's 250 mB of 6000 read as 240 and could not be drawn): the badge's count and the client's
+     * draw both ask here, so every bottle counted can be drawn.
+     */
+    public static int melted(StationState state) {
+        return state.data().getInt(AMOUNT);
     }
 
     private static boolean opens(Player player, BlockPos pos, BlockState state) {

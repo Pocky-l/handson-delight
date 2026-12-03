@@ -990,6 +990,11 @@ public final class ModGameTests {
         YoukaiPotTests.youkaiStockpotFinishesWithNobodyAtIt(helper);
     }
 
+    @GameTest(template = "empty")
+    public static void youkaiStockpotLadleLiesAsTheBlocks(GameTestHelper helper) {
+        YoukaiPotTests.youkaiStockpotLadleLiesAsTheBlocks(helper);
+    }
+
     @GameTest(template = "empty", timeoutTicks = 300)
     public static void youkaiSteamerSteamsAPotato(GameTestHelper helper) {
         YoukaiSteamerTests.youkaiSteamerSteamsAPotato(helper);

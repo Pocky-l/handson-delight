@@ -742,8 +742,7 @@ public final class YoukaiPotBehavior implements StationBehavior {
             return;
         }
         Direction block = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-        // Its block state turns its model as the facing turns from north (Registrate's horizontal blocks).
-        float turn = view.facing().toYRot() - block.toYRot() + 180.0F;
+        float turn = YoukaiPotStation.stockpotTurn(view.facing(), block);
         if (turn != shownTurn) {
             shownTurn = turn;
             view.node("body").ifPresent(node -> node.rotateTo(0.0F, turn, 0.0F, 0.0F));

@@ -8,6 +8,7 @@
 - At the skillet and every other station, the row of your inventory no longer disappears when nothing you carry can be used there: one empty slot stays in its place.
 - On the cutting board, the last layer of a dish no longer stays behind and vanishes when the dish is made: every layer sinks into it.
 - At Extra Delight's melting pot, the last bottle of what has melted can be drawn: the pot showed one bottle left and would not fill it.
+- On the cutting board, Extra Delight's box grater is rubbed over the food instead of chopping like a knife.
 - Needs [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.22.
 
 ## [1.8.1+1.21.1] - 2026-11-29

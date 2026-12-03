@@ -131,6 +131,11 @@ public final class ExtraDelightGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void theGratersCutsAreGrated(GameTestHelper helper) {
+        GraterTests.theGratersCutsAreGrated(helper);
+    }
+
+    @GameTest(template = "empty")
     public static void everyChillingFromItsThingsLaidIn(GameTestHelper helper) {
         ChillerTests.everyChillingFromItsThingsLaidIn(helper);
     }

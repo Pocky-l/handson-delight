@@ -16,6 +16,7 @@ import org.joml.Vector3f;
 import vectorwing.farmersdelight.common.crafting.CuttingBoardRecipe;
 
 import com.pockyl.handson_delight.FarmersDelightContent;
+import com.pockyl.handson_delight.KitchenTags;
 import com.pockyl.handson_delight.station.Cutting;
 
 import java.util.List;
@@ -25,7 +26,8 @@ import java.util.Optional;
  * How a tool works what lies on the board, each the way it is used: the knife cuts on its marks (drawn by {@code BoardBehavior}
  * itself), an axe strips a log in one push along it or splits wood with a swing (a log on a stump with a blow from high above), a
  * pickaxe strikes stone until it breaks, a shovel digs into gravel and clay and levers a lump out, a hoe hooks a chest off a boat or
- * a cart and pries it away, shears snip leather along their line. Read from the recipe, so every viewer agrees.
+ * a cart and pries it away, shears snip leather along their line, a grater is rubbed to and fro over the food. Read from the recipe,
+ * so every viewer agrees.
  *
  * <p>Poses are in the frame of the scene's {@code tool_turn}: x along the mark (or across the cook's view over a block, growing to
  * the cook's left), y up, z away from the cook. The tool is held at its grip, its working point (an axe's edge, a pick's point, a shovel's tip) on the
@@ -50,7 +52,9 @@ enum ToolStroke {
     /** A hoe at the seam of a boat and its chest: hooked in, then levered back so the part comes away. */
     PRY(Icon.HOE, 0.20F, 0.40F),
     /** Shears along the line: brought to its start and snipped along it in three bites. */
-    SNIP(Icon.SHEARS, 0.36F, 0.46F);
+    SNIP(Icon.SHEARS, 0.36F, 0.46F),
+    /** A grater ({@link KitchenTags#GRATERS}) set upright on the line and rubbed to and fro along it three times. */
+    GRATE(Icon.GRATER, 0.36F, 0.46F);
 
     /** How big a tool is drawn on the board: as big as the knife, small beside a block. */
     static final float SCALE = 0.45F;
@@ -58,6 +62,10 @@ enum ToolStroke {
     static final int SNIPS = 3;
     static final float SNIP_START = 0.06F;
     static final float SNIP_TIME = 0.1F;
+    /** Rubs of a grater to and fro, each this long, after it came down on the line. */
+    static final int RUBS = 3;
+    static final float RUB_START = 0.06F;
+    static final float RUB_TIME = 0.1F;
 
     final Icon icon;
     /** When the tool meets the work, the moment the cut is sent; when the stroke is over, seconds. */
@@ -79,6 +87,9 @@ enum ToolStroke {
             return CUT;
         }
         for (ItemStack stack : tools) {
+            if (KitchenTags.is(stack, KitchenTags.GRATERS)) {
+                return GRATE;
+            }
             if (stack.getItem() instanceof AxeItem) {
                 return strips(recipe) ? STRIP : CHOP;
             }
@@ -125,7 +136,12 @@ enum ToolStroke {
         PICKAXE(3.0F, 13.5F, 6.0F, 2.6F, -0.86F, -0.5F),
         SHOVEL(3.0F, 13.5F, 13.6F, 2.6F, 0.7F, -0.72F),
         HOE(3.0F, 13.5F, 7.2F, 1.8F, -0.91F, -0.41F),
-        SHEARS(3.5F, 11.5F, 11.5F, 2.5F, 0.66F, -0.75F);
+        SHEARS(3.5F, 11.5F, 11.5F, 2.5F, 0.66F, -0.75F),
+        /**
+         * Extra Delight's box grater, a block model that its FIXED display lifts 5.5 px and draws at 1.5: held by the handle on its
+         * top, it works with its foot.
+         */
+        GRATER(8.0F, 1.0F, 8.0F, 14.5F, 0.0F, 1.0F);
 
         final Vector3f grip;
         final Vector3f point;
@@ -181,6 +197,7 @@ enum ToolStroke {
             case DIG -> dig(target, age);
             case PRY -> pry(target, age);
             case SNIP -> snip(target, age, snipFrom, snipTo);
+            case GRATE -> grate(target, age);
             case CUT -> new Pose(target, new Quaternionf());
         };
     }
@@ -306,6 +323,31 @@ enum ToolStroke {
         Quaternionf rotation = hold(handle, flat, dir(1.0F, 0.0F, 0.0F));
         rotation = new Quaternionf().rotationAxis(bite, flat).mul(rotation);
         return new Pose(new Vector3f(target).add(along, 0.25F, 0.0F), rotation);
+    }
+
+    /**
+     * A grater upright over the line, a grating face to the cook: set down on it, rubbed to and fro along it with its top leaning
+     * the way it goes, then lifted off.
+     */
+    private Pose grate(Vector3f target, float age) {
+        float lift = 1.0F;
+        float along = 0.0F;
+        float lean = 0.0F;
+        if (!Float.isNaN(age)) {
+            if (age < RUB_START) {
+                lift = Mth.lerp(ease(age / RUB_START), 1.0F, 0.0F);
+            } else if (age < impact) {
+                float rubs = (age - RUB_START) / RUB_TIME;
+                lift = 0.0F;
+                along = Mth.sin(rubs * Mth.TWO_PI) * 1.2F;
+                lean = Mth.cos(rubs * Mth.TWO_PI) * 0.2F;
+            } else {
+                lift = ease((age - impact) / (length - impact));
+            }
+        }
+        Quaternionf rotation = hold(dir(0.0F, 1.0F, 0.0F), dir(0.0F, 0.0F, 1.0F), dir(0.0F, -1.0F, 0.0F));
+        rotation = new Quaternionf().rotationZ(-lean).mul(rotation);
+        return new Pose(new Vector3f(target).add(along, lift, 0.0F), rotation);
     }
 
     /**

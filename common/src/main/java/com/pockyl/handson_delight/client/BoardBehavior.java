@@ -286,7 +286,8 @@ public final class BoardBehavior implements StationBehavior {
     private float bouncing;
     /**
      * A tool that is no knife ({@link ToolStroke}): its stroke, how far into it (NaN: ready over the work), the mark it is to make
-     * (-1: off the marks, it only knocks), whether its blow was sent, the snips heard, what tool it is and how high the work is.
+     * (-1: off the marks, it only knocks), whether its blow was sent, the snips or rubs heard, what tool it is and how high the work
+     * is.
      */
     private ToolStroke stroke = ToolStroke.CUT;
     private float strokeAge = Float.NaN;
@@ -1069,6 +1070,13 @@ public final class BoardBehavior implements StationBehavior {
                     snipsHeard++;
                     view.playSound(SoundEvents.SHEEP_SHEAR, "item", 0.3F, 1.25F + view.level().getRandom().nextFloat() * 0.15F);
                 }
+            } else if (stroke == ToolStroke.GRATE) {
+                // So is every rub of a grater but the last.
+                int rubs = (int) ((strokeAge - ToolStroke.RUB_START) / ToolStroke.RUB_TIME) + 1;
+                while (snipsHeard < Math.min(rubs, ToolStroke.RUBS - 1)) {
+                    snipsHeard++;
+                    view.playSound(SoundEvents.BRUSH_GENERIC, "item", 0.4F, 1.3F + view.level().getRandom().nextFloat() * 0.2F);
+                }
             }
             if (!strokeSent && strokeAge >= stroke.impact) {
                 strokeSent = true;
@@ -1174,7 +1182,7 @@ public final class BoardBehavior implements StationBehavior {
             return;
         }
         boolean block = ItemVoxels.icon(shownItem).isEmpty();
-        if (stroke != ToolStroke.STRIP && stroke != ToolStroke.SNIP) {
+        if (stroke != ToolStroke.STRIP && stroke != ToolStroke.SNIP && stroke != ToolStroke.GRATE) {
             view.node(block ? blockNode(view) : "item").ifPresent(work -> work.shake(0.25F, 0.12F));
         }
         if (strokeMark < 0) {
@@ -1558,6 +1566,8 @@ public final class BoardBehavior implements StationBehavior {
                     new Vector3f(x, this.top + BLOCK_SIZE * 0.6F, middleZ - BLOCK_SIZE / 2.0F), new Vector3f(0.0F, 5.0F, -3.0F), 1.6F, 9, color);
             case PRY -> view.spawnParticles(DiegesisParticles.DUST, at, new Vector3f(0.0F, 3.0F, -1.0F), 1.0F, 4, color);
             case SNIP -> view.spawnParticles(DiegesisParticles.DUST, at, new Vector3f(0.0F, 2.0F, 0.0F), 0.8F, 3, color);
+            // Crumbs shower off the grater's foot.
+            case GRATE -> view.spawnParticles(DiegesisParticles.DUST, at, new Vector3f(0.0F, 1.5F, 0.0F), 1.6F, 8, color);
             // Chips fly up and out of the end grain where the axe went in.
             case SPLIT -> view.spawnParticles(DiegesisParticles.DUST, at, new Vector3f(0.0F, 5.0F, 0.0F), 2.0F, 12, color);
         }
@@ -1567,7 +1577,10 @@ public final class BoardBehavior implements StationBehavior {
             view.playSound(strokeSound(how, tool, worked, results), "item", volume, 0.95F + view.level().getRandom().nextFloat() * 0.15F);
             return;
         }
-        if (!(worked.getItem() instanceof BlockItem) && how != ToolStroke.CUT && how != ToolStroke.SNIP && how != ToolStroke.STRIP) {
+        if (how == ToolStroke.GRATE) {
+            // Farmer's Delight has no sound for a grater: the last rub is heard as the others were.
+            view.playSound(strokeSound(how, tool, worked, results), "item", 0.6F, 0.95F + view.level().getRandom().nextFloat() * 0.15F);
+        } else if (!(worked.getItem() instanceof BlockItem) && how != ToolStroke.CUT && how != ToolStroke.SNIP && how != ToolStroke.STRIP) {
             // Farmer's Delight is silent when what it takes apart is no block (a boat and its chest, a cart and its furnace).
             view.playSound(material(worked, results).getBreakSound(), "item", 0.8F, 0.95F + view.level().getRandom().nextFloat() * 0.1F);
         }
@@ -1667,6 +1680,7 @@ public final class BoardBehavior implements StationBehavior {
             case STRIP -> SoundEvents.AXE_STRIP;
             case SPLIT -> SoundEvents.WOOD_HIT;
             case SNIP -> SoundEvents.SHEEP_SHEAR;
+            case GRATE -> SoundEvents.BRUSH_GENERIC;
             default -> material(worked, results).getHitSound();
         };
     }

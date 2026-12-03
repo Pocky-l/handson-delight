@@ -1,16 +1,20 @@
 package com.pockyl.handson_delight.gametest;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import com.pockyl.diegesis.api.station.StationType;
 import com.pockyl.handson_delight.station.KitchenYoukaiPot;
@@ -196,6 +200,38 @@ public final class YoukaiPotTests {
             helper.assertBlockPresent(BuiltInRegistries.BLOCK.get(feastsId("higan_soup")), setup.at);
             helper.succeed();
         });
+    }
+
+    /**
+     * The stockpot's ladle at the station lies where the block has it, whichever side the cook opens it from (Discord, 2026-12-03:
+     * "outside the interface the ladle is on one side, inside it moves to the other"): its handle's top, turned as Diegesis turns
+     * the scene to the cook and then by the copy's own turn, lands where the block state turns it. Both turn from north the way
+     * north turns to east: the scene by {@code ClientStation.yaw}, the block by its variants' {@code y} (north 0, east 90, south
+     * 180, west 270).
+     */
+    public static void youkaiStockpotLadleLiesAsTheBlocks(GameTestHelper helper) {
+        // The top of the ladle's handle from the middle of the pot's floor, model pixels.
+        Vector3f top = new Vector3f(4.9F, 17.5F, 0.0F);
+        for (Direction scene : Direction.Plane.HORIZONTAL) {
+            for (Direction block : Direction.Plane.HORIZONTAL) {
+                Vector3f atStation = new Quaternionf().rotationY(-yaw(scene) * Mth.DEG_TO_RAD)
+                        .rotateY(YoukaiPotStation.stockpotTurn(scene, block) * Mth.DEG_TO_RAD).transform(new Vector3f(top));
+                Vector3f inWorld = new Quaternionf().rotationY(-yaw(block) * Mth.DEG_TO_RAD).transform(new Vector3f(top));
+                helper.assertTrue(atStation.distance(inWorld) < 0.01F,
+                        "opened from " + scene + ", the ladle of a stockpot facing " + block + " lies as in the world");
+            }
+        }
+        helper.succeed();
+    }
+
+    /** How far a facing turns a scene or a block model from north, degrees, north to east positive. */
+    private static float yaw(Direction facing) {
+        return switch (facing) {
+            case EAST -> 90.0F;
+            case SOUTH -> 180.0F;
+            case WEST -> 270.0F;
+            default -> 0.0F;
+        };
     }
 
     /**

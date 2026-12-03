@@ -1,7 +1,9 @@
 package com.pockyl.handson_delight.station;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -180,5 +182,14 @@ public final class YoukaiPotStation {
     public static boolean isIngredient(KitchenYoukaiPot pot, ItemStack stack) {
         return !stack.isEmpty() && dishes(pot).stream()
                 .anyMatch(dish -> dish.ingredients().stream().anyMatch(ingredient -> ingredient.test(stack)));
+    }
+
+    /**
+     * How far the scene's copy of the stockpot is turned about y, degrees as a scene node takes them, to stand as the block does:
+     * the scene is turned to {@code scene} (the cook's side) and the block's model to {@code block} (its {@code facing}), both
+     * from north the way north turns to east, so the copy is turned back by the difference.
+     */
+    public static float stockpotTurn(Direction scene, Direction block) {
+        return Mth.wrapDegrees(scene.toYRot() - block.toYRot());
     }
 }

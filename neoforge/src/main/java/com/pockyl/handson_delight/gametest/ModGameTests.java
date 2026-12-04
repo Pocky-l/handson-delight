@@ -94,6 +94,11 @@ public final class ModGameTests {
         PotTests.theBookKeepsThePickedDish(helper);
     }
 
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void theBookPicksBetweenDishesOfTheSameFood(GameTestHelper helper) {
+        PotTests.theBookPicksBetweenDishesOfTheSameFood(helper);
+    }
+
     @GameTest(template = "empty")
     public static void aDishNobodyCanMakeIsNotOffered(GameTestHelper helper) {
         PotTests.aDishNobodyCanMakeIsNotOffered(helper);
@@ -417,6 +422,11 @@ public final class ModGameTests {
     @GameTest(template = "empty")
     public static void aClientPlansTheMarksItsServerPlans(GameTestHelper helper) {
         BoardTests.aClientPlansTheMarksItsServerPlans(helper);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void aCutPickedInTheBookIsTheOneMade(GameTestHelper helper) {
+        BoardTests.aCutPickedInTheBookIsTheOneMade(helper);
     }
 
     @GameTest(template = "empty", timeoutTicks = 100)

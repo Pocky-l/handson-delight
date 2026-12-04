@@ -3,6 +3,8 @@
 ## [1.9.0+1.21.1] - Unreleased
 ### New
 - [Extra Delight](https://modrinth.com/mod/extradelight)'s dough shaping board is a station: you roll the dough out with the pin yourself, then press the cutter into the sheet piece by piece, and the shapes are picked in the book beside it. Shift on the last press cuts all the dough on the board.
+- When several mods cut one food into different things, such as sliced bread, the cut you pick in the cutting board's book is the one the board makes, and it remembers it.
+- When two dishes take the same ingredients, the one you pick in the cooking pot's book is the one it cooks.
 
 ### Fixed
 - At the skillet and every other station, the row of your inventory no longer disappears when nothing you carry can be used there: one empty slot stays in its place.

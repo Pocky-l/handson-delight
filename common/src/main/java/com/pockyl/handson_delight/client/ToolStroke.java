@@ -1,6 +1,7 @@
 package com.pockyl.handson_delight.client;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.HoeItem;
@@ -109,12 +110,15 @@ enum ToolStroke {
         return CUT;
     }
 
-    /** The stroke for {@code worked} with {@code tool}, or by its first recipe when the tool takes none (another viewer's board). */
-    static ToolStroke of(Level level, ItemStack worked, ItemStack tool) {
+    /**
+     * The stroke for {@code worked} with {@code tool}, or by its first recipe when the tool takes none (another viewer's board); the cut
+     * {@code chosen} in the book first, null for none.
+     */
+    static ToolStroke of(Level level, ItemStack worked, ItemStack tool, ResourceLocation chosen) {
         if (worked.isEmpty()) {
             return CUT;
         }
-        List<CuttingBoardRecipe> found = Cutting.recipesFor(level, worked);
+        List<CuttingBoardRecipe> found = Cutting.recipesFor(level, worked, chosen);
         Optional<CuttingBoardRecipe> recipe = Cutting.findWith(found, tool);
         if (recipe.isEmpty()) {
             recipe = found.isEmpty() ? Optional.empty() : Optional.of(found.get(0));

@@ -75,6 +75,11 @@ public final class FabricPotTests implements FabricGameTest {
         PotTests.theBookKeepsThePickedDish(helper);
     }
 
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void theBookPicksBetweenDishesOfTheSameFood(GameTestHelper helper) {
+        PotTests.theBookPicksBetweenDishesOfTheSameFood(helper);
+    }
+
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
     public void aDishNobodyCanMakeIsNotOffered(GameTestHelper helper) {
         PotTests.aDishNobodyCanMakeIsNotOffered(helper);

@@ -329,6 +329,45 @@ public final class PotTests {
     }
 
     /**
+     * Two dishes of the same food (two mods' recipes of one soup): the one picked in the book, with nothing more in the inventory to put
+     * in, is the one the pot cooks; nothing is taken or given.
+     */
+    public static void theBookPicksBetweenDishesOfTheSameFood(GameTestHelper helper) {
+        addRecipe(helper, "twin_stick", new ItemStack(Items.STICK), ItemStack.EMPTY, 20, Ingredient.of(Items.AMETHYST_SHARD),
+                Ingredient.of(Items.FLINT));
+        addRecipe(helper, "twin_string", new ItemStack(Items.STRING), ItemStack.EMPTY, 20, Ingredient.of(Items.AMETHYST_SHARD),
+                Ingredient.of(Items.FLINT));
+        if (stacksMatch(helper)) {
+            // Autochef's Delight picks among recipes of the same food itself.
+            helper.succeed();
+            return;
+        }
+        Setup setup = pot(helper);
+        // Put in as a hopper would: food thrown in by hand waits for the spoon.
+        Platform.INSTANCE.setItem(setup.pot, 0, new ItemStack(Items.AMETHYST_SHARD));
+        Platform.INSTANCE.setItem(setup.pot, 1, new ItemStack(Items.FLINT));
+        setup.logic.tick(setup.station);
+        // Farmer's Delight left to itself cooks the first its recipe manager lists: the other one is picked.
+        ResourceLocation first = made(helper, setup.pot);
+        String picked = HandsOnDelight.id("test_twin_stick").equals(first) ? "test_twin_string" : "test_twin_stick";
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        CompoundTag fill = new CompoundTag();
+        fill.putString(CookingPotStation.DISH, HandsOnDelight.id(picked).toString());
+        setup.logic.onCustomAction(setup.station, player, CookingPotStation.ACTION_FILL, fill);
+        setup.logic.tick(setup.station);
+        helper.assertTrue(Platform.INSTANCE.getItem(setup.pot, 0).getCount() + Platform.INSTANCE.getItem(setup.pot, 1).getCount() == 2
+                && player.getInventory().isEmpty(), "nothing taken or given");
+        Item meal = picked.equals("test_twin_stick") ? Items.STICK : Items.STRING;
+        helper.runAfterDelay(60, () -> {
+            // A dish served in nothing goes on to the output slot.
+            ItemStack out = Platform.INSTANCE.getItem(setup.pot, CookingPotBlockEntity.OUTPUT_SLOT);
+            helper.assertTrue(setup.pot.getMeal().is(meal) || out.is(meal), "the picked dish cooks, got " + setup.pot.getMeal() + " and " + out);
+            empty(setup.pot);
+            helper.succeed();
+        });
+    }
+
+    /**
      * Christmas Delight asks for milk by a tag nothing fills: such a dish cannot be made, so it is not offered, the book puts nothing in
      * for it, and its food is never laid out for it.
      */

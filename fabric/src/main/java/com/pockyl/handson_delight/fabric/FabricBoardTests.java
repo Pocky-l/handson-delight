@@ -154,6 +154,11 @@ public final class FabricBoardTests implements FabricGameTest {
         BoardTests.aClientPlansTheMarksItsServerPlans(helper);
     }
 
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void aCutPickedInTheBookIsTheOneMade(GameTestHelper helper) {
+        BoardTests.aCutPickedInTheBookIsTheOneMade(helper);
+    }
+
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
     public void noKnifeNoCut(GameTestHelper helper) {
         BoardTests.noKnifeNoCut(helper);

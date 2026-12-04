@@ -525,7 +525,7 @@ public final class PotLogic implements StationLogic {
         } else if (CookingPotStation.ACTION_FILL.equals(action)) {
             ResourceLocation id = ResourceLocation.tryParse(data.getString(CookingPotStation.DISH));
             pot.handson$recipes(station.level()).stream().filter(recipe -> recipe.id().equals(id)).findFirst()
-                    .ifPresent(recipe -> fill(player, recipe, data.getBoolean(CookingPotStation.SCOOP_ALL) ? CookingPotStation.FILL_MOST : 1));
+                    .ifPresent(recipe -> fill(station, player, recipe, data.getBoolean(CookingPotStation.SCOOP_ALL) ? CookingPotStation.FILL_MOST : 1));
         } else if (CookingPotStation.ACTION_TAKE_BACK.equals(action)) {
             takeBack(player);
         } else if (CookingPotStation.ACTION_HANG.equals(action)) {
@@ -633,18 +633,38 @@ public final class PotLogic implements StationLogic {
     /**
      * Puts up to {@code sets} whole sets of the recipe's ingredients from the player's inventory into the pot and lays them out the way
      * Farmer's Delight reads the recipe; the picked dish stays the pot's choice while the food makes it. An empty pot takes any dish,
-     * one that holds food only more of what it makes; nothing goes in beyond what the slots hold.
+     * one that holds food only more of what it makes; nothing goes in beyond what the slots hold. When nothing more comes in, a dish the
+     * food in the pot makes already is the one it cooks from now on: of two dishes of the same ingredients, the one the cook picked.
      */
-    private void fill(Player player, RecipeHolder<CookingPotRecipe> recipe, int sets) {
+    private void fill(StationContext station, Player player, RecipeHolder<CookingPotRecipe> recipe, int sets) {
         StationRecipes.Filled filled = StationRecipes.fill(player.getInventory(), PotRecipes.ingredients(recipe.value()), PotRecipes.kinds(pot),
                 pot.handson$slots(), sets);
         if (filled == null) {
+            switchTo(station, recipe);
             return;
         }
         wanted = recipe.id();
+        pot.handson$cookFirst(wanted);
         lay(pot, filled.kinds(), filled.parts());
         hangFor(player, recipe.value());
         cooking.feedByHand();
+    }
+
+    /** The pot cooks {@code recipe} from now on when the food in it makes it (see {@link #choose}), nothing taken or given. */
+    private void switchTo(StationContext station, RecipeHolder<CookingPotRecipe> recipe) {
+        List<ItemStack> kinds = PotRecipes.kinds(pot);
+        if (kinds.isEmpty() || recipe.id().equals(wanted)) {
+            return;
+        }
+        ResourceLocation before = wanted;
+        wanted = recipe.id();
+        PotRecipes.Choice choice = choose(station, kinds, null, false);
+        if (choice == null || !choice.recipe().id().equals(wanted)) {
+            wanted = before;
+            return;
+        }
+        pot.handson$cookFirst(wanted);
+        lay(pot, kinds, choice.parts());
     }
 
     /** A container on the player's cursor takes a serving, or all of them do while there is soup; the filled ones go to the inventory. */

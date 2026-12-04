@@ -31,6 +31,9 @@ public interface Platform {
     /** The cooking recipe these items make, laid in the pot's slots from the first one on. */
     Optional<RecipeHolder<CookingPotRecipe>> findRecipe(Level level, List<ItemStack> items);
 
+    /** Whether {@code recipe} cooks these items, laid in the pot's slots from the first one on. */
+    boolean makes(Level level, CookingPotRecipe recipe, List<ItemStack> items);
+
     List<RecipeHolder<CookingPotRecipe>> cookingRecipes(Level level);
 
     /**

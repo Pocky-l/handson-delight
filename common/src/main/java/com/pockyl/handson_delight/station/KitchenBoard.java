@@ -1,8 +1,11 @@
 package com.pockyl.handson_delight.station;
 
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
+
+import java.util.Map;
 
 /**
  * A cutting board that works as Farmer's Delight's: one slot for what lies on it, a tool stuck into it, Farmer's Delight's cutting
@@ -38,6 +41,25 @@ public interface KitchenBoard extends BoardLayers {
      */
     default boolean handson$rendersBoard() {
         return false;
+    }
+
+    /**
+     * The cut the cook picked in the book for each kind of food, by the item's id, saved with the board; null on a board that keeps
+     * none, whose station then keeps them while it is loaded.
+     */
+    default Map<Identifier, Identifier> handson$cuts() {
+        return null;
+    }
+
+    /** {@link #handson$cuts} changed: saved with the board. */
+    default void handson$cutsChanged() {
+    }
+
+    /**
+     * The recipe the board's own cut makes next when the tool fits it: Farmer's Delight takes the first its recipe manager lists, which
+     * is not the one the station planned the marks by.
+     */
+    default void handson$cutWith(Identifier recipe) {
     }
 
     /** The board of a block entity, or null for anything else. */

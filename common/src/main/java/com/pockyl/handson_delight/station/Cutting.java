@@ -139,6 +139,27 @@ public final class Cutting {
         return recipesFor(all(level), item);
     }
 
+    /**
+     * {@link #recipesFor(Level, ItemStack)} with the cut the cook picked in the book first, null for none: of two cuts with the same
+     * tool (two mods' sliced bread from one bread) it is the one made, and the one whose pieces the marks plan.
+     */
+    public static List<CuttingBoardRecipe> recipesFor(Level level, ItemStack item, Identifier chosen) {
+        Cached cached = cached(level);
+        return chosenFirst(cached, recipesFor(cached.ordered(), item), chosen);
+    }
+
+    private static List<CuttingBoardRecipe> chosenFirst(Cached cached, List<CuttingBoardRecipe> found, Identifier chosen) {
+        if (chosen != null) {
+            for (int i = 1; i < found.size(); i++) {
+                if (chosen.equals(cached.ids().get(found.get(i)))) {
+                    found.add(0, found.remove(i));
+                    break;
+                }
+            }
+        }
+        return found;
+    }
+
     private static List<CuttingBoardRecipe> recipesFor(List<CuttingBoardRecipe> all, ItemStack item) {
         List<CuttingBoardRecipe> found = new ArrayList<>();
         if (!item.isEmpty()) {
@@ -167,18 +188,28 @@ public final class Cutting {
     }
 
     public static Plan plan(Level level, ItemStack item) {
-        return plan(KitchenRecipes.source(level), KitchenRecipes.byName(level), level, item);
+        return plan(KitchenRecipes.source(level), KitchenRecipes.byName(level), level, item, null);
+    }
+
+    /** {@link #plan(Level, ItemStack)} for the cut {@code chosen} in the book, null for none. */
+    public static Plan plan(Level level, ItemStack item, Identifier chosen) {
+        return plan(KitchenRecipes.source(level), KitchenRecipes.byName(level), level, item, chosen);
     }
 
     /** {@link #plan(Level, ItemStack)} by {@code recipes}, which {@code source} stands for: a test plans as a client would. */
     public static Plan plan(Object source, Map<Identifier, RecipeHolder<?>> recipes, Level level, ItemStack item) {
+        return plan(source, recipes, level, item, null);
+    }
+
+    private static Plan plan(Object source, Map<Identifier, RecipeHolder<?>> recipes, Level level, ItemStack item, Identifier chosen) {
         Style style = item.is(KitchenTags.CUT_IN_WEDGES) || isRound(item) ? Style.WEDGES
                 : item.is(KitchenTags.CUT_IN_STRIPS) ? Style.STRIPS
                 : item.is(KitchenTags.SLICED_STRAIGHT) ? Style.STRAIGHT : Style.ACROSS;
         if (style == Style.STRIPS) {
             return new Plan(STRIPS, style);
         }
-        int pieces = recipesFor(cached(source, recipes, level).ordered(), item).stream().findFirst().map(Cutting::pieces).orElse(2);
+        Cached cached = cached(source, recipes, level);
+        int pieces = chosenFirst(cached, recipesFor(cached.ordered(), item), chosen).stream().findFirst().map(Cutting::pieces).orElse(2);
         // n cuts across make n + 1 pieces; n cuts through the middle make 2n wedges.
         int marks = style == Style.WEDGES ? (pieces + 1) / 2 : pieces - 1;
         return new Plan(Mth.clamp(marks, 1, MOST_MARKS), style);
@@ -203,8 +234,23 @@ public final class Cutting {
      * one.
      */
     public static int toolSlot(Level level, ItemStack item, Inventory inventory) {
+        return toolSlot(level, item, inventory, null);
+    }
+
+    /** {@link #toolSlot(Level, ItemStack, Inventory)}, the tool of the cut {@code chosen} in the book looked for first. */
+    public static int toolSlot(Level level, ItemStack item, Inventory inventory, Identifier chosen) {
         // The item's cuts are looked up once, not once a slot: the board offers the knife every frame.
-        List<CuttingBoardRecipe> recipes = recipesFor(level, item);
+        List<CuttingBoardRecipe> recipes = recipesFor(level, item, chosen);
+        if (!recipes.isEmpty() && chosen != null && chosen.equals(id(level, recipes.get(0)))) {
+            int slot = toolSlot(List.of(recipes.get(0)), inventory);
+            if (slot >= 0) {
+                return slot;
+            }
+        }
+        return toolSlot(recipes, inventory);
+    }
+
+    private static int toolSlot(List<CuttingBoardRecipe> recipes, Inventory inventory) {
         if (findWith(recipes, inventory.getSelectedItem()).isPresent()) {
             return inventory.getSelectedSlot();
         }
@@ -260,7 +306,12 @@ public final class Cutting {
     }
 
     public static Optional<CuttingBoardRecipe> findWith(Level level, ItemStack item, ItemStack tool) {
-        return tool.isEmpty() ? Optional.empty() : findWith(recipesFor(level, item), tool);
+        return findWith(level, item, tool, null);
+    }
+
+    /** {@link #findWith(Level, ItemStack, ItemStack)}, the cut {@code chosen} in the book first when {@code tool} makes it. */
+    public static Optional<CuttingBoardRecipe> findWith(Level level, ItemStack item, ItemStack tool, Identifier chosen) {
+        return tool.isEmpty() ? Optional.empty() : findWith(recipesFor(level, item, chosen), tool);
     }
 
     /** The first of an item's {@code recipes} ({@link #recipesFor}) that {@code tool} cuts. */

@@ -1,6 +1,7 @@
 package com.pockyl.handson_delight.station;
 
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
@@ -123,6 +124,14 @@ public interface KitchenPot {
     void handson$setCookTime(int ticks);
 
     int handson$cookTimeTotal();
+
+    /**
+     * The recipe the pot cooks while its food makes it: Farmer's Delight's lookup tries its last recipe first, else the first its
+     * recipe manager lists, so of two dishes of the same ingredients the one picked in the book. Another dish starts its cooking over,
+     * as Farmer's Delight's own change of recipe does.
+     */
+    default void handson$cookFirst(Identifier recipe) {
+    }
 
     /** The pot's own cooking step for one serving, with the pot's own checks skipped: it serves when the time is up. */
     boolean handson$cookOnce(RecipeHolder<CookingPotRecipe> recipe);

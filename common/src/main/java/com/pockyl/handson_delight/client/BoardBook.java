@@ -205,17 +205,22 @@ final class BoardBook implements RecipeBook.Source {
 
     /**
      * A dish picked in the book is the one the board makes as soon as the layers make it, even if they could grow into more; what it
-     * takes is laid from the inventory, one set or, with shift, a batch.
+     * takes is laid from the inventory, one set or, with shift, a batch. A cut picked is the one the board makes of its food from now
+     * on (two mods' sliced bread from one bread); onto an empty board its food comes from the inventory, one or, with shift, the stack.
      */
     @Override
     public void picked(StationView view, RecipeBook.Page page) {
+        CompoundTag pick = new CompoundTag();
         // By its recipe: the dishes are read anew when the server sends them, the page may be of the list before.
         if (dishes(view).stream().anyMatch(dish -> dish.key().equals(page.key()))) {
-            CompoundTag pick = new CompoundTag();
             pick.putString(CuttingBoardStation.DISH, page.key().toString());
-            pick.putBoolean(CuttingBoardStation.ALL, Minecraft.getInstance().hasShiftDown());
-            view.sendAction(CuttingBoardStation.ACTION_PICK, pick);
+        } else if (Cutting.all(view.level()).stream().anyMatch(recipe -> page.key().equals(Cutting.id(view.level(), recipe)))) {
+            pick.putString(CuttingBoardStation.CUT, page.key().toString());
+        } else {
+            return;
         }
+        pick.putBoolean(CuttingBoardStation.ALL, Minecraft.getInstance().hasShiftDown());
+        view.sendAction(CuttingBoardStation.ACTION_PICK, pick);
     }
 
     /** The dish the layers make, else what lies on the board to be cut. */
@@ -233,7 +238,14 @@ final class BoardBook implements RecipeBook.Source {
         if (stump && ChoppingBlockStation.splits(view.level(), onBoard)) {
             return splitKey(onBoard.getItem());
         }
-        return Cutting.recipesFor(view.level(), onBoard).stream().findFirst().map(recipe -> Cutting.id(view.level(), recipe)).orElse(null);
+        return Cutting.recipesFor(view.level(), onBoard, chosenCut(view)).stream().findFirst().map(recipe -> Cutting.id(view.level(), recipe))
+                .orElse(null);
+    }
+
+    /** The cut picked in the book for what lies on the board, as the server tells it; null for none. */
+    static Identifier chosenCut(StationView view) {
+        String cut = view.state().data().getStringOr(CuttingBoardStation.CUT, "");
+        return cut.isEmpty() ? null : Identifier.tryParse(cut);
     }
 
     @Override

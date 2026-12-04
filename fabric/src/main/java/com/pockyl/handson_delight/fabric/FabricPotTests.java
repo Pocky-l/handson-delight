@@ -77,6 +77,11 @@ public final class FabricPotTests {
     }
 
     @GameTest(maxTicks = 100)
+    public void theBookPicksBetweenDishesOfTheSameFood(GameTestHelper helper) {
+        PotTests.theBookPicksBetweenDishesOfTheSameFood(helper);
+    }
+
+    @GameTest(maxTicks = 100)
     public void aDishNobodyCanMakeIsNotOffered(GameTestHelper helper) {
         PotTests.aDishNobodyCanMakeIsNotOffered(helper);
     }

@@ -2,18 +2,20 @@
 
 ## [1.8.0+1.20.1] - Unreleased
 ### Added
-- When several mods cut one food into different things, such as sliced bread, the cut you pick in the cutting board's book is the one the board makes, and it remembers it.
+- When several mods cut one food differently, such as sliced bread, the cut you pick in the cutting board's book is the one the board makes, and it remembers it.
 - When two dishes take the same ingredients, the one you pick in the cooking pot's book is the one it cooks.
-- [Youkai's Homecoming](https://modrinth.com/mod/youkaishomecoming)'s moka pot is a station: lift the lid, pour in the water, add the ground coffee and pour the coffee into bottles.
+- [Youkai's Homecoming](https://modrinth.com/mod/youkaishomecoming)'s moka pot is a station.
 
 ### Fixed
-- At the skillet and every other station, the row of your inventory no longer disappears when nothing you carry can be used there: one empty slot stays in its place.
-- On the cutting board, the last layer of a dish no longer stays behind and vanishes when the dish is made: every layer sinks into it.
-- The game no longer crashes when you pour into [Brewin' and Chewin'](https://modrinth.com/mod/brewin-and-chewin)'s keg or draw a drink from it at the station with Brewin' and Chewin' 3.0 or 3.1.
-- At the kettles of [Gensokyo Delight: Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts) and [Farmer's Respite](https://modrinth.com/mod/farmers-respite), a bottle or cup now also fills when you bring it to the kettle's sides or into its open top while nothing brews, and at Youkai's Feasts' kettle to its handle. With an empty hand, the cup offered under the spout also fills with a right click, or when you click the kettle's side or handle.
-- At the kettles of [Farmer's Respite](https://modrinth.com/mod/farmers-respite), [Gensokyo Delight: Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts) and [Youkai's Homecoming](https://modrinth.com/mod/youkaishomecoming), the leaves you put in now float where you see them through the open top instead of vanishing under its rim.
-- At [Gensokyo Delight: Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts)' stockpot, the ladle lies on the same side as on the block in the world instead of jumping to the other side.
-- With [Culinary Compat](https://modrinth.com/mod/culinary-compat), the cutting board, the skillet and the cooking pot no longer jump a pixel up when you start or stop working at them on a [Cooking for Blockheads](https://www.curseforge.com/minecraft/mc-mods/cooking-for-blockheads) counter.
+- The inventory row at the stations no longer disappears when nothing you carry can be used there: one empty slot stays.
+- On the cutting board, the last layer of a dish no longer stays behind when the dish is made.
+- No more crash at [Brewin' and Chewin'](https://modrinth.com/mod/brewin-and-chewin)'s keg station with Brewin' and Chewin' 3.0 or 3.1.
+- At the kettles of [Gensokyo Delight: Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts) and [Farmer's Respite](https://modrinth.com/mod/farmers-respite), a bottle or cup fills anywhere on the kettle while nothing brews, not only at the spout.
+- Leaves put into a kettle float where you see them instead of vanishing under the rim.
+- A kettle brew with too little liquid to start blinks its bar instead of stopping just short of the end.
+- At the keg and the other fermenting stations, the brew time shows greyed while the lid is off, also before the brew starts.
+- At [Gensokyo Delight: Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts)' stockpot, the ladle lies on the same side as on the block in the world.
+- With [Culinary Compat](https://modrinth.com/mod/culinary-compat), the board, skillet and pot no longer jump a pixel when you start or stop working at them on a [Cooking for Blockheads](https://www.curseforge.com/minecraft/mc-mods/cooking-for-blockheads) counter.
 - Needs [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.22.
 
 ## [1.7.1+1.20.1] - 2026-11-27

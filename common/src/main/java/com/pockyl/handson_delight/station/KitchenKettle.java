@@ -74,6 +74,14 @@ public interface KitchenKettle {
         return -1.0F;
     }
 
+    /**
+     * Whether {@code amount} of the recipe's base liquid is what the kettle brews it from: Youkai's Feasts' kettle brews only a full
+     * kettle, at least the recipe's amount; a kettle given less waits for more however long it boils.
+     */
+    default boolean handson$brewsFrom(Brewing recipe, int amount) {
+        return amount >= recipe.baseAmount();
+    }
+
     /** Ticks on the heat until the water boils; 0 when it boils, or for a kettle without that step. */
     default int handson$ticksToBoil() {
         return 0;

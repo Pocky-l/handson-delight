@@ -9,6 +9,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 
@@ -303,5 +305,48 @@ public final class YoukaiKettleTests {
         // Fourteen teas, two of them only with another mod loaded.
         helper.assertTrue(setup.kettle.handson$recipes().size() >= 12, "every kettle recipe, got " + setup.kettle.handson$recipes().size());
         helper.succeed();
+    }
+
+    /**
+     * It brews only a full kettle (a bucket, four bottles): with one bottle of water and four leaves it boils that bottle and never
+     * brews. The station shows the brew waiting for water, a quarter of what it needs, and no time left, instead of a bar stopped just
+     * short of the end (the owner's "green water never finishes", 2026-12-04); three more bottles and it brews.
+     */
+    public static void youkaiBrewWaitsForAFullKettle(GameTestHelper helper) {
+        Setup setup = kettle(helper, true);
+        if (setup == null) {
+            return;
+        }
+        Player player = helper.makeMockPlayer();
+        lid(setup, player, true);
+        ItemStack water = PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
+        player.inventoryMenu.setCarried(water.copy());
+        setup.logic.onCustomAction(setup.station, player, KettleStation.ACTION_USE, at(KettleStation.MOUTH, false));
+        helper.assertTrue(setup.kettle.handson$amount() == 250, "a bottle of water poured in, got " + setup.kettle.handson$amount());
+        for (int slot = 0; slot < 4; slot++) {
+            setup.kettle.handson$setItem(slot, new ItemStack(feasts("black_tea_leaves")));
+        }
+        setup.kettle.handson$data().set(2, 249);
+        helper.runAfterDelay(8, () -> {
+            setup.logic.tick(setup.station);
+            helper.assertTrue(setup.kettle.handson$boil() >= 1.0F, "the bottle of water boils");
+            helper.assertTrue(setup.kettle.handson$data().get(0) == 0, "and nothing brews in a quarter of a kettle");
+            float wanting = setup.station.state().getControl(KettleStation.SHORT);
+            helper.assertTrue(Math.abs(wanting - 0.25F) < 0.02F, "the station shows a quarter of the water the brew needs, got " + wanting);
+            helper.assertTrue(setup.station.state().data().getInt(KettleStation.LEFT) == 0, "and no time left for a brew that never starts");
+            for (int i = 0; i < 3; i++) {
+                player.inventoryMenu.setCarried(water.copy());
+                setup.logic.onCustomAction(setup.station, player, KettleStation.ACTION_USE, at(KettleStation.MOUTH, false));
+            }
+            helper.assertTrue(setup.kettle.handson$amount() == 1000, "four bottles fill it, got " + setup.kettle.handson$amount());
+            setup.logic.tick(setup.station);
+            helper.assertTrue(setup.station.state().getControl(KettleStation.SHORT) == 0.0F, "a full kettle waits for nothing");
+            helper.assertTrue(setup.station.state().data().getInt(KettleStation.LEFT) > 0, "and tells the time left");
+            setup.kettle.handson$data().set(2, 999);
+        });
+        helper.runAfterDelay(14, () -> {
+            helper.assertTrue(setup.kettle.handson$data().get(0) > 0, "the full kettle brews, got " + setup.kettle.handson$data().get(0));
+            helper.succeed();
+        });
     }
 }

@@ -40,6 +40,11 @@ public final class KettleStation {
     /** How far the water has come to the boil, 0 to 1, in a kettle that boils it before it brews; 1 in any other. */
     public static final String BOIL = "boil";
     /**
+     * How much of a whole brew's liquid the kettle holds, 0 to 1, while what lies in it makes a recipe that its liquid is too little
+     * for (Youkai's Feasts' kettle brews only a full kettle, Farmer's Respite's only whole brews); 0 while nothing waits for liquid.
+     */
+    public static final String SHORT = "short";
+    /**
      * Whether the lid is off (1) or on (0): Farmer's Respite's kettle block's own {@code lid} state, which it draws in the world too
      * (a kettle left open stays open); Youkai's Feasts' kettle has none, its lid goes back on when the last cook leaves. The cook takes
      * it off and puts it back with a click on it ({@link #ACTION_LID}); only with the lid off does anything go in at the top.
@@ -100,6 +105,7 @@ public final class KettleStation {
                 .control(HEATED, ControlSpec.stepped(0.0F, 1.0F, 1, 0.0F).locked())
                 .control(LID, ControlSpec.stepped(0.0F, 1.0F, 1, 0.0F).locked())
                 .control(BOIL, ControlSpec.stepped(0.0F, 1.0F, 100, 1.0F).locked())
+                .control(SHORT, ControlSpec.stepped(0.0F, 1.0F, 100, 0.0F).locked())
                 .build();
     }
 

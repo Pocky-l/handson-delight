@@ -208,6 +208,12 @@ abstract class KettleMixin implements KitchenKettle {
         return recipes;
     }
 
+    /** Farmer's Respite brews a whole number of its recipe's base only (its {@code canBrew}): 750 mB of green tea never become long. */
+    @Override
+    public boolean handson$brewsFrom(Brewing recipe, int amount) {
+        return amount > 0 && recipe.baseAmount() > 0 && amount % recipe.baseAmount() == 0;
+    }
+
     @Override
     public void handson$awardRecipes(Player player) {
         handson$self().awardUsedRecipes(player, List.of());

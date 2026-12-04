@@ -883,7 +883,8 @@ public final class KettleBehavior implements StationBehavior {
         KitchenKettle kettle = kettle(view);
         boolean heated = kettle != null && kettle.handson$isHeated();
         boolean wet = kettle != null && kettle.handson$amount() > 0;
-        boolean brewing = heated && becoming != Fluids.EMPTY;
+        // A brew that waits for more liquid does not go on: what is in the kettle only boils.
+        boolean brewing = heated && becoming != Fluids.EMPTY && view.state().getControl(KettleStation.SHORT) <= 0.0F;
         // Water still coming to the boil in a kettle that boils it first: it warms, simmering more and more.
         float boil = view.state().getControl(KettleStation.BOIL);
         boolean warming = heated && wet && boil < 1.0F;
@@ -1024,8 +1025,12 @@ public final class KettleBehavior implements StationBehavior {
         boolean heated = view.state().getControl(KettleStation.HEATED) > 0.5F;
         boolean brewing = becoming != Fluids.EMPTY;
         float boil = view.state().getControl(KettleStation.BOIL);
-        int seconds = brewing && (progress > 0.0F || boil < 1.0F) && left > 0 ? Math.max(1, Mth.ceil(left / 20.0F)) : 0;
-        int bar = brewing ? Math.round(brewed(view, progress, boil) * BAR_LENGTH) : ready ? BAR_LENGTH : 0;
+        // Too little liquid for the brew: the bar shows how much of it there is and blinks, as the flame does waiting for heat.
+        float wanting = view.state().getControl(KettleStation.SHORT);
+        boolean waiting = brewing && wanting > 0.0F;
+        int seconds = brewing && !waiting && (progress > 0.0F || boil < 1.0F) && left > 0 ? Math.max(1, Mth.ceil(left / 20.0F)) : 0;
+        int bar = waiting ? Math.max(1, Math.round(wanting * BAR_LENGTH)) : brewing ? Math.round(brewed(view, progress, boil) * BAR_LENGTH)
+                : ready ? BAR_LENGTH : 0;
         String text = seconds >= 60 ? seconds / 60 + ":" + String.format("%02d", seconds % 60) : seconds > 0 ? Integer.toString(seconds)
                 : !brewing && servings > 0 ? "x" + Math.min(servings, 99) : "";
         String dial = bar + "/" + text;
@@ -1042,7 +1047,7 @@ public final class KettleBehavior implements StationBehavior {
             view.node("dial").ifPresent(node -> node.setShape(bar > 0 || !text.isEmpty() ? lit.build() : null, BADGE_TEXTURE, true));
         }
         view.node("dial_track").ifPresent(node -> node.setVisible(shown));
-        view.node("dial").ifPresent(node -> node.setVisible(shown));
+        view.node("dial").ifPresent(node -> node.setVisible(shown && (!waiting || Mth.sin(time * 6.0F) > 0.0F)));
         // The flame: lit over a fire; grey and blinking while a brew waits for heat; none for a drink that only waits to be poured.
         view.node("flame").ifPresent(node -> node.setVisible(shown && brewing && !heated && Mth.sin(time * 6.0F) > 0.0F));
         view.node("flame_lit").ifPresent(node -> node.setVisible(shown && brewing && heated));

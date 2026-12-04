@@ -306,6 +306,37 @@ public final class KettleLogic implements StationLogic {
         }
     }
 
+    /**
+     * How much of a whole brew's liquid the kettle holds while what lies in it makes a recipe its liquid is too little for (or no
+     * whole number of brews of), 0 to 1; 0 when nothing waits for liquid. Youkai's kettle with a bottle of water and four cabbages
+     * boils that bottle and never brews: the station must not show it brewing.
+     */
+    public static float shortOf(KitchenKettle kettle) {
+        Fluid fluid = kettle.handson$fluid();
+        int amount = kettle.handson$amount();
+        if (fluid == Fluids.EMPTY || amount <= 0) {
+            return 0.0F;
+        }
+        List<ItemStack> items = new ArrayList<>();
+        for (int i = 0; i < kettle.handson$ingredients(); i++) {
+            if (!kettle.handson$getItem(i).isEmpty()) {
+                items.add(kettle.handson$getItem(i));
+            }
+        }
+        if (items.isEmpty()) {
+            return 0.0F;
+        }
+        for (KitchenKettle.Brewing recipe : kettle.handson$recipes()) {
+            if (recipe.base().isSame(fluid) && matches(recipe, items)) {
+                if (recipe.baseAmount() <= 0 || kettle.handson$brewsFrom(recipe, amount)) {
+                    return 0.0F;
+                }
+                return Mth.clamp((float) (amount % recipe.baseAmount()) / recipe.baseAmount(), 0.01F, 0.99F);
+            }
+        }
+        return 0.0F;
+    }
+
     private void refresh(StationContext station) {
         StationState state = station.state();
         ContainerData data = kettle.handson$data();
@@ -322,8 +353,11 @@ public final class KettleLogic implements StationLogic {
         CompoundTag own = state.data().copy();
         own.putString(KettleStation.FLUID, kettle.handson$fluid() == Fluids.EMPTY ? "" : BuiltInRegistries.FLUID.getKey(kettle.handson$fluid()).toString());
         // In whole seconds, as the badge tells it; water that still has to boil first counts.
+        float wanting = shortOf(kettle);
+        state.setControl(KettleStation.SHORT, wanting);
+        // A brew that waits for more liquid has no time left to tell: it never starts.
         int toBoil = kettle.handson$ticksToBoil();
-        own.putInt(KettleStation.LEFT, total > 0 && (time > 0 || toBoil > 0) ? Mth.ceil((toBoil + total - time) / 20.0F) * 20 : 0);
+        own.putInt(KettleStation.LEFT, wanting <= 0.0F && total > 0 && (time > 0 || toBoil > 0) ? Mth.ceil((toBoil + total - time) / 20.0F) * 20 : 0);
         state.setData(own);
         int capacity = Math.max(1, kettle.handson$capacity());
         // The tank holds the kettle's own liquid, so that it looks like what it is (KettleLiquids on the client).

@@ -1,6 +1,10 @@
 # Changelog
 
 ## [1.7.1+26.1.2] - Unreleased
+### New
+- When several mods cut one food into different things, such as sliced bread, the cut you pick in the cutting board's book is the one the board makes, and it remembers it.
+- When two dishes take the same ingredients, the one you pick in the cooking pot's book is the one it cooks.
+
 ### Fixed
 - On the cutting board, the last layer of a dish no longer stays behind and vanishes when the dish is made: every layer sinks into it.
 

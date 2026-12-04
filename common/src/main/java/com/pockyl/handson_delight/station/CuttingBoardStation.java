@@ -39,6 +39,8 @@ public final class CuttingBoardStation {
 
     /** Data the logic tells the clients: the dish the layers make. */
     public static final String DISH = "dish";
+    /** Data, and the pick's: the cut picked in the book for what lies on the board, a recipe id; absent when none was picked. */
+    public static final String CUT = "cut";
     /**
      * The board's own recipes, which a dedicated server sends nowhere else, for the book: {@link #EFFECT_BOOK} brings them when a cook
      * comes to the board, once, not with every change of the board's data.
@@ -64,7 +66,8 @@ public final class CuttingBoardStation {
     public static final String ACTION_ASSEMBLE = "assemble";
     /**
      * {@code pick}: the dish picked in the book ({@link #DISH}: its recipe id) is made as soon as the layers make it, and what it takes
-     * is laid from the inventory: one set, or a batch with {@link #ALL}.
+     * is laid from the inventory: one set, or a batch with {@link #ALL}. Or {@link #CUT}, a cutting recipe's id: the cut the board makes of
+     * its food from then on, the food laid from the inventory onto an empty board.
      */
     public static final String ACTION_PICK = "pick";
     public static final String ALL = "all";

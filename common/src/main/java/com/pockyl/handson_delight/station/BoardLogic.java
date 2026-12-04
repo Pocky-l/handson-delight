@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import vectorwing.farmersdelight.common.block.entity.CuttingBoardBlockEntity;
+import vectorwing.farmersdelight.common.crafting.CuttingBoardRecipe;
 
 import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.diegesis.api.state.SlotStorage;
@@ -29,7 +30,9 @@ import com.pockyl.handson_delight.platform.Platform;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -60,6 +63,8 @@ public final class BoardLogic implements StationLogic {
     private long lastChop = -CHOP_GAP;
     /** The dish the cook picked in the book: made at once when the layers make it. */
     private Identifier picked;
+    /** The cuts picked in the book, by item, at a board that keeps none of its own ({@link KitchenBoard#handson$cuts}). */
+    private final Map<Identifier, Identifier> ownCuts = new HashMap<>();
 
     public BoardLogic(StationContext station) {
         board = (KitchenBoard) station.blockEntity();
@@ -205,8 +210,14 @@ public final class BoardLogic implements StationLogic {
             case CuttingBoardStation.ACTION_TAKE -> take(station, player);
             case CuttingBoardStation.ACTION_ASSEMBLE -> assemble(station, player);
             case CuttingBoardStation.ACTION_PICK -> {
-                Identifier dish = Identifier.tryParse(data.getStringOr(CuttingBoardStation.DISH, ""));
-                pick(station, player, dish, data.getBooleanOr(CuttingBoardStation.ALL, false));
+                if (data.contains(CuttingBoardStation.CUT)) {
+                    Identifier id = Identifier.tryParse(data.getStringOr(CuttingBoardStation.CUT, ""));
+                    Cutting.all(station.level()).stream().filter(recipe -> id != null && id.equals(Cutting.id(station.level(), recipe))).findFirst()
+                            .ifPresent(recipe -> pickCut(station, player, recipe, data.getBooleanOr(CuttingBoardStation.ALL, false)));
+                } else {
+                    Identifier dish = Identifier.tryParse(data.getStringOr(CuttingBoardStation.DISH, ""));
+                    pick(station, player, dish, data.getBooleanOr(CuttingBoardStation.ALL, false));
+                }
             }
             default -> {
             }
@@ -467,6 +478,44 @@ public final class BoardLogic implements StationLogic {
         finishIfWanted(station, player, layers(station.state()));
     }
 
+    /**
+     * A cut picked in the book is the one the board makes of that food from now on, saved with the board: of two mods' sliced bread
+     * from one bread, the one the cook wants. Onto an empty board the food comes from the inventory: one, or with {@code all} the
+     * stack. Food of another kind on the board stays and keeps its own cut.
+     */
+    private void pickCut(StationContext station, Player player, CuttingBoardRecipe recipe, boolean all) {
+        Ingredient food = recipe.getInput();
+        if (board.handson$stored().isEmpty() && layers(station.state()).isEmpty()) {
+            Inventory inventory = player.getInventory();
+            for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
+                if (food.test(inventory.getItem(slot))) {
+                    place(station, player, !all, slot, false);
+                    break;
+                }
+            }
+        }
+        ItemStack onBoard = board.handson$stored();
+        if (onBoard.isEmpty() || board.handson$isCarving() || !food.test(onBoard) || !layers(station.state()).isEmpty()) {
+            return;
+        }
+        Identifier id = Cutting.id(station.level(), recipe);
+        if (!id.equals(cuts().put(BuiltInRegistries.ITEM.getKey(onBoard.getItem()), id))) {
+            board.handson$cutsChanged();
+            restart(station);
+        }
+    }
+
+    /** The cuts picked in the book, by item: the board's own, saved with it, or the station's. */
+    private Map<Identifier, Identifier> cuts() {
+        Map<Identifier, Identifier> saved = board.handson$cuts();
+        return saved != null ? saved : ownCuts;
+    }
+
+    /** The cut picked in the book for {@code item}, null for none. */
+    private Identifier chosenCut(ItemStack item) {
+        return item.isEmpty() ? null : cuts().get(BuiltInRegistries.ITEM.getKey(item.getItem()));
+    }
+
     private void fill(StationContext station, Player player, AssemblyRecipes.Assembly dish, boolean all) {
         StationState state = station.state();
         List<ItemStack> layers = layers(state);
@@ -615,8 +664,9 @@ public final class BoardLogic implements StationLogic {
         // needs a trip to the inventory.
         ItemStack tool = player.inventoryMenu.getCarried();
         int toolSlot = -1;
-        if (Cutting.findWith(level, onBoard, tool).isEmpty()) {
-            toolSlot = tool.isEmpty() ? Cutting.toolSlot(level, onBoard, player.getInventory()) : -1;
+        Identifier chosen = chosenCut(onBoard);
+        if (Cutting.findWith(level, onBoard, tool, chosen).isEmpty()) {
+            toolSlot = tool.isEmpty() ? Cutting.toolSlot(level, onBoard, player.getInventory(), chosen) : -1;
             if (toolSlot < 0) {
                 refuse(station);
                 return;
@@ -639,6 +689,8 @@ public final class BoardLogic implements StationLogic {
         }
         // The next item of the stack comes with marks of its own.
         restart(station);
+        // Farmer's Delight cuts by the recipe the marks were planned by, the one picked in the book first.
+        Cutting.findWith(level, onBoard, knife, chosen).ifPresent(recipe -> board.handson$cutWith(Cutting.id(level, recipe)));
         int done = 0;
         List<ItemStack> pieces = new ArrayList<>();
         while (done < CuttingBoardStation.BATCH && !board.handson$stored().isEmpty() && !tool.isEmpty()) {
@@ -825,7 +877,7 @@ public final class BoardLogic implements StationLogic {
         ItemStack onBoard = board.handson$stored();
         plan = onBoard.isEmpty() ? new Cutting.Plan(1, Cutting.Style.ACROSS)
                 : stump != null && ChoppingBlockStation.splits(station.level(), onBoard) ? ChoppingBlockStation.SPLIT_PLAN
-                : Cutting.plan(station.level(), onBoard);
+                : Cutting.plan(station.level(), onBoard, chosenCut(onBoard));
         RandomSource random = station.level().getRandom();
         int count = plan.marks();
         // Each mark has an even share of the length and lies near the middle of it.
@@ -970,6 +1022,10 @@ public final class BoardLogic implements StationLogic {
             }
             data.put(CuttingBoardStation.SPOTS, where);
             data.put(CuttingBoardStation.ANGLES, how);
+            Identifier chosen = chosenCut(board.handson$stored());
+            if (chosen != null) {
+                data.putString(CuttingBoardStation.CUT, chosen.toString());
+            }
         }
         // Only a dish the layers really make: the cook's click finishes it, and takes the top layer off when there is none.
         Assembling.dishOf(layers(state), station.level(), picked).ifPresent(dish -> data.putString(CuttingBoardStation.DISH,

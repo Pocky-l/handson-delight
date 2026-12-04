@@ -1,0 +1,652 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "youkaishomecoming:block/utensil/moka_pot",
+    "maker": "youkaishomecoming:block/utensil/moka_pot"
+  },
+  "render_type": "minecraft:cutout",
+  "elements": [
+    {
+      "name": "bottom",
+      "from": [
+        5.5,
+        0,
+        5.5
+      ],
+      "to": [
+        10.5,
+        2,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            6,
+            5,
+            8
+          ],
+          "texture": "#maker"
+        },
+        "east": {
+          "uv": [
+            0,
+            6,
+            5,
+            8
+          ],
+          "texture": "#maker"
+        },
+        "south": {
+          "uv": [
+            0,
+            6,
+            5,
+            8
+          ],
+          "texture": "#maker"
+        },
+        "west": {
+          "uv": [
+            0,
+            6,
+            5,
+            8
+          ],
+          "texture": "#maker"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            11,
+            5
+          ],
+          "texture": "#maker"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": "#maker"
+        }
+      }
+    },
+    {
+      "name": "connect",
+      "from": [
+        5.85,
+        2,
+        6
+      ],
+      "to": [
+        9.85,
+        3,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            7,
+            5,
+            8
+          ],
+          "texture": "#maker"
+        },
+        "east": {
+          "uv": [
+            0,
+            7,
+            4,
+            8
+          ],
+          "texture": "#maker"
+        },
+        "south": {
+          "uv": [
+            1,
+            7,
+            5,
+            8
+          ],
+          "texture": "#maker"
+        },
+        "west": {
+          "uv": [
+            0,
+            7,
+            4,
+            8
+          ],
+          "texture": "#maker"
+        },
+        "up": {
+          "uv": [
+            7,
+            0,
+            11,
+            4
+          ],
+          "texture": "#maker"
+        },
+        "down": {
+          "uv": [
+            7,
+            0,
+            11,
+            4
+          ],
+          "texture": "#maker"
+        }
+      }
+    },
+    {
+      "name": "shell_north",
+      "from": [
+        5.5,
+        3,
+        5.5
+      ],
+      "to": [
+        10.5,
+        8,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            11.0,
+            5.0,
+            16.0
+          ],
+          "texture": "#maker"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            11.0,
+            5.0,
+            16.0
+          ],
+          "texture": "#maker"
+        },
+        "south": {
+          "uv": [
+            7,
+            7,
+            8,
+            8
+          ],
+          "texture": "#maker"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            11.0,
+            1.0,
+            16.0
+          ],
+          "texture": "#maker"
+        },
+        "up": {
+          "uv": [
+            6.0,
+            6.0,
+            11.0,
+            7.0
+          ],
+          "texture": "#maker"
+        },
+        "down": {
+          "uv": [
+            6.0,
+            15.0,
+            11.0,
+            16.0
+          ],
+          "texture": "#maker"
+        }
+      }
+    },
+    {
+      "name": "shell_south",
+      "from": [
+        5.5,
+        3,
+        9.5
+      ],
+      "to": [
+        10.5,
+        8,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            7,
+            8,
+            8
+          ],
+          "texture": "#maker"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            11.0,
+            1.0,
+            16.0
+          ],
+          "texture": "#maker"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            11.0,
+            5.0,
+            16.0
+          ],
+          "texture": "#maker"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            11.0,
+            5.0,
+            16.0
+          ],
+          "texture": "#maker"
+        },
+        "up": {
+          "uv": [
+            6.0,
+            10.0,
+            11.0,
+            11.0
+          ],
+          "texture": "#maker"
+        },
+        "down": {
+          "uv": [
+            6.0,
+            11.0,
+            11.0,
+            12.0
+          ],
+          "texture": "#maker"
+        }
+      }
+    },
+    {
+      "name": "shell_west",
+      "from": [
+        5.5,
+        3,
+        6.5
+      ],
+      "to": [
+        6.5,
+        8,
+        9.5
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            7,
+            7,
+            8,
+            8
+          ],
+          "texture": "#maker"
+        },
+        "west": {
+          "uv": [
+            1.0,
+            11.0,
+            4.0,
+            16.0
+          ],
+          "texture": "#maker"
+        },
+        "up": {
+          "uv": [
+            6.0,
+            7.0,
+            7.0,
+            10.0
+          ],
+          "texture": "#maker"
+        },
+        "down": {
+          "uv": [
+            6.0,
+            12.0,
+            7.0,
+            15.0
+          ],
+          "texture": "#maker"
+        }
+      }
+    },
+    {
+      "name": "shell_east",
+      "from": [
+        9.5,
+        3,
+        6.5
+      ],
+      "to": [
+        10.5,
+        8,
+        9.5
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            1.0,
+            11.0,
+            4.0,
+            16.0
+          ],
+          "texture": "#maker"
+        },
+        "west": {
+          "uv": [
+            7,
+            7,
+            8,
+            8
+          ],
+          "texture": "#maker"
+        },
+        "up": {
+          "uv": [
+            10.0,
+            7.0,
+            11.0,
+            10.0
+          ],
+          "texture": "#maker"
+        },
+        "down": {
+          "uv": [
+            10.0,
+            12.0,
+            11.0,
+            15.0
+          ],
+          "texture": "#maker"
+        }
+      }
+    },
+    {
+      "name": "floor",
+      "from": [
+        6.5,
+        3,
+        6.5
+      ],
+      "to": [
+        9.5,
+        4,
+        9.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            7,
+            7,
+            8,
+            8
+          ],
+          "texture": "#maker"
+        }
+      }
+    },
+    {
+      "name": "spout",
+      "from": [
+        7,
+        6,
+        3.5
+      ],
+      "to": [
+        9,
+        8,
+        4.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13,
+            6,
+            15,
+            8
+          ],
+          "texture": "#maker"
+        },
+        "east": {
+          "uv": [
+            12,
+            8,
+            13,
+            10
+          ],
+          "texture": "#maker"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ],
+          "texture": "#maker"
+        },
+        "west": {
+          "uv": [
+            15,
+            8,
+            16,
+            10
+          ],
+          "texture": "#maker"
+        },
+        "up": {
+          "uv": [
+            14,
+            5,
+            16,
+            6
+          ],
+          "texture": "#maker"
+        },
+        "down": {
+          "uv": [
+            13,
+            10,
+            15,
+            11
+          ],
+          "texture": "#maker"
+        }
+      }
+    },
+    {
+      "name": "spout_tip",
+      "from": [
+        7,
+        4,
+        4.5
+      ],
+      "to": [
+        9,
+        8,
+        5.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            12,
+            3,
+            16
+          ],
+          "texture": "#maker"
+        },
+        "east": {
+          "uv": [
+            12,
+            7,
+            13,
+            11
+          ],
+          "texture": "#maker"
+        },
+        "south": {
+          "uv": [
+            1,
+            12,
+            3,
+            16
+          ],
+          "texture": "#maker"
+        },
+        "west": {
+          "uv": [
+            15,
+            7,
+            16,
+            11
+          ],
+          "texture": "#maker"
+        },
+        "up": {
+          "uv": [
+            14,
+            5,
+            16,
+            6
+          ],
+          "texture": "#maker"
+        },
+        "down": {
+          "uv": [
+            2,
+            15,
+            4,
+            16
+          ],
+          "texture": "#maker"
+        }
+      }
+    },
+    {
+      "name": "handle_connect",
+      "from": [
+        8,
+        3.5,
+        10.5
+      ],
+      "to": [
+        8,
+        8.5,
+        11.5
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            5,
+            11,
+            6,
+            16
+          ],
+          "texture": "#maker"
+        },
+        "west": {
+          "uv": [
+            5,
+            11,
+            6,
+            16
+          ],
+          "texture": "#maker"
+        }
+      }
+    },
+    {
+      "name": "handle",
+      "from": [
+        7,
+        3.5,
+        11.5
+      ],
+      "to": [
+        9,
+        8.5,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14,
+            0,
+            16,
+            5
+          ],
+          "texture": "#maker"
+        },
+        "east": {
+          "uv": [
+            14,
+            0,
+            16,
+            5
+          ],
+          "texture": "#maker"
+        },
+        "south": {
+          "uv": [
+            14,
+            0,
+            16,
+            5
+          ],
+          "texture": "#maker"
+        },
+        "west": {
+          "uv": [
+            14,
+            0,
+            16,
+            5
+          ],
+          "texture": "#maker"
+        },
+        "up": {
+          "uv": [
+            12,
+            0,
+            14,
+            2
+          ],
+          "texture": "#maker"
+        },
+        "down": {
+          "uv": [
+            12,
+            2,
+            14,
+            4
+          ],
+          "texture": "#maker"
+        }
+      }
+    }
+  ]
+}

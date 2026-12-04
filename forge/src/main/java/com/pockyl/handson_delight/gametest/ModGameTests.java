@@ -7,7 +7,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import com.pockyl.handson_delight.HandsOnDelight;
 
-/** {@link PotTests}, {@link CopperPotTests}, {@link MonsterPotTests}, {@link FieryPotTests}, {@link AlchemistPotTests}, {@link KegTests}, {@link KettleTests}, {@link OvenTests}, {@link YoukaiKettleTests}, {@link YoukaiBoardTests}, {@link YoukaiPotTests}, {@link YoukaiSteamerTests}, {@link YoukaiTankTests}, {@link HearthKegTests}, {@link HearthCaskTests}, {@link VintageJarTests}, {@link BoardTests}, {@link SkilletTests}, {@link StoveTests} and {@link RecipeAudit} on Forge. */
+/** {@link PotTests}, {@link CopperPotTests}, {@link MonsterPotTests}, {@link FieryPotTests}, {@link AlchemistPotTests}, {@link KegTests}, {@link KettleTests}, {@link OvenTests}, {@link YoukaiKettleTests}, {@link MokaTests}, {@link YoukaiBoardTests}, {@link YoukaiPotTests}, {@link YoukaiSteamerTests}, {@link YoukaiTankTests}, {@link HearthKegTests}, {@link HearthCaskTests}, {@link VintageJarTests}, {@link BoardTests}, {@link SkilletTests}, {@link StoveTests} and {@link RecipeAudit} on Forge. */
 @GameTestHolder(HandsOnDelight.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class ModGameTests {
@@ -852,6 +852,26 @@ public final class ModGameTests {
     @GameTest(template = "empty")
     public static void youkaiKettleReadsItsRecipes(GameTestHelper helper) {
         YoukaiKettleTests.youkaiKettleReadsItsRecipes(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void mokaPotReadsItsRecipes(GameTestHelper helper) {
+        MokaTests.mokaPotReadsItsRecipes(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void mokaLidIsTheStations(GameTestHelper helper) {
+        MokaTests.mokaLidIsTheStations(helper);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 300)
+    public static void mokaEspressoIsBrewedAndPoured(GameTestHelper helper) {
+        MokaTests.mokaEspressoIsBrewedAndPoured(helper);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 160)
+    public static void mokaLatteHandsTheBottleBack(GameTestHelper helper) {
+        MokaTests.mokaLatteHandsTheBottleBack(helper);
     }
 
     @GameTest(template = "empty")

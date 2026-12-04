@@ -4,6 +4,7 @@
 ### Added
 - When several mods cut one food into different things, such as sliced bread, the cut you pick in the cutting board's book is the one the board makes, and it remembers it.
 - When two dishes take the same ingredients, the one you pick in the cooking pot's book is the one it cooks.
+- [Youkai's Homecoming](https://modrinth.com/mod/youkaishomecoming)'s moka pot is a station: lift the lid, pour in the water, add the ground coffee and pour the coffee into bottles.
 
 ### Fixed
 - At the skillet and every other station, the row of your inventory no longer disappears when nothing you carry can be used there: one empty slot stays in its place.

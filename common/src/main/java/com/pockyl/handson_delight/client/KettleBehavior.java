@@ -677,7 +677,7 @@ public final class KettleBehavior implements StationBehavior {
         });
     }
 
-    private static int blend(int from, int to, float amount) {
+    static int blend(int from, int to, float amount) {
         int result = 0;
         for (int shift = 0; shift < 32; shift += 8) {
             result |= Math.round(Mth.lerp(amount, from >>> shift & 0xFF, to >>> shift & 0xFF)) << shift;
@@ -1063,7 +1063,7 @@ public final class KettleBehavior implements StationBehavior {
     }
 
     /** A line of digits, colons and "x" centred under the bar, a pixel between characters. */
-    private static void text(MeshShape.Builder shape, String text) {
+    static void text(MeshShape.Builder shape, String text) {
         int width = -1;
         for (char c : text.toCharArray()) {
             width += (c == ':' ? 1 : 3) + 1;
@@ -1076,7 +1076,7 @@ public final class KettleBehavior implements StationBehavior {
         }
     }
 
-    private static void glyph(MeshShape.Builder shape, String[] rows, int left, int top) {
+    static void glyph(MeshShape.Builder shape, String[] rows, int left, int top) {
         for (int row = 0; row < rows.length; row++) {
             for (int column = 0; column < rows[row].length(); column++) {
                 if (rows[row].charAt(column) == '#') {

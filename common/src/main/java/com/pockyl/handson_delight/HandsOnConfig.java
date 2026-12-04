@@ -38,6 +38,8 @@ public final class HandsOnConfig {
             "  used as before. It keeps its own steaming times.",
             "youkai_tank: Youkai's Feasts' fermentation tank as a station, when that mod is there. Off, it is used as before.",
             "  It keeps its own fermenting times.",
+            "moka_pot: Youkai's Homecoming's moka pot as a station, when that mod is there. Off, it keeps its own menu. It",
+            "  keeps its own brewing times.",
             "cask: Hearth and Harvest's cask as a station, when that mod is there. Off, it keeps its own menu. It keeps its own",
             "  aging times (faster in the dark).",
             "fermenting_jar: Vintage Delight's fermenting jar as a station, when that mod is there. Off, it keeps its own menu.",
@@ -74,6 +76,7 @@ public final class HandsOnConfig {
     private static boolean youkaiPots = true;
     private static boolean youkaiSteamer = true;
     private static boolean youkaiTank = true;
+    private static boolean mokaPot = true;
     private static boolean youkaiHints = false;
     private static boolean oven = true;
     private static boolean cask = true;
@@ -114,6 +117,7 @@ public final class HandsOnConfig {
         youkaiPots = read(values, "youkai_pots", youkaiPots);
         youkaiSteamer = read(values, "youkai_steamer", youkaiSteamer);
         youkaiTank = read(values, "youkai_tank", youkaiTank);
+        mokaPot = read(values, "moka_pot", mokaPot);
         youkaiHints = read(values, "youkai_hints", youkaiHints);
         oven = read(values, "oven", oven);
         cask = read(values, "cask", cask);
@@ -221,6 +225,10 @@ public final class HandsOnConfig {
 
     public static boolean youkaiTank() {
         return youkaiTank;
+    }
+
+    public static boolean mokaPot() {
+        return mokaPot;
     }
 
     public static boolean cask() {

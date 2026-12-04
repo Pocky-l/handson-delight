@@ -9,6 +9,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
 import net.minecraft.world.level.material.Fluid;
 
 import com.pockyl.handson_delight.station.CuisineBoardStation;
@@ -18,6 +19,7 @@ import com.pockyl.handson_delight.station.KitchenCuisine;
 import com.pockyl.handson_delight.station.KitchenKeg;
 import com.pockyl.handson_delight.station.KitchenKettle;
 import com.pockyl.handson_delight.station.KitchenYoukaiPot;
+import com.pockyl.handson_delight.station.MokaStation;
 import com.pockyl.handson_delight.station.SteamerStation;
 import com.pockyl.handson_delight.station.Youkai;
 import com.pockyl.handson_delight.station.YoukaiPotDishes;
@@ -65,6 +67,11 @@ final class YoukaiAudit {
         section(report, unread, level, "steaming", "id | input | result | ticks", SteamerStation.recipes(level),
                 SteamerStation.Steaming::id, steaming -> String.join(" | ", RecipeAudit.name(steaming.ingredient()),
                         RecipeAudit.name(steaming.result()), "" + steaming.ticks()));
+        if (Youkai.HOMECOMING.equals(Youkai.MOD_ID)) {
+            section(report, unread, level, "moka_pot", "id | result | container | ticks | ingredients", MokaStation.recipes(level),
+                    CookingPotRecipe::getId, recipe -> String.join(" | ", RecipeAudit.name(recipe.getResultItem(level.registryAccess())),
+                            RecipeAudit.name(recipe.getOutputContainer()), "" + recipe.getCookTime(), names(recipe.getIngredients())));
+        }
         KitchenKeg tank = KitchenKeg.of(placed(helper, KegStation.TANK.get()));
         if (tank != null) {
             section(report, unread, level, "fermentation", "id | ingredients | base | result | ticks", tank.handson$recipes(),

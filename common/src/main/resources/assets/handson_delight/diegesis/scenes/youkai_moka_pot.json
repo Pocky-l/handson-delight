@@ -1,0 +1,561 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Pocky-l/diegesis/main/docs/schema/scene.schema.json",
+  "$comment": "Youkai's Homecoming's moka pot: its own model split by youkai_moka_models.py into the body (the upper chamber cut into 1 px walls round the 3x3 opening its top texture paints, x 6.5..9.5, z 6.5..9.5, floor y 4, a full pot up to y 7.5) and the lid on its hinge at the back (block z 10.5, y 8), in its own texture. The camera and the badge, book and cup places are the Youkai kettle's (youkai_kettle.json) brought 0.8 times as far about a target at the moka's middle, so the picture is framed as the kettle's.",
+  "work_plane": 10,
+  "idle_visible": true,
+  "camera": {
+    "position": [
+      -11.62,
+      26.42,
+      -14.82
+    ],
+    "target": [
+      8,
+      4.75,
+      4.8
+    ],
+    "fov": 30
+  },
+  "interface": {
+    "hide_player": true,
+    "inventory_panel": false,
+    "outline_color": "#FFFFE8C0"
+  },
+  "inventory_drawer": {
+    "side": "bottom",
+    "style": "minimal",
+    "always_open": true,
+    "compact": true,
+    "background": "#00000000",
+    "slot_color": "#8C1E140C"
+  },
+  "nodes": [
+    {
+      "id": "moka",
+      "pos": [
+        8,
+        0,
+        8
+      ],
+      "pickable": false,
+      "children": [
+        {
+          "id": "tray",
+          "pickable": false,
+          "hidden": true,
+          "visual": {
+            "model": "handson_delight:diegesis/youkai_moka/tray",
+            "anchor": [
+              8,
+              0,
+              8
+            ],
+            "lit_as_block": true
+          }
+        },
+        {
+          "id": "pot",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "pickable": false,
+          "visual": {
+            "model": "handson_delight:diegesis/youkai_moka/body",
+            "anchor": [
+              8,
+              0,
+              8
+            ],
+            "lit_as_block": true
+          },
+          "children": [
+            {
+              "$comment": "The lid, turned up on its hinge at the back (block z 10.5, y 8) by the code.",
+              "id": "lid",
+              "pos": [
+                0,
+                8,
+                2.5
+              ],
+              "visual": {
+                "model": "handson_delight:diegesis/youkai_moka/lid",
+                "anchor": [
+                  8,
+                  8,
+                  10.5
+                ],
+                "lit_as_block": true
+              },
+              "collider": {
+                "from": [
+                  -2.6,
+                  -0.2,
+                  -5.1
+                ],
+                "to": [
+                  2.6,
+                  1.7,
+                  0.1
+                ]
+              }
+            },
+            {
+              "$comment": "The upper chamber's four walls, block x 5.5..10.5, y 3..8, z 5.5..10.5 (the inside left open): a bottle brought to the pot is filled at the spout.",
+              "id": "body_north",
+              "pos": [
+                0,
+                5.5,
+                -2
+              ],
+              "collider": {
+                "from": [
+                  -2.55,
+                  -2.5,
+                  -0.55
+                ],
+                "to": [
+                  2.55,
+                  2.5,
+                  0.55
+                ]
+              }
+            },
+            {
+              "id": "body_south",
+              "pos": [
+                0,
+                5.5,
+                2
+              ],
+              "collider": {
+                "from": [
+                  -2.55,
+                  -2.5,
+                  -0.55
+                ],
+                "to": [
+                  2.55,
+                  2.5,
+                  0.55
+                ]
+              }
+            },
+            {
+              "id": "body_west",
+              "pos": [
+                -2,
+                5.5,
+                0
+              ],
+              "collider": {
+                "from": [
+                  -0.55,
+                  -2.5,
+                  -1.5
+                ],
+                "to": [
+                  0.55,
+                  2.5,
+                  1.5
+                ]
+              }
+            },
+            {
+              "id": "body_east",
+              "pos": [
+                2,
+                5.5,
+                0
+              ],
+              "collider": {
+                "from": [
+                  -0.55,
+                  -2.5,
+                  -1.5
+                ],
+                "to": [
+                  0.55,
+                  2.5,
+                  1.5
+                ]
+              }
+            },
+            {
+              "$comment": "The water chamber under it, block y 0..3.",
+              "id": "base",
+              "pos": [
+                0,
+                1.5,
+                0
+              ],
+              "collider": {
+                "from": [
+                  -2.55,
+                  -1.5,
+                  -2.55
+                ],
+                "to": [
+                  2.55,
+                  1.5,
+                  2.55
+                ]
+              }
+            },
+            {
+              "$comment": "Its handle at the back, block z 10.5..13.5, y 3.5..8.5.",
+              "id": "handle",
+              "pos": [
+                0,
+                6,
+                4
+              ],
+              "collider": {
+                "from": [
+                  -1.1,
+                  -2.6,
+                  -1.6
+                ],
+                "to": [
+                  1.1,
+                  2.6,
+                  1.6
+                ]
+              }
+            },
+            {
+              "$comment": "The spout at the front, block z 3.5..5.5, y 4..8: a bottle clicked here is filled.",
+              "id": "spout",
+              "pos": [
+                0,
+                6,
+                -3.5
+              ],
+              "collider": {
+                "from": [
+                  -1.1,
+                  -2.1,
+                  -1.1
+                ],
+                "to": [
+                  1.1,
+                  2.1,
+                  1.1
+                ]
+              }
+            },
+            {
+              "$comment": "The liquid in the upper chamber; its collider is only a plate on the floor, under what lies there, so that an empty hand in the liquid takes back what was poured and the things in it stay reachable.",
+              "id": "drink",
+              "tank": {
+                "tank": "drink",
+                "inner": {
+                  "from": [
+                    -1.5,
+                    4,
+                    -1.5
+                  ],
+                  "to": [
+                    1.5,
+                    7.5,
+                    1.5
+                  ]
+                }
+              },
+              "collider": {
+                "from": [
+                  -1.5,
+                  4,
+                  -1.5
+                ],
+                "to": [
+                  1.5,
+                  4.3,
+                  1.5
+                ]
+              }
+            },
+            {
+              "id": "mouth",
+              "drop_zone": "ingredients",
+              "collider": {
+                "from": [
+                  -1.5,
+                  6.5,
+                  -1.5
+                ],
+                "to": [
+                  1.5,
+                  9.5,
+                  1.5
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "item_0",
+      "pos": [
+        8,
+        0,
+        8
+      ],
+      "slot": {
+        "slot": "ingredients[0]",
+        "size": 1.6,
+        "counts": "hover",
+        "highlight": false
+      }
+    },
+    {
+      "id": "item_1",
+      "pos": [
+        8,
+        0,
+        8
+      ],
+      "slot": {
+        "slot": "ingredients[1]",
+        "size": 1.6,
+        "counts": "hover",
+        "highlight": false
+      }
+    },
+    {
+      "id": "item_2",
+      "pos": [
+        8,
+        0,
+        8
+      ],
+      "slot": {
+        "slot": "ingredients[2]",
+        "size": 1.6,
+        "counts": "hover",
+        "highlight": false
+      }
+    },
+    {
+      "id": "item_3",
+      "pos": [
+        8,
+        0,
+        8
+      ],
+      "slot": {
+        "slot": "ingredients[3]",
+        "size": 1.6,
+        "counts": "hover",
+        "highlight": false
+      }
+    },
+    {
+      "$comment": "Coffee the pot bottled by itself (bottles a hopper or its menu put in) waits beside it, to be taken.",
+      "id": "served",
+      "pos": [
+        12.5,
+        0,
+        4.5
+      ],
+      "slot": {
+        "slot": "served[0]",
+        "size": 3.0,
+        "counts": "always",
+        "highlight": false
+      }
+    },
+    {
+      "id": "offer",
+      "pos": [
+        8,
+        0,
+        8
+      ],
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": 0.35,
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "$comment": "The cup the coffee is poured into under the spout: the kettle's glass mug for a bottle, moved, turned and filled by the code.",
+      "id": "cup",
+      "pos": [
+        8,
+        0,
+        8
+      ],
+      "hidden": true,
+      "pickable": false,
+      "visual": {
+        "model": "handson_delight:diegesis/kettle/mug",
+        "anchor": [
+          8.5,
+          0,
+          8.5
+        ]
+      },
+      "tank": {
+        "tank": "drink",
+        "inner": {
+          "from": [
+            -2.4,
+            0.6,
+            -2.4
+          ],
+          "to": [
+            2.4,
+            5.8,
+            2.4
+          ]
+        }
+      }
+    },
+    {
+      "$comment": "The container a liquid is poured in from, moved by the code in scene pixels.",
+      "id": "pour_hand",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "badge",
+      "pos": [
+        0.496,
+        10.318,
+        6.792
+      ],
+      "rotation": [
+        -38,
+        45,
+        0
+      ],
+      "pickable": false,
+      "scale": 0.781
+    },
+    {
+      "id": "dial_track",
+      "pos": [
+        0.48,
+        10.326,
+        6.784
+      ],
+      "rotation": [
+        -38,
+        45,
+        0
+      ],
+      "pickable": false,
+      "scale": 0.781
+    },
+    {
+      "id": "dial",
+      "pos": [
+        0.472,
+        10.342,
+        6.768
+      ],
+      "rotation": [
+        -38,
+        45,
+        0
+      ],
+      "pickable": false,
+      "scale": 0.781
+    },
+    {
+      "id": "flame",
+      "pos": [
+        0.48,
+        10.326,
+        6.784
+      ],
+      "rotation": [
+        -38,
+        45,
+        0
+      ],
+      "pickable": false,
+      "scale": 0.781
+    },
+    {
+      "id": "flame_lit",
+      "pos": [
+        0.472,
+        10.342,
+        6.768
+      ],
+      "rotation": [
+        -38,
+        45,
+        0
+      ],
+      "pickable": false,
+      "scale": 0.781
+    },
+    {
+      "id": "preview",
+      "pos": [
+        0.448,
+        10.366,
+        6.744
+      ],
+      "rotation": [
+        52,
+        45,
+        0
+      ],
+      "scale": 0.0976,
+      "hidden": true,
+      "collider": {
+        "from": [
+          -12,
+          -12,
+          -12
+        ],
+        "to": [
+          12,
+          12,
+          12
+        ]
+      }
+    },
+    {
+      "id": "book_open",
+      "pos": [
+        4.432,
+        14.062,
+        -7.968
+      ],
+      "rotation": [
+        -38,
+        45,
+        0
+      ],
+      "scale": 0.5389,
+      "hidden": true,
+      "collider": {
+        "from": [
+          -5.3,
+          -0.4,
+          -3.9
+        ],
+        "to": [
+          5.3,
+          1.4,
+          3.9
+        ]
+      }
+    }
+  ]
+}

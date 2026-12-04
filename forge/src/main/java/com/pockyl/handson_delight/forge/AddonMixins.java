@@ -64,6 +64,8 @@ public final class AddonMixins implements IMixinConfigPlugin {
             Map.entry("YoukaiPotMixin", new Needs(YOUKAI, "getSoup", YOUKAI_SLIP_BOTTLE, YOUKAI_SLIP_DRAINED)),
             Map.entry("YoukaiCuisineBoardMixin", Needs.other(YOUKAI, YOUKAI_SLIP_BOTTLE, YOUKAI_SLIP_DRAINED)),
             Map.entry("YoukaiSteamerMixin", Needs.other(YOUKAI, YOUKAI_STEAMER_CONTENT, null)),
+            // Youkai's Homecoming's moka pot (its cooking pot copy): Youkai's Feasts has no such class, so it is left out there.
+            Map.entry("YoukaiMokaMixin", Needs.member(YOUKAI, "useHeldItemOnMeal")),
             Map.entry("YoukaiTimedAccess", Needs.mod(YOUKAI)),
             Map.entry("YoukaiPotSoupMixin", Needs.mod(YOUKAI)),
             Map.entry("YoukaiHintsMixin", Needs.mod(YOUKAI)),

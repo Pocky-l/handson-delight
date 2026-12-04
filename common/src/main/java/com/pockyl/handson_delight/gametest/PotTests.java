@@ -49,7 +49,9 @@ import com.pockyl.handson_delight.station.StirSkill;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -1031,6 +1033,8 @@ public final class PotTests {
         private final StationType type;
         private final StationState state;
         final List<Player> users = new ArrayList<>();
+        /** The last data each effect was played with, as the clients would get it. */
+        final Map<ResourceLocation, CompoundTag> effects = new HashMap<>();
 
         TestStation(Level level, BlockPos pos) {
             this(level, pos, CookingPotStation.TYPE);
@@ -1080,6 +1084,7 @@ public final class PotTests {
 
         @Override
         public void effect(ResourceLocation effect, String node, CompoundTag data) {
+            effects.put(effect, data.copy());
         }
     }
 }

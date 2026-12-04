@@ -1175,6 +1175,16 @@ public final class ModGameTests {
         KettleTests.whatSteepsIsSeenThroughTheOpening(helper);
     }
 
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void aKettleBrewWaitsForAWholeKettleOfItsBase(GameTestHelper helper) {
+        KettleTests.aBrewWaitsForAWholeKettleOfItsBase(helper);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void youkaiBrewWaitsForAFullKettle(GameTestHelper helper) {
+        YoukaiKettleTests.youkaiBrewWaitsForAFullKettle(helper);
+    }
+
     @GameTest(template = "empty")
     public static void milkPoursForCocoaAndSteepsInTea(GameTestHelper helper) {
         KettleTests.milkPoursForCocoaAndSteepsInTea(helper);

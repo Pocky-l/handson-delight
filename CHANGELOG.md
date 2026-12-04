@@ -11,7 +11,9 @@
 - On the cutting board, Extra Delight's box grater is rubbed over the food instead of chopping like a knife.
 - At [Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts)' stockpot, the ladle lies on the same side as on the block in the world instead of jumping to the other side.
 - At the kettles of [Gensokyo Delight: Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts) and [Farmer's Respite](https://modrinth.com/mod/farmers-respite), a bottle or cup now also fills when you bring it to the kettle's sides or into its open top while nothing brews, and at Youkai's Feasts' kettle to its handle. With an empty hand, the cup offered under the spout also fills with a right click, or when you click the kettle's side or handle.
-- At the kettles of [Farmer's Respite](https://modrinth.com/mod/farmers-respite) and [Gensokyo Delight: Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts), the leaves you put in now float where you see them through the open top instead of vanishing under its rim.
+- At the kettles of [Farmer's Respite](https://modrinth.com/mod/farmers-respite) and [Gensokyo Delight: Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts), the leaves you put in now float where you see them instead of vanishing under the rim.
+- At the kettles, a brew with too little liquid to start, such as one bottle of water in [Gensokyo Delight: Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts)' kettle, no longer shows a bar stopped just short of the end: the bar blinks.
+- At the keg and the other fermenting stations, the time a brew takes shows greyed while the lid is off, also before it has started, as nothing ferments until the lid is back on.
 - Needs [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.22.
 
 ## [1.8.1+1.21.1] - 2026-11-29

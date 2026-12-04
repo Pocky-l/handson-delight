@@ -1126,7 +1126,10 @@ public final class KegBehavior implements StationBehavior {
         });
         float progress = view.state().getControl(KegStation.PROGRESS);
         int left = view.state().data().getInt(KegStation.LEFT);
-        int seconds = progress > 0.0F && left > 0 ? Math.max(1, Mth.ceil(left / 20.0F)) : 0;
+        // With the lid off nothing ferments (the station holds it, as a tank ferments only shut): the time it will take shows, greyed,
+        // also before it has begun, when the book's pick took the lid off for the ingredients and the bar is still empty.
+        boolean waiting = lidOff && !ready;
+        int seconds = (progress > 0.0F || waiting) && left > 0 ? Math.max(1, Mth.ceil(left / 20.0F)) : 0;
         int bar = ready ? BAR_LENGTH : Math.round(progress * BAR_LENGTH);
         String text = seconds >= 60 ? seconds / 60 + ":" + String.format("%02d", seconds % 60) : seconds > 0 ? Integer.toString(seconds)
                 : servings > 0 ? "x" + Math.min(servings, 99) : "";
@@ -1143,7 +1146,6 @@ public final class KegBehavior implements StationBehavior {
             text(lit, text);
             view.node("dial").ifPresent(node -> node.setShape(bar > 0 || !text.isEmpty() ? lit.build() : null, BADGE_TEXTURE, true));
         }
-        boolean waiting = lidOff && progress > 0.0F;
         view.node("dial").ifPresent(node -> node.setTint(waiting ? WAITING_COLOR : DIAL_COLOR));
         int now = Mth.clamp(Math.round(view.state().getControl(KegStation.TEMPERATURE)), 1, 5);
         int wanted = Math.round(view.state().getControl(KegStation.WANTED));

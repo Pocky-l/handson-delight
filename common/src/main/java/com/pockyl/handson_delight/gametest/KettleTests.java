@@ -348,4 +348,44 @@ public final class KettleTests {
         helper.assertFalse(KettleSight.fillsAt("mouth", false, true), "a milk bottle at the opening goes in, it is not filled");
         helper.succeed();
     }
+
+    /**
+     * Farmer's Respite brews whole brews only: three cups of black tea poured back and a milk bottle never become long black tea, its
+     * time stays at nothing over the fire. The station shows the brew waiting for three quarters of its tea and no time left; a fourth
+     * cup and it brews.
+     */
+    @SuppressWarnings("removal")
+    public static void aBrewWaitsForAWholeKettleOfItsBase(GameTestHelper helper) {
+        Setup setup = kettle(helper, true);
+        if (setup == null) {
+            return;
+        }
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        lid(setup, player, true);
+        ItemStack tea = setup.kettle.handson$drinkOf(BuiltInRegistries.FLUID.get(ResourceLocation.fromNamespaceAndPath(KettleStation.MOD_ID, "black_tea")));
+        for (int i = 0; i < 3; i++) {
+            player.inventoryMenu.setCarried(tea.copy());
+            setup.logic.onCustomAction(setup.station, player, KettleStation.ACTION_USE, at(KettleStation.MOUTH, false));
+        }
+        int poured = setup.kettle.handson$amount();
+        helper.assertTrue(poured > 0 && poured < 1000, "three cups of black tea poured in, got " + poured);
+        setup.kettle.handson$setItem(0, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("farmersdelight", "milk_bottle"))));
+        helper.runAfterDelay(5, () -> {
+            setup.logic.tick(setup.station);
+            helper.assertTrue(setup.kettle.handson$data().get(0) == 0, "no long black tea brews from " + poured + " mB");
+            float wanting = setup.station.state().getControl(KettleStation.SHORT);
+            helper.assertTrue(Math.abs(wanting - poured / 1000.0F) < 0.02F, "the station shows the tea the brew still needs, got " + wanting);
+            helper.assertTrue(setup.station.state().data().getInt(KettleStation.LEFT) == 0, "and no time left");
+            while (setup.kettle.handson$amount() < 1000) {
+                player.inventoryMenu.setCarried(tea.copy());
+                setup.logic.onCustomAction(setup.station, player, KettleStation.ACTION_USE, at(KettleStation.MOUTH, false));
+            }
+            setup.logic.tick(setup.station);
+            helper.assertTrue(setup.station.state().getControl(KettleStation.SHORT) == 0.0F, "a whole kettle of tea waits for nothing");
+        });
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(setup.kettle.handson$data().get(0) > 0, "and brews, got " + setup.kettle.handson$data().get(0));
+            helper.succeed();
+        });
+    }
 }

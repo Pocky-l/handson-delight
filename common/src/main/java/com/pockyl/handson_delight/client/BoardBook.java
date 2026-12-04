@@ -5,6 +5,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -144,17 +145,22 @@ final class BoardBook implements RecipeBook.Source {
 
     /**
      * A dish picked in the book is the one the board makes as soon as the layers make it, even if they could grow into more; what it
-     * takes is laid from the inventory, one set or, with shift, a batch.
+     * takes is laid from the inventory, one set or, with shift, a batch. A cut picked is the one the board makes of its food from now
+     * on (two mods' sliced bread from one bread); onto an empty board its food comes from the inventory, one or, with shift, the stack.
      */
     @Override
     public void picked(StationView view, RecipeBook.Page page) {
+        CompoundTag pick = new CompoundTag();
         // By its recipe: the dishes are read anew when the server sends them, the page may be of the list before.
         if (dishes(view).stream().anyMatch(dish -> dish.key().equals(page.key()))) {
-            CompoundTag pick = new CompoundTag();
             pick.putString(CuttingBoardStation.DISH, page.key().toString());
-            pick.putBoolean(CuttingBoardStation.ALL, Screen.hasShiftDown());
-            view.sendAction(CuttingBoardStation.ACTION_PICK, pick);
+        } else if (Cutting.all(view.level()).stream().anyMatch(recipe -> recipe.getId().equals(page.key()))) {
+            pick.putString(CuttingBoardStation.CUT, page.key().toString());
+        } else {
+            return;
         }
+        pick.putBoolean(CuttingBoardStation.ALL, Screen.hasShiftDown());
+        view.sendAction(CuttingBoardStation.ACTION_PICK, pick);
     }
 
     /** The dish the layers make, else what lies on the board to be cut. */
@@ -169,7 +175,13 @@ final class BoardBook implements RecipeBook.Source {
             }
         }
         ItemStack onBoard = view.state().getItem(CuttingBoardStation.BOARD_SLOT);
-        return Cutting.recipesFor(view.level(), onBoard).stream().findFirst().map(CuttingBoardRecipe::getId).orElse(null);
+        return Cutting.recipesFor(view.level(), onBoard, chosenCut(view)).stream().findFirst().map(CuttingBoardRecipe::getId).orElse(null);
+    }
+
+    /** The cut picked in the book for what lies on the board, as the server tells it; null for none. */
+    static ResourceLocation chosenCut(StationView view) {
+        String cut = view.state().data().getString(CuttingBoardStation.CUT);
+        return cut.isEmpty() ? null : ResourceLocation.tryParse(cut);
     }
 
     @Override

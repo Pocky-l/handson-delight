@@ -253,6 +253,8 @@ public final class BoardBehavior implements StationBehavior {
     private float pourUntil;
     /** The item {@link #plan} was read for. */
     private ItemStack planned;
+    /** The cut picked in the book that {@link #plan} was read for. */
+    private ResourceLocation plannedCut;
     private Cutting.Plan plan;
     /** Where the item that is being cut was cut so far: the pieces fly off split there. */
     private final List<ItemVoxels.Cut> lastCuts = new ArrayList<>();
@@ -554,7 +556,7 @@ public final class BoardBehavior implements StationBehavior {
      */
     private void drawWear(StationView view) {
         boolean block = !shownItem.isEmpty() && ItemVoxels.icon(shownItem).isEmpty();
-        ToolStroke how = block ? ToolStroke.of(view.level(), shownItem, ItemStack.EMPTY) : ToolStroke.CUT;
+        ToolStroke how = block ? ToolStroke.of(view.level(), shownItem, ItemStack.EMPTY, BoardBook.chosenCut(view)) : ToolStroke.CUT;
         int marks = plan(view, shownItem).marks();
         int done = block ? Math.min(marks, view.state().data().getInt(CuttingBoardStation.MARKS) + pendingChops) : 0;
         int stage = (how == ToolStroke.SMASH || how == ToolStroke.CHOP) && done > 0 ? Mth.clamp(Math.round(9.0F * done / marks), 1, 9) : 0;
@@ -854,7 +856,7 @@ public final class BoardBehavior implements StationBehavior {
         }
         ItemStack carried = player.inventoryMenu.getCarried();
         if (carried.isEmpty()) {
-            int slot = Cutting.toolSlot(view.level(), shownItem, player.getInventory());
+            int slot = Cutting.toolSlot(view.level(), shownItem, player.getInventory(), BoardBook.chosenCut(view));
             return slot < 0 ? Optional.empty() : Optional.of(player.getInventory().getItem(slot));
         }
         return Cutting.findWith(view.level(), shownItem, carried).map(recipe -> carried);
@@ -878,7 +880,7 @@ public final class BoardBehavior implements StationBehavior {
         }
         Optional<ItemStack> tool = tool(view);
         if (Float.isNaN(strokeAge)) {
-            stroke = tool.map(stack -> ToolStroke.of(view.level(), shownItem, stack)).orElse(ToolStroke.CUT);
+            stroke = tool.map(stack -> ToolStroke.of(view.level(), shownItem, stack, BoardBook.chosenCut(view))).orElse(ToolStroke.CUT);
         }
         // A block is struck, stripped or dug anywhere on it: no line to follow.
         boolean wholeBlock = stroke != ToolStroke.CUT && ItemVoxels.icon(shownItem).isEmpty();
@@ -1127,9 +1129,11 @@ public final class BoardBehavior implements StationBehavior {
         if (stack.isEmpty()) {
             return new Cutting.Plan(1, Cutting.Style.ACROSS);
         }
-        if (planned == null || planned.getItem() != stack.getItem()) {
+        ResourceLocation cut = BoardBook.chosenCut(view);
+        if (planned == null || planned.getItem() != stack.getItem() || !Objects.equals(plannedCut, cut)) {
             planned = stack.copyWithCount(1);
-            plan = Cutting.plan(view.level(), planned);
+            plannedCut = cut;
+            plan = Cutting.plan(view.level(), planned, cut);
         }
         return plan;
     }
@@ -1447,9 +1451,10 @@ public final class BoardBehavior implements StationBehavior {
         Item tool = toolId == null ? null : BuiltInRegistries.ITEM.get(toolId);
         ItemStack worked = !shownItem.isEmpty() ? shownItem : !lastShown.isEmpty() ? lastShown : lastCut;
         ItemStack toolStack = tool == null ? ItemStack.EMPTY : new ItemStack(tool);
-        ToolStroke how = ToolStroke.of(view.level(), worked, toolStack);
+        ResourceLocation chosen = BoardBook.chosenCut(view);
+        ToolStroke how = ToolStroke.of(view.level(), worked, toolStack, chosen);
         List<ItemStack> results = worked.isEmpty() || toolStack.isEmpty() ? List.of()
-                : Cutting.findWith(view.level(), worked, toolStack).map(recipe -> recipe.getResults()).orElse(List.of());
+                : Cutting.findWith(view.level(), worked, toolStack, chosen).map(recipe -> recipe.getResults()).orElse(List.of());
         boolean block = !worked.isEmpty() && ItemVoxels.icon(worked).isEmpty();
         int color = worked.isEmpty() ? 0xFFE0D0A0 : 0xFF000000 | FoodColors.main(worked);
         float x = data.contains(CuttingBoardStation.AT_X) ? data.getFloat(CuttingBoardStation.AT_X) : middleX;
@@ -1487,7 +1492,7 @@ public final class BoardBehavior implements StationBehavior {
                     return;
                 }
                 // Split where it was really cut: the first cut as last seen, the last one now.
-                Cutting.Plan cut = Cutting.plan(view.level(), lastCut);
+                Cutting.Plan cut = Cutting.plan(view.level(), lastCut, chosen);
                 List<ItemVoxels.Cut> spread = new ArrayList<>(lastCuts.subList(0, Math.min(lastCuts.size(), cut.marks() - 1)));
                 spread.add(line(lastCut, cut.style(), data.getFloat(CuttingBoardStation.SPOT), data.getFloat(CuttingBoardStation.ANGLE)));
                 gone.setShape(ItemVoxels.build(ItemVoxels.icon(lastCut).get(), ITEM_SIZE, spread, GAP * 1.6F), sprite(lastCut));

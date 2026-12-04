@@ -2,6 +2,7 @@ package com.pockyl.handson_delight.mixin;
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -20,14 +21,25 @@ import com.pockyl.handson_delight.station.CaughtDrops;
 import com.pockyl.handson_delight.station.CuttingBoardStation;
 import com.pockyl.handson_delight.station.KitchenBoard;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
- * The layers of a dish lie on the board for good: saved with it, sent to the clients in its update tag, cleared with it. Also keeps
- * the board quiet while it cuts the rest of a batch: Farmer's Delight's sound plays once, not for every item.
+ * The layers of a dish lie on the board for good: saved with it, sent to the clients in its update tag, cleared with it. The cuts
+ * picked in the book are saved with it too. Also keeps the board quiet while it cuts the rest of a batch: Farmer's Delight's sound
+ * plays once, not for every item.
  */
 @Mixin(CuttingBoardBlockEntity.class)
 abstract class CuttingBoardBlockEntityMixin implements KitchenBoard {
     @Unique
     private static final String LAYERS = HandsOnDelight.MOD_ID + ":layers";
+
+    @Unique
+    private static final String CUTS = HandsOnDelight.MOD_ID + ":cuts";
+
+    /** Made when first asked for, so that it is there whenever the board loads. */
+    @Unique
+    private Map<ResourceLocation, ResourceLocation> handson$cuts;
 
     @Unique
     private final NonNullList<ItemStack> handson$layers = NonNullList.withSize(CuttingBoardStation.MOST_LAYERS, ItemStack.EMPTY);
@@ -73,6 +85,24 @@ abstract class CuttingBoardBlockEntityMixin implements KitchenBoard {
     }
 
     @Override
+    public Map<ResourceLocation, ResourceLocation> handson$cuts() {
+        if (handson$cuts == null) {
+            handson$cuts = new HashMap<>();
+        }
+        return handson$cuts;
+    }
+
+    @Override
+    public void handson$cutsChanged() {
+        handson$self().setChanged();
+    }
+
+    @Override
+    public void handson$cutWith(ResourceLocation recipe) {
+        ((CuttingBoardBlockEntityAccessor) handson$self()).handson$writeLastRecipe(recipe);
+    }
+
+    @Override
     public BlockEntity handson$blockEntity() {
         return handson$self();
     }
@@ -96,6 +126,11 @@ abstract class CuttingBoardBlockEntityMixin implements KitchenBoard {
         if (handson$layers.stream().anyMatch(stack -> !stack.isEmpty())) {
             tag.put(LAYERS, ContainerHelper.saveAllItems(new CompoundTag(), handson$layers));
         }
+        if (!handson$cuts().isEmpty()) {
+            CompoundTag cuts = new CompoundTag();
+            handson$cuts().forEach((item, recipe) -> cuts.putString(item.toString(), recipe.toString()));
+            tag.put(CUTS, cuts);
+        }
     }
 
     @Inject(method = "load", at = @At("TAIL"))
@@ -103,6 +138,15 @@ abstract class CuttingBoardBlockEntityMixin implements KitchenBoard {
         handson$layers.clear();
         if (tag.contains(LAYERS)) {
             ContainerHelper.loadAllItems(tag.getCompound(LAYERS), handson$layers);
+        }
+        handson$cuts().clear();
+        CompoundTag cuts = tag.getCompound(CUTS);
+        for (String item : cuts.getAllKeys()) {
+            ResourceLocation itemId = ResourceLocation.tryParse(item);
+            ResourceLocation recipe = ResourceLocation.tryParse(cuts.getString(item));
+            if (itemId != null && recipe != null) {
+                handson$cuts().put(itemId, recipe);
+            }
         }
     }
 

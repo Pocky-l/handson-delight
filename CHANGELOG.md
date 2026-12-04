@@ -1,6 +1,10 @@
 # Changelog
 
 ## [1.7.2+1.20.1] - Unreleased
+### Added
+- When several mods cut one food into different things, such as sliced bread, the cut you pick in the cutting board's book is the one the board makes, and it remembers it.
+- When two dishes take the same ingredients, the one you pick in the cooking pot's book is the one it cooks.
+
 ### Fixed
 - At the skillet and every other station, the row of your inventory no longer disappears when nothing you carry can be used there: one empty slot stays in its place.
 - On the cutting board, the last layer of a dish no longer stays behind and vanishes when the dish is made: every layer sinks into it.

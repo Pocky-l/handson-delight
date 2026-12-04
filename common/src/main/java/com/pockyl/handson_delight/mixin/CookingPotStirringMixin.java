@@ -3,6 +3,7 @@ package com.pockyl.handson_delight.mixin;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
@@ -42,6 +43,8 @@ abstract class CookingPotStirringMixin implements KitchenPot {
     private int cookTime;
     @Shadow
     private int cookTimeTotal;
+    @Shadow
+    private ResourceLocation lastRecipeID;
     @Shadow
     @Final
     protected ContainerData cookingPotData;
@@ -153,6 +156,16 @@ abstract class CookingPotStirringMixin implements KitchenPot {
     @Override
     public void handson$setCookTime(int ticks) {
         cookTime = ticks;
+    }
+
+    @Override
+    public void handson$cookFirst(ResourceLocation recipe) {
+        if (recipe != null && !recipe.equals(lastRecipeID)) {
+            if (lastRecipeID != null) {
+                cookTime = 0;
+            }
+            lastRecipeID = recipe;
+        }
     }
 
     @Override

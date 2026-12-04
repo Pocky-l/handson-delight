@@ -42,6 +42,7 @@ public final class HandsOnDelightClient {
     }
 
     public static void init() {
+        CookwareLift.register();
         DiegesisClient.registerBehavior(CookingPotStation.ID, PotBehavior::new);
         DiegesisClient.registerBehavior(CookingPotStation.COPPER_ID, view -> new PotBehavior(view, PotBehavior.Shape.COPPER_POT));
         DiegesisClient.registerBehavior(CookingPotStation.MONSTER_ID, view -> new PotBehavior(view, PotBehavior.Shape.MONSTER_POT));

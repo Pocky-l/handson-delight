@@ -14,6 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -1054,6 +1055,57 @@ public final class BoardTests {
         int clientMarks = Cutting.plan(new Object(), client, level, chicken).marks();
         helper.assertTrue(clientMarks == marks, "and on the client, by its id first: " + marks + " marks, not " + clientMarks);
         helper.succeed();
+    }
+
+
+    /**
+     * Two mods cut one food into different things (CurseForge #8729511: several mods' sliced bread from one bread). The cut picked in
+     * the book lays the food from the inventory, plans the marks by its pieces, is the one Farmer's Delight makes, and stays the
+     * board's choice, saved with it.
+     */
+    public static void aCutPickedInTheBookIsTheOneMade(GameTestHelper helper) {
+        Level level = helper.getLevel();
+        TestRecipes.add(helper.getLevel(), HandsOnDelight.id("test_honeycomb_halves"), cutInto(new ItemStack(Items.SUGAR, 2)));
+        TestRecipes.add(helper.getLevel(), HandsOnDelight.id("test_honeycomb_thirds"), cutInto(new ItemStack(Items.GLOWSTONE_DUST, 3)));
+        ItemStack honeycomb = new ItemStack(Items.HONEYCOMB);
+        // The cut the board makes unpicked is the first by id, cooking first: the other one is picked.
+        CuttingBoardRecipe picked = Cutting.recipesFor(level, honeycomb).get(1);
+        Identifier pickedId = Cutting.id(level, picked);
+        ItemStack pieces = RecipeParts.results(picked).get(0);
+        ItemStack other = RecipeParts.results(Cutting.recipesFor(level, honeycomb).get(0)).get(0);
+        Board setup = board(helper);
+        setup.cook.getInventory().setItem(3, new ItemStack(Items.HONEYCOMB, 2));
+        CompoundTag pick = new CompoundTag();
+        pick.putString(CuttingBoardStation.CUT, pickedId.toString());
+        setup.act(CuttingBoardStation.ACTION_PICK, pick);
+        helper.assertTrue(setup.onBoard().is(Items.HONEYCOMB) && setup.onBoard().getCount() == 1, "one honeycomb comes onto the board");
+        helper.assertTrue(pickedId.toString().equals(setup.station.state().data().getStringOr(CuttingBoardStation.CUT, "")),
+                "the clients are told the cut");
+        int marks = setup.station.state().data().getListOrEmpty(CuttingBoardStation.SPOTS).size();
+        helper.assertTrue(marks == pieces.getCount() - 1, "marks for the picked cut's pieces, got " + marks);
+        helper.assertTrue(pickedId.equals(((KitchenBoard) setup.board).handson$cuts().get(BuiltInRegistries.ITEM.getKey(Items.HONEYCOMB))),
+                "the board keeps the cut");
+        setup.carry(setup.knife.copy());
+        chopAll(helper, setup, marks, 0, () -> {
+            helper.assertTrue(setup.cook.getInventory().countItem(pieces.getItem()) == pieces.getCount()
+                    && setup.cook.getInventory().countItem(other.getItem()) == 0, "the picked cut is made");
+            CuttingBoardBlockEntity again = new CuttingBoardBlockEntity(setup.board.getBlockPos(), setup.board.getBlockState());
+            again.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(),
+                    setup.board.saveWithoutMetadata(level.registryAccess())));
+            helper.assertTrue(pickedId.equals(((KitchenBoard) again).handson$cuts().get(BuiltInRegistries.ITEM.getKey(Items.HONEYCOMB))),
+                    "saved with the board");
+            helper.succeed();
+        });
+    }
+
+    private static CuttingBoardRecipe cutInto(ItemStack pieces) {
+        return TestRecipes.cutting(Ingredient.of(Items.HONEYCOMB), Ingredient.of(fd("iron_knife")), pieces);
+    }
+
+    /** Chops the marks from {@code mark} on, a stroke every few ticks as a hand can, then runs {@code then}. */
+    private static void chopAll(GameTestHelper helper, Board setup, int marks, int mark, Runnable then) {
+        setup.chop(mark);
+        helper.runAfterDelay(4, mark + 1 < marks ? () -> chopAll(helper, setup, marks, mark + 1, then) : then);
     }
 
     public static void anEmptyHandCutsWithTheKnifeInTheInventory(GameTestHelper helper) {

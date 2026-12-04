@@ -153,6 +153,11 @@ public final class FabricBoardTests {
     }
 
     @GameTest(maxTicks = 100)
+    public void aCutPickedInTheBookIsTheOneMade(GameTestHelper helper) {
+        BoardTests.aCutPickedInTheBookIsTheOneMade(helper);
+    }
+
+    @GameTest(maxTicks = 100)
     public void noKnifeNoCut(GameTestHelper helper) {
         BoardTests.noKnifeNoCut(helper);
     }

@@ -46,6 +46,11 @@ public final class FabricPlatform implements Platform {
     }
 
     @Override
+    public boolean makes(Level level, CookingPotRecipe recipe, List<ItemStack> items) {
+        return recipe.matches(new RecipeWrapper(slots(items)), level);
+    }
+
+    @Override
     public ItemStack cooked(Level level, CookingPotRecipe recipe, List<ItemStack> items) {
         return recipe.assemble(new RecipeWrapper(slots(items)), level.registryAccess());
     }

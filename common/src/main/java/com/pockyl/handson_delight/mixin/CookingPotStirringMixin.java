@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
@@ -28,10 +29,13 @@ import vectorwing.farmersdelight.common.block.entity.container.CookingPotMenu;
 import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
 
 import com.pockyl.handson_delight.FarmersDelightContent;
+import com.pockyl.handson_delight.KitchenRecipes;
 import com.pockyl.handson_delight.RecipeParts;
 import com.pockyl.handson_delight.platform.Platform;
 import com.pockyl.handson_delight.station.KitchenPot;
 import com.pockyl.handson_delight.station.PotCooking;
+
+import java.util.Optional;
 
 /**
  * Farmer's Delight's pot as a {@link KitchenPot}: its cooking goes through {@link PotCooking}, which waits for the spoon and cooks
@@ -43,6 +47,12 @@ abstract class CookingPotStirringMixin implements KitchenPot {
     private int cookTime;
     @Shadow
     private int cookTimeTotal;
+    /**
+     * The recipe the pot cooked last, tried first while the food makes it, as Farmer's Delight 1.20.1 keeps it in a field of the pot:
+     * on 1.21.1 that memory sits in the recipe manager's check, out of reach, so the dish picked at the station is kept here.
+     */
+    @Unique
+    private Identifier handson$lastRecipe;
     @Shadow
     @Final
     protected ContainerData cookingPotData;
@@ -163,6 +173,16 @@ abstract class CookingPotStirringMixin implements KitchenPot {
     }
 
     @Override
+    public void handson$cookFirst(Identifier recipe) {
+        if (recipe != null && !recipe.equals(handson$lastRecipe)) {
+            if (handson$lastRecipe != null) {
+                cookTime = 0;
+            }
+            handson$lastRecipe = recipe;
+        }
+    }
+
+    @Override
     public int handson$cookTimeTotal() {
         return cookTimeTotal;
     }
@@ -202,6 +222,24 @@ abstract class CookingPotStirringMixin implements KitchenPot {
     @Inject(method = "loadAdditional", at = @At("TAIL"), remap = true)
     private void handson$load(ValueInput input, CallbackInfo callback) {
         handson$cooking.load(input);
+    }
+
+    /** Farmer's Delight's lookup gives the last recipe while the food still makes it, else the one it found, remembered from then on. */
+    @Inject(method = "getMatchingRecipe", at = @At("RETURN"), cancellable = true)
+    @SuppressWarnings("unchecked")
+    private void handson$lastRecipeFirst(CallbackInfoReturnable<Optional<RecipeHolder<CookingPotRecipe>>> callback) {
+        RecipeHolder<CookingPotRecipe> found = callback.getReturnValue().orElse(null);
+        Level level = handson$self().getLevel();
+        if (found == null || found.id().identifier().equals(handson$lastRecipe) || level == null) {
+            return;
+        }
+        RecipeHolder<?> last = handson$lastRecipe == null ? null : KitchenRecipes.byId(level, handson$lastRecipe).orElse(null);
+        if (last != null && last.value() instanceof CookingPotRecipe recipe
+                && Platform.INSTANCE.makes(level, recipe, KitchenPot.ingredients(this))) {
+            callback.setReturnValue(Optional.of((RecipeHolder<CookingPotRecipe>) last));
+            return;
+        }
+        handson$lastRecipe = found.id().identifier();
     }
 
     @Inject(method = "processCooking", at = @At("HEAD"), cancellable = true)

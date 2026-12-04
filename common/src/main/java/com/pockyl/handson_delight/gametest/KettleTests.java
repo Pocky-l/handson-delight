@@ -1,10 +1,13 @@
 package com.pockyl.handson_delight.gametest;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -12,15 +15,21 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluids;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.handson_delight.HandsOnConfig;
+import com.pockyl.handson_delight.client.KettleSight;
 import com.pockyl.handson_delight.platform.Platform;
 import com.pockyl.handson_delight.station.StationRecipes;
 import com.pockyl.handson_delight.station.KettleLogic;
 import com.pockyl.handson_delight.station.KettleStation;
 import com.pockyl.handson_delight.station.KitchenKettle;
 
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
@@ -294,5 +303,46 @@ public final class KettleTests {
             helper.assertTrue(total == 2 * usual, "green tea takes twice its " + usual + " ticks, got " + total);
             helper.succeed();
         });
+    }
+
+    /**
+     * What steeps in a full kettle is seen through its opening from the stations' camera, however the kettle stands, afloat and soaked:
+     * straight under the opening it lay behind the rim, at the bottom out of sight, so leaves put in seemed to vanish. A cup brought
+     * anywhere on the kettle fills it, but only at the spout while a brew goes on, so that a click on the kettle never takes the tea a
+     * long tea is brewed of. Needs no kettle mod: the scenes' camera and the kettle's shape.
+     */
+    public static void whatSteepsIsSeenThroughTheOpening(GameTestHelper helper) {
+        for (String scene : new String[]{"kettle", "youkai_kettle"}) {
+            String path = "/assets/handson_delight/diegesis/scenes/" + scene + ".json";
+            try (InputStream in = KettleTests.class.getResourceAsStream(path)) {
+                helper.assertTrue(in != null, "scene " + path + " is there");
+                JsonArray position = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject()
+                        .getAsJsonObject("camera").getAsJsonArray("position");
+                Vector3f camera = new Vector3f(position.get(0).getAsFloat(), position.get(1).getAsFloat(), position.get(2).getAsFloat());
+                helper.assertTrue(camera.distance(KettleSight.CAMERA) < 0.01F, scene + "'s camera is the one the kettle lays things for: " + camera);
+            } catch (java.io.IOException e) {
+                helper.fail("scene " + path + " could not be read: " + e);
+            }
+        }
+        float[] heights = {KettleSight.FULL - KettleSight.AFLOAT, KettleSight.FULL - KettleSight.AFLOAT - KettleSight.SOAKED};
+        for (int quarter = 0; quarter < 4; quarter++) {
+            Matrix4f kettle = new Matrix4f().translation(8.0F, 0.0F, 8.0F).rotateY(quarter * Mth.HALF_PI);
+            helper.assertFalse(KettleSight.seenThroughOpening(kettle, new Vector3f(0.0F, 1.2F, 0.0F)),
+                    "the kettle's floor is never seen (the test sees what it should)");
+            for (float y : heights) {
+                for (int i = 0; i < KettleSight.STEEPING; i++) {
+                    Vector3f spot = KettleSight.steepAt(kettle, y, i);
+                    helper.assertTrue(Math.abs(spot.x) <= KettleSight.ROOM && Math.abs(spot.z) <= KettleSight.ROOM,
+                            "thing " + i + " lies inside the walls, at " + spot);
+                    helper.assertTrue(KettleSight.seenThroughOpening(kettle, spot),
+                            "thing " + i + " at " + spot + " is seen through the opening, the kettle turned " + quarter * 90);
+                }
+            }
+        }
+        helper.assertTrue(KettleSight.fillsAt("spout", true, false), "a cup at the spout fills while a brew goes on");
+        helper.assertTrue(KettleSight.fillsAt("body_west", false, false), "a cup on the kettle's side fills a drink that waits");
+        helper.assertFalse(KettleSight.fillsAt("body_west", true, false), "but never the liquid of a brew going on");
+        helper.assertFalse(KettleSight.fillsAt("mouth", false, true), "a milk bottle at the opening goes in, it is not filled");
+        helper.succeed();
     }
 }

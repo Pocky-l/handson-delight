@@ -820,6 +820,11 @@ public final class ModGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void whatSteepsInTheKettleIsSeenThroughItsOpening(GameTestHelper helper) {
+        KettleTests.whatSteepsIsSeenThroughTheOpening(helper);
+    }
+
+    @GameTest(template = "empty")
     public static void milkPoursForCocoaAndSteepsInTea(GameTestHelper helper) {
         KettleTests.milkPoursForCocoaAndSteepsInTea(helper);
     }

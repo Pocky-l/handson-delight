@@ -65,7 +65,7 @@ public final class KettleBehavior implements StationBehavior {
      * front bottom edge it tips round is 5 px in front of its middle.
      */
     private static final float FLOOR = 1.0F;
-    private static final float FULL = 5.5F;
+    private static final float FULL = KettleSight.FULL;
     private static final float TOP = 7.0F;
     private static final float PIVOT = -5.0F;
     /** The kettle's middle, which it is turned, tipped and made smaller about while it is in the hand. */
@@ -109,8 +109,6 @@ public final class KettleBehavior implements StationBehavior {
     private static final Vector3f LID_OUT = new Vector3f(-8.5F, 8.4F, 0.0F);
     private static final Vector3f LID_LEANING = new Vector3f(-5.55F, 1.94F, 0.0F);
     private static final float LID_TURN = 75.0F;
-    /** Where the things steeping lie under the opening, pixels from the middle (two in Farmer's Respite's kettle, four in Youkai's). */
-    private static final float[][] STEEP_AT = {{-0.9F, 0.5F}, {0.8F, -0.6F}, {0.7F, 1.0F}, {-0.7F, -1.0F}};
     /** How dark what steeps gets by the end, 0 to 1 of its own colour taken off. */
     private static final float STEEPED = 0.45F;
     /** How soon the drink takes the colour of what it becomes: by this share of the brew it is the new drink's colour. */
@@ -354,7 +352,8 @@ public final class KettleBehavior implements StationBehavior {
             return false;
         }
         boolean in = ("mouth".equals(node) || "drink".equals(node)) && kettle.handson$canPour(stack);
-        boolean spout = !in && CUP_AT.contains(node) && kettle.handson$canServe(stack) && ("spout".equals(node) || !kettle.handson$dropsIn(stack));
+        boolean spout = !in && CUP_AT.contains(node) && kettle.handson$canServe(stack)
+                && KettleSight.fillsAt(node, becoming != Fluids.EMPTY, kettle.handson$dropsIn(stack));
         if (!spout && !in) {
             return "mouth".equals(node) && kettle.handson$perSlot() > 1 && FullZone.offer(view, KettleStation.INGREDIENTS, stack, button);
         }
@@ -820,25 +819,29 @@ public final class KettleBehavior implements StationBehavior {
     }
 
     /**
-     * What steeps lies under the opening: afloat as it goes in, it soaks, sinks to the bottom and darkens as the brew goes on. Things
-     * put in together come from the player one after the other.
+     * What steeps floats in the drink where the opening shows it: it soaks, settles a little deeper, turns on its edge and darkens as
+     * the brew goes on. The opening is small and seen from aslant, so nothing right under it or deeper than just under the surface
+     * would be seen past its near rim. Dry, it lies on the floor, out of sight, until the water lifts it. Things put in together come
+     * from the player one after the other.
      */
     private void steeping(StationView view, float dt, boolean shownHere, float progress) {
         boolean wet = view.state().getTank(KettleStation.DRINK).amount() > 0;
         float sunk = wet ? KitchenMotions.smooth(progress * 1.6F) : 1.0F;
         int tint = 0xFF000000 | 0x10101 * Math.round(255.0F * (1.0F - STEEPED * KitchenMotions.smooth(progress)));
+        float depth = wet ? surfaceY() - KettleSight.AFLOAT - KettleSight.SOAKED * sunk : FLOOR + 0.2F;
+        Matrix4f frame = kettleNode == null ? new Matrix4f().translation(8.0F, 0.0F, 8.0F) : new Matrix4f(kettleNode.sceneMatrix());
         for (int i = 0; i < ITEM_NODES.length; i++) {
-            int index = i;
             boolean there = shownHere && !shown[i].isEmpty();
             float bob = wet && sunk < 1.0F ? Mth.sin(time * 1.1F + i * 1.7F) * 0.08F * (1.0F - sunk) : 0.0F;
-            float y = Mth.lerp(sunk, surfaceY() - 0.6F, FLOOR + 0.2F) + bob;
+            float y = depth + bob;
             float spin = time * (wet ? 8.0F : 0.0F) * (1.0F - sunk) + i * 140.0F;
-            Vector3f at = kettlePoint(STEEP_AT[i][0], y, STEEP_AT[i][1]).sub(8.0F, 0.0F, 8.0F);
+            Vector3f spot = KettleSight.steepAt(frame, depth, i);
+            Vector3f at = kettlePoint(spot.x, y, spot.z).sub(8.0F, 0.0F, 8.0F);
             boolean waiting = arrive(view, i, dt, at);
             if (splashAt[i] && !waiting) {
                 splashAt[i] = false;
                 int color = 0xFF000000 | liquidColor;
-                Vector3f where = kettlePoint(0.0F, surfaceY(), 0.0F);
+                Vector3f where = kettlePoint(spot.x, surfaceY(), spot.z);
                 view.spawnParticles(DiegesisParticles.SPLASH, where, new Vector3f(0.0F, 7.0F, 0.0F), 0.8F, 4, color);
                 view.node("drink").ifPresent(drink -> drink.ripple(0.0F, 5.0F, 0.4F));
             }
@@ -940,7 +943,8 @@ public final class KettleBehavior implements StationBehavior {
         NodeView node = view.node("offer").orElse(null);
         LocalPlayer player = Minecraft.getInstance().player;
         KitchenKettle kettle = kettle(view);
-        boolean hovered = OFFER_AT.stream().anyMatch(id -> view.node(id).map(NodeView::isHovered).orElse(false));
+        boolean hovered = OFFER_AT.stream().anyMatch(id -> KettleSight.fillsAt(id, becoming != Fluids.EMPTY, false)
+                && view.node(id).map(NodeView::isHovered).orElse(false));
         if (node == null || player == null || kettle == null || !inUse || !view.isFocused() || !hovered
                 || !player.inventoryMenu.getCarried().isEmpty() || cups.busy()) {
             if (node != null) {

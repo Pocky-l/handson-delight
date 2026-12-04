@@ -1,21 +1,21 @@
 # Changelog
 
 ## [1.9.0+1.21.1] - Unreleased
-### New
-- [Extra Delight](https://modrinth.com/mod/extradelight)'s dough shaping board is a station: you roll the dough out with the pin yourself, then press the cutter into the sheet piece by piece, and the shapes are picked in the book beside it. Shift on the last press cuts all the dough on the board.
-- When several mods cut one food into different things, such as sliced bread, the cut you pick in the cutting board's book is the one the board makes, and it remembers it.
+### Added
+- [Extra Delight](https://modrinth.com/mod/extradelight)'s dough shaping board is a station: roll the dough out with the pin and press the cutter into it by hand.
+- When several mods cut one food differently, such as sliced bread, the cut you pick in the cutting board's book is the one the board makes, and it remembers it.
 - When two dishes take the same ingredients, the one you pick in the cooking pot's book is the one it cooks.
 
 ### Fixed
-- At the skillet and every other station, the row of your inventory no longer disappears when nothing you carry can be used there: one empty slot stays in its place.
-- On the cutting board, the last layer of a dish no longer stays behind and vanishes when the dish is made: every layer sinks into it.
-- At Extra Delight's melting pot, the last bottle of what has melted can be drawn: the pot showed one bottle left and would not fill it.
+- The inventory row at the stations no longer disappears when nothing you carry can be used there: one empty slot stays.
+- On the cutting board, the last layer of a dish no longer stays behind when the dish is made.
+- At Extra Delight's melting pot, the last bottle of what has melted can now be drawn.
 - On the cutting board, Extra Delight's box grater is rubbed over the food instead of chopping like a knife.
-- At [Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts)' stockpot, the ladle lies on the same side as on the block in the world instead of jumping to the other side.
-- At the kettles of [Gensokyo Delight: Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts) and [Farmer's Respite](https://modrinth.com/mod/farmers-respite), a bottle or cup now also fills when you bring it to the kettle's sides or into its open top while nothing brews, and at Youkai's Feasts' kettle to its handle. With an empty hand, the cup offered under the spout also fills with a right click, or when you click the kettle's side or handle.
-- At the kettles of [Farmer's Respite](https://modrinth.com/mod/farmers-respite) and [Gensokyo Delight: Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts), the leaves you put in now float where you see them instead of vanishing under the rim.
-- At the kettles, a brew with too little liquid to start, such as one bottle of water in [Gensokyo Delight: Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts)' kettle, no longer shows a bar stopped just short of the end: the bar blinks.
-- At the keg and the other fermenting stations, the time a brew takes shows greyed while the lid is off, also before it has started, as nothing ferments until the lid is back on.
+- At [Gensokyo Delight: Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts)' stockpot, the ladle lies on the same side as on the block in the world.
+- At the kettles of [Gensokyo Delight: Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts) and [Farmer's Respite](https://modrinth.com/mod/farmers-respite), a bottle or cup fills anywhere on the kettle while nothing brews, not only at the spout.
+- Leaves put into a kettle float where you see them instead of vanishing under the rim.
+- A kettle brew with too little liquid to start blinks its bar instead of stopping just short of the end.
+- At the keg and the other fermenting stations, the brew time shows greyed while the lid is off, also before the brew starts.
 - Needs [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.22.
 
 ## [1.8.1+1.21.1] - 2026-11-29

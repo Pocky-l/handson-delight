@@ -119,6 +119,7 @@ public final class KegTests {
             helper.assertTrue(player.getInventory().countItem(bnc("beer")) == 1, "one beer into the inventory");
             helper.assertTrue(player.inventoryMenu.getCarried().getCount() == 1, "one tankard left in the hand");
             helper.assertTrue(setup.keg.handson$amount() == 750, "a quarter of the keg drawn, got " + setup.keg.handson$amount());
+            tappedInto(helper, setup.station, "tankard", 1);
             player.getAbilities().instabuild = true;
             player.inventoryMenu.setCarried(new ItemStack(bnc("tankard"), 2));
             setup.logic.onCustomAction(setup.station, player, KegStation.ACTION_USE, at(KegStation.TAP, false));
@@ -132,8 +133,20 @@ public final class KegTests {
             setup.logic.onCustomAction(setup.station, player, KegStation.ACTION_USE, offered);
             helper.assertTrue(setup.keg.handson$amount() == 0, "an empty hand with shift draws the rest, got " + setup.keg.handson$amount());
             helper.assertTrue(player.getInventory().countItem(bnc("beer")) == 4, "four beers in all");
+            tappedInto(helper, setup.station, "tankard", 2);
             helper.succeed();
         });
+    }
+
+    /**
+     * The clients are told what ran from the tap and into what, read before the drinks were handed out and the keg emptied: without
+     * it the tankard waits at the tap for nothing and no beer runs.
+     */
+    private static void tappedInto(GameTestHelper helper, PotTests.TestStation station, String vessel, int count) {
+        CompoundTag tapped = station.effects.get(KegStation.EFFECT_TAPPED);
+        helper.assertTrue(tapped != null && tapped.getString(KegStation.FLUID).endsWith(":beer")
+                && tapped.getString(KegStation.VESSEL).equals(BuiltInRegistries.ITEM.getKey(bnc(vessel)).toString()) && tapped.getInt(KegStation.COUNT) == count,
+                "everybody near sees " + count + " " + vessel + " of beer drawn, got " + tapped);
     }
 
     /**

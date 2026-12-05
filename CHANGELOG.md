@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.8.0+1.20.1] - Unreleased
+## [1.8.0+1.20.1] - 2026-12-05
 ### Added
 - When several mods cut one food differently, such as sliced bread, the cut you pick in the cutting board's book is the one the board makes, and it remembers it.
 - When two dishes take the same ingredients, the one you pick in the cooking pot's book is the one it cooks.

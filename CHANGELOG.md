@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.9.0+1.21.1] - Unreleased
+## [1.9.0+1.21.1] - 2026-12-05
 ### Added
 - [Extra Delight](https://modrinth.com/mod/extradelight)'s dough shaping board is a station: roll the dough out with the pin and press the cutter into it by hand.
 - When several mods cut one food differently, such as sliced bread, the cut you pick in the cutting board's book is the one the board makes, and it remembers it.

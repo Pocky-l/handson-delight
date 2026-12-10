@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.9.1+1.21.1] - Unreleased
+## [1.9.1+1.21.1] - 2026-12-10
 ### Added
 - [Vintage Delight - KOTS](https://modrinth.com/mod/vintage-delight-kots)'s fermenting jar is a station.
 - Two options in `config/handson_delight.properties`, `cooking_pot_batch` and `cutting_board_batch`: set them to 1 to stir every serving and cut every item on its own.

@@ -178,6 +178,11 @@ public final class FabricBoardTests {
     }
 
     @GameTest(maxTicks = 100)
+    public void theBatchOfCutsFollowsTheConfig(GameTestHelper helper) {
+        BoardTests.theBatchOfCutsFollowsTheConfig(helper);
+    }
+
+    @GameTest(maxTicks = 100)
     public void layersStayOnTheBoard(GameTestHelper helper) {
         BoardTests.layersStayOnTheBoard(helper);
     }

@@ -29,6 +29,19 @@
     "background": "#00000000",
     "slot_color": "#8C1E140C"
   },
+  "player": {
+    "$comment": "The lid is taken by its near edge as it swings up and drops back (VatBehavior puts it into the hand): the grip is on the hinge, 11.5 px before it, because the lid itself is turned about its middle as the block faces. What is poured or shaken out over the vat by itself is in the hand, by its lower half, for as long as that lasts; a bottle dipped in, by its upper half.",
+    "grips": {
+      "hinge": [0, 0.4, -11.5],
+      "hand_0": {"at": [0, -2, 0], "when": "shown"},
+      "hand_1": {"at": [0, -2, 0], "when": "shown"},
+      "hand_2": {"at": [0, -2, 0], "when": "shown"},
+      "hand_3": {"at": [0, -2, 0], "when": "shown"},
+      "hand_4": {"at": [0, -2, 0], "when": "shown"},
+      "hand_5": {"at": [0, -2, 0], "when": "shown"},
+      "dipper": {"at": [0, 2, 0], "when": "shown"}
+    }
+  },
   "nodes": [
     {
       "id": "vat",

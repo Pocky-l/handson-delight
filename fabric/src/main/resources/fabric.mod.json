@@ -14,7 +14,9 @@
   "environment": "*",
   "entrypoints": {
     "main": ["com.pockyl.handson_delight.fabric.HandsOnDelightFabric", "com.pockyl.handson_delight.fabric.FabricGameTests"],
-    "client": ["com.pockyl.handson_delight.fabric.HandsOnDelightFabricClient"]
+    "client": ["com.pockyl.handson_delight.fabric.HandsOnDelightFabricClient"],
+    "jei_mod_plugin": ["com.pockyl.handson_delight.compat.jei.HandsOnJeiPlugin"],
+    "rei_client": ["com.pockyl.handson_delight.fabric.rei.HandsOnReiPlugin"]
   },
   "mixins": ["handson_delight.mixins.json"],
   "depends": {

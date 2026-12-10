@@ -30,6 +30,10 @@
     "slot_color": "#8C1E140C",
     "carry_size": 4.5
   },
+  "player": {
+    "$comment": "The lid is taken by its handle as it goes off and on (KegBehavior puts it into the hand); a bottle or a bucket that pours itself out over the opening is in the hand, by its lower half, for as long as it pours.",
+    "grips": {"lid": [0, 1.7, 0], "pour_hand": {"at": [0, -2, 0], "when": "shown"}}
+  },
   "nodes": [
     {
       "id": "keg",

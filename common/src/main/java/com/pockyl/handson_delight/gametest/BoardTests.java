@@ -59,6 +59,7 @@ import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationType;
 import com.pockyl.handson_delight.FarmersDelightContent;
+import com.pockyl.handson_delight.HandsOnConfig;
 import com.pockyl.handson_delight.HandsOnDelight;
 import com.pockyl.handson_delight.KitchenRecipes;
 import com.pockyl.handson_delight.RecipeParts;
@@ -1154,6 +1155,24 @@ public final class BoardTests {
             helper.assertTrue(setup.onBoard().isEmpty(), "the next cut takes the rest");
             helper.succeed();
         });
+    }
+
+    /** The board's batch in the config: at 1 the last cut goes through one item of the stack, the next item waits for its own. */
+    public static void theBatchOfCutsFollowsTheConfig(GameTestHelper helper) {
+        Board setup = board(helper);
+        setup.carry(new ItemStack(fd("cabbage"), 4));
+        setup.place();
+        int pot = HandsOnConfig.cookingPotBatch();
+        int board = HandsOnConfig.cuttingBoardBatch();
+        try {
+            HandsOnConfig.setBatches(pot, 1);
+            setup.chop(0);
+        } finally {
+            HandsOnConfig.setBatches(pot, board);
+        }
+        helper.assertTrue(setup.onBoard().getCount() == 3, "one cut goes through one cabbage, got " + setup.onBoard());
+        helper.assertTrue(setup.cook.getInventory().countItem(fd("cabbage_leaf")) == 2, "its two leaves go to the cook");
+        helper.succeed();
     }
 
     public static void shiftClickLaysTheStackFromTheInventory(GameTestHelper helper) {

@@ -156,7 +156,7 @@ public final class GrillBehavior implements StationBehavior {
         for (int place = 0; place < KitchenGrill.PLACES; place++) {
             arriving += shown[place].isEmpty() && !onGrill(state, place).isEmpty() ? 1 : 0;
         }
-        boolean together = arriving > 1 && !quiet;
+        boolean together = arriving > 1 && !quiet && !FromPlayer.byHand(view);
         int landing = 0;
         boolean lit = state.data().getBooleanOr(GrillStation.LIT, false);
         for (int place = 0; place < KitchenGrill.PLACES; place++) {

@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.8.1+1.21.11] - Unreleased
+### Added
+- Two options in `config/handson_delight.properties`, `cooking_pot_batch` and `cutting_board_batch`: set them to 1 to stir every serving and cut every item on its own.
+- Hold Shift over a dish or an ingredient in the recipe book to see its whole tooltip, as in the inventory.
+
+### Changed
+- The players around see you cook: the ladle, the skillet, the knife and the lids in your hands, kettles lifted by the handle and oven doors opened by it.
+- While you look into a recipe book, the players around see your model read a book.
+- Needs [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.23.
+
+### Fixed
+- In VR ([Vivecraft](https://www.curseforge.com/minecraft/mc-mods/vivecraft)) a click into the recipe book's search brings up the headset's keyboard, so recipes can be searched without a real one.
+- A wall or a post beside a station no longer covers the recipe book hung before you; it is drawn over everything again (with Diegesis 1.0.0-beta.23).
+- [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) and [REI](https://www.curseforge.com/minecraft/mc-mods/roughly-enough-items) show the dishes put together on the cutting board, such as the hamburger, in a cutting board tab of their own.
+- The recipe book's search takes what you type at the ovens again.
+
 ## [1.8.0+1.21.11] - 2026-12-05
 ### New
 - When several mods cut one food into different things, such as sliced bread, the cut you pick in the cutting board's book is the one the board makes, and it remembers it.

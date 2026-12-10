@@ -21,6 +21,7 @@ import com.pockyl.diegesis.api.state.SlotStorage;
 import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
+import com.pockyl.handson_delight.HandsOnConfig;
 import com.pockyl.handson_delight.ItemNbt;
 import com.pockyl.handson_delight.assembly.Assembling;
 import com.pockyl.handson_delight.assembly.AssemblyRecipes;
@@ -692,7 +693,9 @@ public final class BoardLogic implements StationLogic {
         Cutting.findWith(level, onBoard, knife, chosen).ifPresent(recipe -> board.handson$cutWith(Cutting.id(level, recipe)));
         int done = 0;
         List<ItemStack> pieces = new ArrayList<>();
-        while (done < CuttingBoardStation.BATCH && !board.handson$stored().isEmpty() && !tool.isEmpty()) {
+        // As many of the stack as the config lets one round of cuts go through (cutting_board_batch).
+        int most = HandsOnConfig.cuttingBoardBatch();
+        while (done < most && !board.handson$stored().isEmpty() && !tool.isEmpty()) {
             List<ItemStack> results = CaughtDrops.catching(done > 0, () -> board.handson$cut(knife, player));
             if (results == null) {
                 break;

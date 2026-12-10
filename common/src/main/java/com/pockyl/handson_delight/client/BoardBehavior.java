@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.HoeItem;
@@ -27,6 +28,7 @@ import org.joml.Vector3f;
 
 
 import com.pockyl.diegesis.api.client.DiegesisParticles;
+import com.pockyl.diegesis.api.client.HandFeel;
 import com.pockyl.diegesis.api.client.MeshShape;
 import com.pockyl.diegesis.api.client.NodeView;
 import com.pockyl.diegesis.api.client.StationBehavior;
@@ -42,6 +44,7 @@ import com.pockyl.handson_delight.station.BoardLogic;
 import com.pockyl.handson_delight.station.Cutting;
 import com.pockyl.handson_delight.station.CuttingBoardStation;
 import com.pockyl.handson_delight.station.KitchenBoard;
+import com.pockyl.handson_delight.station.KitchenGrill;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -878,7 +881,23 @@ public final class BoardBehavior implements StationBehavior {
         if (node == null || turn == null) {
             return;
         }
+        slideBack(view);
+        Optional<com.pockyl.diegesis.api.client.TrackedHand> hand = view.trackedHand();
+        if (hand.isPresent()) {
+            handKnife(view, node, hand.get(), dt);
+            return;
+        }
         Optional<ItemStack> tool = tool(view);
+        if (view.isFocused()) {
+            // The cook's model has the tool in its fist, the one offered from the inventory too, and its hand where the board
+            // draws the tool.
+            view.setHandItem(tool.orElse(ItemStack.EMPTY));
+            if (tool.isPresent()) {
+                view.holdNode(stroke == ToolStroke.CUT ? "knife" : "tool");
+            } else {
+                view.releaseNode();
+            }
+        }
         if (Float.isNaN(strokeAge)) {
             stroke = tool.map(stack -> ToolStroke.of(view.level(), shownItem, stack, BoardBook.chosenCut(view))).orElse(ToolStroke.CUT);
         }
@@ -945,6 +964,211 @@ public final class BoardBehavior implements StationBehavior {
         turn.moveTo(knifeX, y + EDGE, knifeZ, 0.0F);
         turn.rotateTo(0.0F, -knifeAngle * Mth.RAD_TO_DEG, 0.0F, 0.0F);
     }
+
+    /**
+     * Tracked hands (VR): the knife is the one in the player's own hand, so the board draws none, and a cut is that knife
+     * coming down through the food: the blade's point comes onto the item's top from above, near the next marked line, and
+     * goes on down to the board, felt in the controller all the way (the edge meeting the food, the food pushing back, the
+     * board). Off the line it only knocks; drawn back up before the board it cuts nothing. Any tool the board takes works so.
+     */
+    private void handKnife(StationView view, NodeView node, com.pockyl.diegesis.api.client.TrackedHand hand, float dt) {
+        node.setVisible(false);
+        view.node("tool").ifPresent(other -> other.setVisible(false));
+        view.setCarriedHidden(false);
+        boolean cuts = !shownItem.isEmpty() && BoardLogic.layers(view.state()).isEmpty()
+                && Cutting.findWith(view.level(), shownItem, hand.stack()).isPresent();
+        stroke = cuts ? ToolStroke.of(view.level(), shownItem, hand.stack(), BoardBook.chosenCut(view)) : ToolStroke.CUT;
+        boolean wholeBlock = stroke != ToolStroke.CUT && ItemVoxels.icon(shownItem).isEmpty();
+        drawMarks(view, cuts && !wholeBlock, dt);
+        overMark = -1;
+        chopAge = Float.NaN;
+        Vector3f blade = new Vector3f(hand.direction()).mul(BLADE_REACH).add(hand.position());
+        float top = TOP + itemHeight();
+        float before = bladeY;
+        bladeY = blade.y;
+        if (blade.y > top + BLADE_ARM) {
+            bladeArmed = true;
+        }
+        float x = blade.x - middleX;
+        float z = blade.z - middleZ;
+        boolean over = Math.abs(x) < ITEM_SIZE / 2.0F + 1.0F && Math.abs(z) < ITEM_SIZE / 2.0F + 1.0F;
+        float speed = Float.isNaN(before) || dt <= 0.0F ? 0.0F : (before - blade.y) / dt;
+        boolean steady = steadied(view, hand, cuts);
+        if (steady && !steadying) {
+            // The other hand comes onto the food: it is held now.
+            view.feelHand(InteractionHand.OFF_HAND, HandFeel.TICK, 0.6F);
+        }
+        steadying = steady;
+        if (!cuts || !over) {
+            // Off the food sideways: a cut begun there is given up.
+            bladeInside = false;
+            return;
+        }
+        if (bladeInside) {
+            if (blade.y > top + BLADE_ARM) {
+                // Drawn back up out of the food before the board: nothing is cut, the blade may come down again.
+                bladeInside = false;
+                bladeArmed = true;
+                return;
+            }
+            if (blade.y > TOP + BOARD_TOUCH) {
+                // Going through the food: it pushes back, the harder the faster the blade goes, and stands still with it.
+                if (speed > 0.0F && clock - feltAt >= FEEL_EVERY) {
+                    feltAt = clock;
+                    float through = Mth.clamp(THROUGH_FEEL + speed / THROUGH_FULL, THROUGH_FEEL, 1.0F);
+                    view.feelHand(HandFeel.GRIND, through);
+                    if (steady) {
+                        view.feelHand(InteractionHand.OFF_HAND, HandFeel.GRIND, through * HOLDING_FEEL);
+                    }
+                }
+                return;
+            }
+            // Down on the board: the piece is off, and the board knocks back. Held by the other hand, that hand feels it too;
+            // left alone, the food slides a little from under the blade (the cut still counts).
+            bladeInside = false;
+            view.feelHand(HandFeel.KNOCK, 0.9F);
+            if (steady) {
+                view.feelHand(InteractionHand.OFF_HAND, HandFeel.KNOCK, 0.9F * HOLDING_FEEL);
+            } else {
+                slide(view, hand, insideMark, wholeBlock);
+            }
+            chopAt(view, insideMark, insideX, insideZ, wholeBlock);
+            return;
+        }
+        if (!bladeArmed || blade.y > top + BLADE_TOUCH || speed < BLADE_SPEED) {
+            return;
+        }
+        bladeArmed = false;
+        int next = nextMark(view);
+        if (next >= 0 && !wholeBlock) {
+            ItemVoxels.Cut mark = mark(view, shownItem, next);
+            float off = mark.distance(x, z);
+            if (Math.abs(off) > BLADE_SNAP) {
+                // Off the line the knife only knocks on the food: a cut goes where it is marked.
+                view.playSound(SoundEvents.WOOD_HIT, "item", 0.25F, 1.6F);
+                view.feelHand(HandFeel.KNOCK, 0.5F);
+                return;
+            }
+            x -= mark.normalX() * off;
+            z -= mark.normalZ() * off;
+        }
+        if (next < 0) {
+            view.playSound(SoundEvents.WOOD_HIT, "item", 0.25F, 1.6F);
+            view.feelHand(HandFeel.KNOCK, 0.5F);
+            return;
+        }
+        // The edge is on the food, on its line: it is cut once the blade has gone through to the board.
+        bladeInside = true;
+        insideMark = next;
+        insideX = x;
+        insideZ = z;
+        feltAt = clock;
+        view.feelHand(HandFeel.TICK, 1.0F);
+    }
+
+    /** The blade went through the food along the mark {@code next} at {@code x, z} (from the item's middle): the cut is sent. */
+    private void chopAt(StationView view, int next, float x, float z, boolean wholeBlock) {
+        view.playGesture("cut");
+        view.node(wholeBlock ? "item_block" : "item").ifPresent(work -> work.shake(0.25F, 0.12F));
+        pendingChops++;
+        pendingSince = clock;
+        CompoundTag at = new CompoundTag();
+        at.putInt(CuttingBoardStation.MARK, next);
+        at.putFloat(CuttingBoardStation.AT, middleZ + z);
+        at.putFloat(CuttingBoardStation.AT_X, middleX + x);
+        view.sendAction(CuttingBoardStation.ACTION_CHOP, at);
+        refresh(view);
+    }
+
+    /**
+     * Whether the other tracked hand holds the food still: its palm on the food, from the board up to a little over the top.
+     * Not when it is the hand with the knife (a thing in the off hand's fist makes that one the working hand).
+     */
+    private boolean steadied(StationView view, com.pockyl.diegesis.api.client.TrackedHand knife, boolean cuts) {
+        if (!cuts) {
+            return false;
+        }
+        com.pockyl.diegesis.api.client.TrackedHand other = view.trackedHand(InteractionHand.OFF_HAND).orElse(null);
+        if (other == null || other.position().distanceSquared(knife.position()) < 0.01F) {
+            return false;
+        }
+        float x = other.position().x() - middleX;
+        float z = other.position().z() - middleZ;
+        float y = other.position().y();
+        float half = ITEM_SIZE / 2.0F + HOLD_BESIDE;
+        return Math.abs(x) < half && Math.abs(z) < half && y > TOP - 0.5F && y < TOP + itemHeight() + HOLD_ABOVE;
+    }
+
+    /**
+     * The food was cut with nobody holding it: it slides a little from under the blade, the way the blade leans across the
+     * line, and is put back in a moment.
+     */
+    private void slide(StationView view, com.pockyl.diegesis.api.client.TrackedHand hand, int mark, boolean wholeBlock) {
+        float normalX = 1.0F;
+        float normalZ = 0.0F;
+        if (mark >= 0 && !wholeBlock) {
+            ItemVoxels.Cut cut = mark(view, shownItem, mark);
+            normalX = cut.normalX();
+            normalZ = cut.normalZ();
+        }
+        float lean = hand.direction().x() * normalX + hand.direction().z() * normalZ;
+        float way = lean < 0.0F ? -SLIDE : SLIDE;
+        float x = middleX - BASE_X + normalX * way;
+        float z = middleZ - BASE_Z + normalZ * way;
+        view.node("work").ifPresent(node -> node.moveTo(x, 0.0F, z, SLIDE_TIME));
+        view.playSound(SoundEvents.WOOD_HIT, "block", 0.15F, 1.9F);
+        slidBackAt = clock + SLIDE_TIME + SLIDE_REST;
+    }
+
+    /** After a slide the food is put back where it lies to be cut. */
+    private void slideBack(StationView view) {
+        if (Float.isNaN(slidBackAt) || clock < slidBackAt) {
+            return;
+        }
+        slidBackAt = Float.NaN;
+        float x = middleX - BASE_X;
+        float z = middleZ - BASE_Z;
+        view.node("work").ifPresent(node -> node.moveTo(x, 0.0F, z, SLIDE_BACK));
+    }
+
+    /** The other hand holds the food when its palm is this far beside the food at most, and this far over its top, in pixels. */
+    private static final float HOLD_BESIDE = 1.5F;
+    private static final float HOLD_ABOVE = 3.0F;
+    /** What the holding hand feels of a cut, as a share of what the knife hand feels. */
+    private static final float HOLDING_FEEL = 0.5F;
+    /** Not held, the food slides this many pixels at a cut, in this many seconds; it rests there, then goes back in the last. */
+    private static final float SLIDE = 0.9F;
+    private static final float SLIDE_TIME = 0.07F;
+    private static final float SLIDE_REST = 0.25F;
+    private static final float SLIDE_BACK = 0.3F;
+    /** Whether the other hand held the food last frame, and when slid food goes back; NaN when it lies where it should. */
+    private boolean steadying;
+    private float slidBackAt = Float.NaN;
+
+    /** How far along the hand a held knife's working point is, in pixels. */
+    private static final float BLADE_REACH = 5.0F;
+    /** The blade must have been this far over the food's top before it can cut again, in pixels. */
+    private static final float BLADE_ARM = 1.5F;
+    /** A cut lands when the blade's point is this near over the food's top, or lower. */
+    private static final float BLADE_TOUCH = 0.3F;
+    /** How fast the blade must come down onto the food to start a cut, pixels a second (16 are a block): a hand at rest does not. */
+    private static final float BLADE_SPEED = 4.0F;
+    /** The blade's point this near over the board, or lower, has gone through the food. */
+    private static final float BOARD_TOUCH = 0.3F;
+    /** Going through the food the hand feels it every this many seconds, from this strength, full at this speed (pixels a second). */
+    private static final float FEEL_EVERY = 0.05F;
+    private static final float THROUGH_FEEL = 0.3F;
+    private static final float THROUGH_FULL = 120.0F;
+    /** Whether the blade is in the food on a marked line, which, where it came in, and when the hand last felt it. */
+    private boolean bladeInside;
+    private int insideMark;
+    private float insideX;
+    private float insideZ;
+    private float feltAt;
+    /** How far from the marked line a blade still cuts it, in pixels: wider than the mouse's, a hand is no cursor. */
+    private static final float BLADE_SNAP = 3.0F;
+    private float bladeY = Float.NaN;
+    private boolean bladeArmed;
 
     /**
      * A tool that is no knife, drawn by the board over the work in its own pose ({@link ToolStroke}): over a block anywhere on it, over
@@ -1056,6 +1280,7 @@ public final class BoardBehavior implements StationBehavior {
         }
         strokeTool = tool.get().getItem();
         strokeAge = 0.0F;
+        view.playGesture("cut");
         strokeSent = false;
         snipsHeard = 0;
         strokeMark = overMark;
@@ -1298,6 +1523,10 @@ public final class BoardBehavior implements StationBehavior {
 
     /** The knife on the cursor comes down: on a mark it cuts there, off the marks it only knocks. */
     private void chop(StationView view) {
+        if (view.trackedHand().isPresent()) {
+            // Tracked hands cut by bringing the knife down, never by a grip.
+            return;
+        }
         Optional<Vector3f> over = overItem(view);
         if (stroke != ToolStroke.CUT) {
             startStroke(view, over);
@@ -1307,6 +1536,8 @@ public final class BoardBehavior implements StationBehavior {
             return;
         }
         chopAge = 0.0F;
+        // For the players around: the knife comes down in the cook's fist.
+        view.playGesture("cut");
         if (overMark < 0) {
             // Off the marks the knife only knocks on the item: a cut goes where it is marked.
             view.playSound(SoundEvents.WOOD_HIT, "item", 0.25F, 1.6F);
@@ -1392,7 +1623,8 @@ public final class BoardBehavior implements StationBehavior {
     public boolean onInventoryShiftClick(StationView view, int slot, ItemStack stack) {
         // A knife is listed with the dishes cut together, but never goes onto the board.
         if (stack.isEmpty() || isTool(view, stack)
-                || Cutting.recipesFor(view.level(), stack).isEmpty() && !pages.goesIntoADish(view, stack)) {
+                || Cutting.recipesFor(view.level(), stack).isEmpty() && !pages.goesIntoADish(view, stack)
+                && !KitchenGrill.isSeasoning(stack)) {
             return false;
         }
         CompoundTag how = new CompoundTag();
@@ -1555,7 +1787,8 @@ public final class BoardBehavior implements StationBehavior {
 
     /** Food the board cuts, a knife it cuts with, or what goes into a dish put together on it. */
     private boolean usable(StationView view, ItemStack stack) {
-        return !Cutting.recipesFor(view.level(), stack).isEmpty() || pages.goesIntoADish(view, stack)
+        // Barbeque's Delight's seasonings go on the skewers laid there.
+        return !Cutting.recipesFor(view.level(), stack).isEmpty() || pages.goesIntoADish(view, stack) || KitchenGrill.isSeasoning(stack)
                 || Cutting.all(view.level()).stream().anyMatch(recipe -> Cutting.tool(recipe).test(stack));
     }
 

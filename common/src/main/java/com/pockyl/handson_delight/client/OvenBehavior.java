@@ -57,6 +57,8 @@ public final class OvenBehavior implements StationBehavior {
     private static final ResourceLocation BADGE_TEXTURE = new ResourceLocation("minecraft", "block/white_concrete");
     /** The tray starts out once the door is this far open. */
     private static final float TRAY_AFTER = 0.7F;
+    /** Seconds the cook's model keeps its hand on the door's handle after the door has come to rest. */
+    private static final float DOOR_IN_HAND = 0.35F;
     /**
      * An oven that bakes sets: things of one kind lie piled on each other, each a little higher and turned a little further, the piles
      * spread over the tray. A pie crust lies in the middle as big as a dish, and its filling is laid on it in layers. Pixels, degrees.
@@ -144,6 +146,8 @@ public final class OvenBehavior implements StationBehavior {
     /** The door as the cook last clicked it, shown at once while the oven answers; null once it agrees. */
     private Boolean doorAsked;
     private float doorAskedAt;
+    /** The door in the hand of the cook's model while it drops or comes up. */
+    private final ModelHand hand = new ModelHand();
     private float smoke;
     private float shimmer;
     private String drawnDial = "";
@@ -346,6 +350,17 @@ public final class OvenBehavior implements StationBehavior {
         return node.equals("door") || node.startsWith("door_");
     }
 
+    /** Keys go to the book first: its search while it is typed, its page keys. */
+    @Override
+    public boolean onKey(StationView view, int keyCode, int scanCode, int modifiers) {
+        return book.key(view, keyCode, modifiers);
+    }
+
+    @Override
+    public boolean onChar(StationView view, char character, int modifiers) {
+        return book.typed(view, character);
+    }
+
     /** The wheel over the recipe book goes through its ingredients or its list. */
     @Override
     public boolean onScroll(StationView view, String node, double amount) {
@@ -429,6 +444,10 @@ public final class OvenBehavior implements StationBehavior {
         CompoundTag data = new CompoundTag();
         data.putBoolean(OvenStation.OPEN, open);
         view.sendAction(OvenStation.ACTION_DOOR, data);
+        if (look.door() == OvenLook.Door.DROP) {
+            // A hand is slower than the door: it stays on the handle a moment after the door has come to rest.
+            hand.take(view, "door", look.doorTime() + DOOR_IN_HAND);
+        }
     }
 
     private void refresh(StationView view) {
@@ -447,7 +466,7 @@ public final class OvenBehavior implements StationBehavior {
             shown[i] = items[i].copy();
         }
         layOut(view);
-        if (arrivals.size() > 1) {
+        if (arrivals.size() > 1 && !FromPlayer.byHand(view)) {
             for (int k = 0; k < arrivals.size(); k++) {
                 int index = arrivals.get(k);
                 Optional<Vector3f> from = FromPlayer.point(view, look.onTray() + ARRIVE_FROM, k, arrivals.size());
@@ -736,6 +755,7 @@ public final class OvenBehavior implements StationBehavior {
     @Override
     public void frame(StationView view, float dt) {
         time += dt;
+        hand.frame(view, dt);
         boolean inUse = view.isInUse();
         boolean open = inUse && isDoorOpen(view);
         swing(view, dt, open);

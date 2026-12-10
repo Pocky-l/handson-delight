@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -364,6 +365,8 @@ final class RecipeBook implements NodePainter {
     private final List<Drawn> drawn = new ArrayList<>();
     private Entry drawnFor;
     private Component tip;
+    /** The item whose whole tooltip shows under the cursor now: the dish while Shift is held over it, else empty. */
+    private ItemStack tipItem = ItemStack.EMPTY;
     /**
      * The page the player last picked, kept on the client while the game runs: for each station block, and for each kind of
      * station. Coming back, the book opens at it again while what lies in the station goes on to it.
@@ -1104,6 +1107,14 @@ final class RecipeBook implements NodePainter {
         }
     }
 
+    /** Starts or ends the typing; in a headset its keyboard comes and goes with it. */
+    private void setTyping(boolean value) {
+        if (typing != value) {
+            typing = value;
+            DiegesisClient.textInput(value);
+        }
+    }
+
     /** Whether the book shows a search: being typed, or its text standing on the slip. */
     private boolean searching() {
         return typing || !query.isEmpty();
@@ -1111,7 +1122,7 @@ final class RecipeBook implements NodePainter {
 
     /** The search is over: its text goes, the tabs come back (the book was shut or the station left). */
     private void endSearch() {
-        typing = false;
+        setTyping(false);
         query = "";
     }
 
@@ -1133,13 +1144,13 @@ final class RecipeBook implements NodePainter {
      */
     boolean key(StationView view, int keyCode, int modifiers) {
         if (!wanted || open < 1.0F || !HandsOnConfig.recipeBook()) {
-            typing = false;
+            setTyping(false);
             return false;
         }
         boolean control = (modifiers & GLFW.GLFW_MOD_CONTROL) != 0;
         if (typing) {
             if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER || keyCode == GLFW.GLFW_KEY_ESCAPE) {
-                typing = false;
+                setTyping(false);
                 if (query.isBlank()) {
                     stopSearch(view);
                 }
@@ -1203,6 +1214,9 @@ final class RecipeBook implements NodePainter {
      * that small, the kept place stays.
      */
     private void place(StationView view, NodeView node, float dt, boolean settled) {
+        // Tracked hands read and work the book from where they are, by pointing at it; it hangs beside the station for them.
+        node.setPointedAt(true);
+        pointerHeld = view.isPointerHeld();
         pointer = view.pointerOn("book_open", 0.0F).orElse(null);
         Bar ingredients = bar;
         if (gripHeld >= 0.0F) {
@@ -1286,8 +1300,11 @@ final class RecipeBook implements NodePainter {
      * Whether the left button is down now. The game's own {@code MouseHandler.isLeftPressed} is only kept while no screen is open,
      * and the station is one: it always says up there.
      */
-    private static boolean leftHeld() {
-        return GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+    /** Whether what points at the book is held down: the left mouse button, or the grip of a tracked hand pointing at it. */
+    private boolean pointerHeld;
+
+    private boolean leftHeld() {
+        return pointerHeld;
     }
 
     /** The size the book is drawn at, against its own: as given, and a little bigger while it is held. */
@@ -1551,10 +1568,12 @@ final class RecipeBook implements NodePainter {
 
     /**
      * Words go into the tooltip, never onto the page: a dish or what goes in is named under the cursor, as an item in a slot is, and so
-     * are a tab, the switch and the search.
+     * are a tab, the switch and the search. With Shift held a dish or what goes in shows its whole tooltip, as in a slot: what it
+     * feeds and what other mods tell of it, and recipe viewers' keys work on it.
      */
     private void name(NodeView node) {
         ItemStack under = hovered != null ? hovered.dish() : hoveredDrawn != null ? drawnShown : ItemStack.EMPTY;
+        boolean overItem = hoveredTab == null && !overFilter && !overSearch && !under.isEmpty();
         Component text = hoveredTab != null ? hoveredTab.name()
                 : overFilter ? Component.translatable(filtering() ? "handson_delight.book.only_ready" : "handson_delight.book.showing_all")
                 : overSearch ? Component.translatable("gui.recipebook.search_hint")
@@ -1562,6 +1581,11 @@ final class RecipeBook implements NodePainter {
         if (!Objects.equals(text, tip)) {
             tip = text;
             node.setTooltip(text);
+        }
+        ItemStack whole = overItem && Screen.hasShiftDown() ? under : ItemStack.EMPTY;
+        if (!ItemStack.matches(whole, tipItem)) {
+            tipItem = whole.copy();
+            node.setTooltipItem(tipItem);
         }
     }
 
@@ -1841,7 +1865,7 @@ final class RecipeBook implements NodePainter {
         int foot = footSide();
         if (typing && !overSlip && !overSearch) {
             // A click anywhere else ends the typing, and does what it does.
-            typing = false;
+            setTyping(false);
             if (query.isBlank()) {
                 stopSearch(view);
             }
@@ -1859,12 +1883,12 @@ final class RecipeBook implements NodePainter {
                 stopSearch(view);
             } else {
                 rememberPage();
-                typing = true;
+                setTyping(true);
                 typingFrom = time;
             }
             turnSound();
         } else if (overSlip && wanted) {
-            typing = true;
+            setTyping(true);
             typingFrom = time;
         } else if (onNothing()) {
             take(button);

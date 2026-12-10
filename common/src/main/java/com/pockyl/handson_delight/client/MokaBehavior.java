@@ -83,6 +83,8 @@ public final class MokaBehavior implements StationBehavior {
     private static final List<String> OFFER_AT = List.of("spout", "body_north", "body_south", "body_west", "body_east", "handle", "base");
     /** The lid flips up on its hinge at the back, seconds each way, degrees. */
     private static final float LID_MOVE = 0.3F;
+    /** Seconds the cook's model keeps its hand on the lid after it has come to rest: a hand is slower than the lid. */
+    private static final float LID_IN_HAND = 0.45F;
     private static final float LID_OPEN = 105.0F;
     /** Where the things in the chamber lie, pixels from its middle. */
     private static final float[][] LIE_AT = {{-0.6F, 0.5F}, {0.6F, -0.5F}, {0.5F, 0.7F}, {-0.5F, -0.7F}};
@@ -130,6 +132,8 @@ public final class MokaBehavior implements StationBehavior {
     private boolean sawLid;
     private Boolean lidAsked;
     private float lidAskedAt;
+    /** The lid, or whatever else the station moves by itself, in the hand of the cook's model. */
+    private final ModelHand hand = new ModelHand();
     private float level;
     private float bubbles;
     private float steam;
@@ -334,6 +338,7 @@ public final class MokaBehavior implements StationBehavior {
         CompoundTag data = new CompoundTag();
         data.putBoolean(MokaStation.OPEN, open);
         view.sendAction(MokaStation.ACTION_LID, data);
+        hand.take(view, "lid", LID_MOVE + LID_IN_HAND);
     }
 
     /** The cook pours coffee into {@code vessel}: the bottle comes to the spout at the click, before the pot answers. */
@@ -549,6 +554,7 @@ public final class MokaBehavior implements StationBehavior {
     @Override
     public void frame(StationView view, float dt) {
         time += dt;
+        hand.frame(view, dt);
         mokaNode = view.node("moka").orElse(null);
         boolean inUse = view.isInUse();
         boolean lidOpen = isLidOpen(view);
@@ -573,6 +579,8 @@ public final class MokaBehavior implements StationBehavior {
             view.playSound(SoundEvents.LANTERN_PLACE, "spout", 0.3F, 1.5F);
         }
         lastHold = hold;
+        // The cook's model has the pot by its handle from the moment it leaves the stove until it stands again, its eyes on the cup.
+        hand.hold(view, "pot", hold > 0.0F, "pour");
         float scale = scaleOf(hold);
         float leaning = lean(hold, tip);
         float turning = turnTo(hold);

@@ -22,6 +22,8 @@ public final class HandsOnConfig {
     /** The range of a cooking time: a tenth of the usual time at the shortest, ten times it at the longest. */
     private static final float SHORTEST_TIME = 0.1F;
     private static final float LONGEST_TIME = 10.0F;
+    /** The most a station works at once: servings in the pot, items of a stack under one round of cuts. */
+    public static final int MOST_AT_ONCE = 16;
     private static final String HEADER = String.join("\n",
             "Hands-On Delight. Restart the game or the server after a change.",
             "cooking_pot, cutting_board, skillet, stove: the station of that block. Off, the block works as in Farmer's Delight.",
@@ -62,7 +64,11 @@ public final class HandsOnConfig {
             "  Food put in with Farmer's Delight's own right click (sneaking, a player without this mod) keeps its time.",
             "kettle_time: the same for drinks brewed in Farmer's Respite's kettle, however they got into it.",
             "  Youkai's Feasts' kettle keeps its own times.",
-            "The recipe book shows the times as they are on the server.");
+            "The recipe book shows the times as they are on the server.",
+            "cooking_pot_batch: how many servings a stirred pot cooks at once, a number from 1 to 16. 16 as it is: the whole",
+            "  pot together. Lower, the pot is stirred once for each batch of that many, so there is more stirring to do.",
+            "cutting_board_batch: how many of a stack the last cut on the board goes through, a number from 1 to 16. 16 as it",
+            "  is. 1: every item of a stack is cut on its own.");
 
     private static boolean cookingPot = true;
     private static boolean cuttingBoard = true;
@@ -88,6 +94,8 @@ public final class HandsOnConfig {
     private static float skilletTime = 1.0F;
     private static float stoveTime = 1.0F;
     private static float kettleTime = 1.0F;
+    private static int cookingPotBatch = MOST_AT_ONCE;
+    private static int cuttingBoardBatch = MOST_AT_ONCE;
 
     private HandsOnConfig() {
     }
@@ -129,6 +137,8 @@ public final class HandsOnConfig {
         skilletTime = readTime(values, "skillet_time", skilletTime);
         stoveTime = readTime(values, "stove_time", stoveTime);
         kettleTime = readTime(values, "kettle_time", kettleTime);
+        cookingPotBatch = readBatch(values, "cooking_pot_batch", cookingPotBatch);
+        cuttingBoardBatch = readBatch(values, "cutting_board_batch", cuttingBoardBatch);
         if (unread) {
             // Never write the defaults over a file the player wrote and the game could not read.
             return;
@@ -165,6 +175,18 @@ public final class HandsOnConfig {
             }
         } catch (NumberFormatException exception) {
             HandsOnDelight.LOGGER.warn("{} in {} is no number, using {}", key, FILE, fallback);
+        }
+        values.setProperty(key, String.valueOf(read));
+        return read;
+    }
+
+    /** How many a station works at once: a whole number from 1 to {@link #MOST_AT_ONCE}; anything else is the default. */
+    private static int readBatch(Properties values, String key, int fallback) {
+        int read = fallback;
+        try {
+            read = Mth.clamp(Integer.parseInt(values.getProperty(key, String.valueOf(fallback)).trim()), 1, MOST_AT_ONCE);
+        } catch (NumberFormatException exception) {
+            HandsOnDelight.LOGGER.warn("{} in {} is no whole number, using {}", key, FILE, fallback);
         }
         values.setProperty(key, String.valueOf(read));
         return read;
@@ -284,6 +306,22 @@ public final class HandsOnConfig {
         cookingPotTime = pot;
         skilletTime = skillet;
         stoveTime = stove;
+    }
+
+    /** The most servings a stirred pot cooks at once. */
+    public static int cookingPotBatch() {
+        return cookingPotBatch;
+    }
+
+    /** The most items of a stack the last cut on the board goes through. */
+    public static int cuttingBoardBatch() {
+        return cuttingBoardBatch;
+    }
+
+    /** Sets how many the pot and the board work at once, for a game test: what a restart with another file does. */
+    public static void setBatches(int pot, int board) {
+        cookingPotBatch = pot;
+        cuttingBoardBatch = board;
     }
 
     /** Sets the kettle's brewing time for a game test. */

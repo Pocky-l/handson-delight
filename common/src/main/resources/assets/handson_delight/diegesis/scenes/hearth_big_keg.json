@@ -30,6 +30,11 @@
     "slot_color": "#8C1E140C",
     "carry_size": 6.0
   },
+  "player": {
+    "$comment": "The keg is two blocks tall: the cook stands at its front on the left of the tap, clear of the mug that fills under it, and rises to the hatch on its top. The hatch's lid is taken by its near edge as it goes off and on (KegBehavior puts it into the hand); a bottle or a bucket that pours itself out over the hatch is in the hand, by its lower half, for as long as it pours.",
+    "walk": {"stand": [8, 0, -5]},
+    "grips": {"lid": [0, 0.4, -7], "pour_hand": {"at": [0, -2, 0], "when": "shown"}}
+  },
   "nodes": [
     {
       "id": "keg",

@@ -180,6 +180,11 @@ public final class FabricBoardTests implements FabricGameTest {
         BoardTests.sixteenAreCutAtOnce(helper);
     }
 
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void theBatchOfCutsFollowsTheConfig(GameTestHelper helper) {
+        BoardTests.theBatchOfCutsFollowsTheConfig(helper);
+    }
+
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void layersStayOnTheBoard(GameTestHelper helper) {
         BoardTests.layersStayOnTheBoard(helper);

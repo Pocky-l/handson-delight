@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.8.1+1.20.1] - Unreleased
+### Added
+- Two options in `config/handson_delight.properties`, `cooking_pot_batch` and `cutting_board_batch`: set them to 1 to stir every serving and cut every item on its own.
+- Hold Shift over a dish or an ingredient in the recipe book to see its whole tooltip, as in the inventory.
+
+### Changed
+- The players around see you cook: the ladle, the skillet, the knife and the lids in your hands, kettles lifted by the handle and oven doors opened by it.
+- While you look into a recipe book, the players around see your model read a book.
+- Needs [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.23.
+
+### Fixed
+- In VR ([Vivecraft](https://www.curseforge.com/minecraft/mc-mods/vivecraft)) a click into the recipe book's search brings up the headset's keyboard, so recipes can be searched without a real one.
+- Barbeque's Delight's seasonings and sauces go on a skewer on the cutting board again (GitHub #68).
+- The recipe book's search takes what you type at the ovens again.
+- Salt dissolves in the cooking pot instead of floating on the soup, such as the salt [Farmer's Delight TFC](https://modrinth.com/mod/farmers-delight-tfc) puts into its stews.
+
 ## [1.8.0+1.20.1] - 2026-12-05
 ### Added
 - When several mods cut one food differently, such as sliced bread, the cut you pick in the cutting board's book is the one the board makes, and it remembers it.

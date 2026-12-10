@@ -29,6 +29,10 @@
     "background": "#00000000",
     "slot_color": "#8C1E140C"
   },
+  "player": {
+    "$comment": "The pot is lifted and tipped over the cups by its handle: the hand is on it from the moment the pot leaves the stove until it stands again, the eyes on the cup (MokaBehavior puts it into the hand, with the pour gesture's pose). The lid is swung up on its hinge and down by its knob; a bottle or a bucket that pours itself out over the opening is in the hand, by its lower half, for as long as it pours.",
+    "grips": {"pot": [0, 7, 4.5], "lid": [0, 1.2, -2.5], "pour_hand": {"at": [0, -2, 0], "when": "shown"}}
+  },
   "nodes": [
     {
       "id": "moka",

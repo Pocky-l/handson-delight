@@ -202,4 +202,9 @@ public final class FabricPotTests implements FabricGameTest {
     public void theCookingTimeFollowsTheConfig(GameTestHelper helper) {
         PotTests.theCookingTimeFollowsTheConfig(helper);
     }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void theBatchFollowsTheConfig(GameTestHelper helper) {
+        PotTests.theBatchFollowsTheConfig(helper);
+    }
 }

@@ -29,6 +29,11 @@
     "background": "#00000000",
     "slot_color": "#8C1E140C"
   },
+  "player": {
+    "$comment": "The door drops 10 pixels out before the oven and the rack comes out over it: the cook stands at the oven's left front corner, beside the door, and works from there. The door is taken by its handle as it drops and comes up (OvenBehavior puts it into the hand).",
+    "walk": {"stand": [-3, 0, -4]},
+    "grips": {"door": [0, 9.8, -1.3]}
+  },
   "nodes": [
     {
       "id": "oven",

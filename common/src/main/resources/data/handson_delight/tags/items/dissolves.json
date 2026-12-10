@@ -12,6 +12,10 @@
     {
       "id": "mynethersdelight:pepper_powder",
       "required": false
+    },
+    {
+      "id": "#forge:dusts/salt",
+      "required": false
     }
   ]
 }

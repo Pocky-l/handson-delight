@@ -29,6 +29,10 @@
     "background": "#00000000",
     "slot_color": "#8C1E140C"
   },
+  "player": {
+    "$comment": "A bottle or a bucket that pours itself out over the pot is in the cook's hand, by its lower half, for as long as it pours.",
+    "grips": {"hand_0": {"at": [0, -2, 0], "when": "shown"}}
+  },
   "nodes": [
     {
       "$comment": "The soup, ours: the scene's liquid shown by code in the soup's colour, the box its own renderer fills (from 2 px up to the soup's level, wall to wall); that renderer leaves its own out while the scene is drawn and goes on drawing what floats.",

@@ -1,5 +1,6 @@
 """Support strip for the bottom of the CurseForge pages: a pastel cream card with rounded corners, a soft warm glow
-behind the cup, a few faint coffee beans at the ends, and one line in Fraunces (OFL, fonts/). Links to Ko-fi on the page.
+behind the cup, a few faint coffee beans at the ends, and two lines in Fraunces (OFL, fonts/): the ask, and under it how to pay, for players who never heard of the service.
+Links to the Donatello page.
 The file name avoids "banner": ad blockers hide such images.
 
 The cup is the Hot Cocoa item of Farmer's Delight (MIT), taken from its jar
@@ -95,12 +96,14 @@ def cup(icon_path):
 def main(icon_path, out):
     card = background()
     d = ImageDraw.Draw(card)
-    parts = [("Enjoying my mods?  ", font(46, 500), INK), ("Buy me a coffee", font(46, 700), ACCENT),
-             (" on Ko-fi", font(46, 500), INK)]
+    parts = [("Enjoying my mods?  ", font(44, 500), INK), ("Buy me a coffee", font(44, 700), ACCENT)]
+    sub = "Any Visa or Mastercard, no sign-up needed"
+    sub_font = font(27, 400)
     icon = cup(icon_path)
     gap = 26
     widths = [d.textlength(t, font=f) for t, f, _ in parts]
-    total = icon.width + gap + sum(widths)
+    text_w = max(sum(widths), d.textlength(sub, font=sub_font))
+    total = icon.width + gap + text_w
     x0 = (W - total) / 2
     ix, iy = round(x0), (H - icon.height) // 2 - 2
     beans(card, x0, x0 + total)
@@ -113,10 +116,12 @@ def main(icon_path, out):
     card.alpha_composite(shadow)
     card.alpha_composite(icon, (ix, iy))
     d = ImageDraw.Draw(card)
-    x = x0 + icon.width + gap
+    tx = x0 + icon.width + gap
+    line_x = tx + (text_w - sum(widths)) / 2
     for (t, f, c), w in zip(parts, widths):
-        d.text((x, H / 2), t, font=f, fill=c, anchor="lm")
-        x += w
+        d.text((line_x, 46), t, font=f, fill=c, anchor="lm")
+        line_x += w
+    d.text((tx + text_w / 2, 92), sub, font=sub_font, fill=INK + (190,), anchor="mm")
     # thin edge and rounded corners
     ImageDraw.Draw(card).rounded_rectangle((1, 1, W - 2, H - 2), RADIUS, outline=EDGE, width=3)
     mask = Image.new("L", (W, H), 0)

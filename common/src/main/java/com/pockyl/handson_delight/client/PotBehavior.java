@@ -768,7 +768,7 @@ public final class PotBehavior implements StationBehavior {
             }
             shown[i] = now.copy();
         }
-        if (arrivals.size() > 1) {
+        if (arrivals.size() > 1 && !FromPlayer.byHand(view)) {
             float height = brothFloor + brothDepth * level + ARRIVE_FROM;
             for (int k = 0; k < arrivals.size(); k++) {
                 int index = arrivals.get(k);
@@ -1376,6 +1376,9 @@ public final class PotBehavior implements StationBehavior {
     }
 
     /** What a moving spoon does: rings from its end, a low sound, and word to the server that the pot is being stirred. */
+    /** How strongly a tracked hand feels the spoon going round, as a share of the full feel. */
+    private static final float STIR_FELT = 0.5F;
+
     private void stirEffects(StationView view, NodeView pot, float moved, float dt, boolean hand) {
         if (moved > 0.005F) {
             view.node("broth").ifPresent(broth -> broth.leaveWake(spoonX + 8.0F, spoonZ + 8.0F));
@@ -1385,6 +1388,10 @@ public final class PotBehavior implements StationBehavior {
             rippleClock = RIPPLE_INTERVAL;
             Vector3f at = pot.sceneMatrix().transformPosition(new Vector3f(tipX, 0.0F, tipZ));
             view.node("broth").ifPresent(broth -> broth.ripple(at.x, at.z, RIPPLE_STRENGTH));
+        }
+        if (hand && moved > 0.01F) {
+            // Tracked hands: the stew's weight against the spoon, felt as it goes round.
+            view.feelHand(com.pockyl.diegesis.api.client.HandFeel.THICK, STIR_FELT);
         }
         if (hand) {
             sendClock -= dt;

@@ -42,6 +42,10 @@
       "height": 7
     }
   ],
+  "player": {
+    "$comment": "The drip pan is pulled out by its pull, tipped over its front edge and pushed back in the hand (ChillerBehavior puts it there). A bottle or a bucket that pours itself out into the container is in the hand, by its lower half, for as long as it pours; one dipped in, by its upper half.",
+    "grips": {"pan": [0, 1.5, -6.5], "hand_liquid": {"at": [0, -2, 0], "when": "shown"}, "dipper": {"at": [0, 2, 0], "when": "shown"}}
+  },
   "nodes": [
     {
       "$comment": "Extra Delight's ice box opened up: its own outside, zinc inside; the cold chamber on the cook's right with its shelf and rack, the ice shelf over the drip pan on the left. Shown while the station hides the block.",

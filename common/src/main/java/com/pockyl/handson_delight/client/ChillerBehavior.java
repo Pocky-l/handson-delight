@@ -120,6 +120,8 @@ public final class ChillerBehavior implements StationBehavior {
     private static final float PAN_SLIDE = 0.35F;
     private static final float PAN_TURN = 0.3F;
     private static final float PAN_HOLD = 0.35F;
+    /** Seconds the cook's model keeps its hand on the pan's pull after the pan is back in: a hand is slower than the pan. */
+    private static final float PAN_IN_HAND = 0.35F;
     private static final int WATER_COLOR = 0xD05A8FE8;
     /** The cold mist: its colour, and how many puffs a second roll out of the open box and seep out of the shut one. */
     private static final int MIST_COLOR = 0x70FFFFFF;
@@ -193,6 +195,10 @@ public final class ChillerBehavior implements StationBehavior {
     private float meltShown = 1.0F;
     private float meltingScale = 1.0F;
     private float tipping = -1.0F;
+    /** When this cook last asked for the pan (the box's clock): the pan they tip out is the one their model takes in hand. */
+    private float panAskedAt = -10.0F;
+    /** The drip pan in the hand of the cook's model while it is tipped out. */
+    private final ModelHand hand = new ModelHand();
     private float frostShown;
     private float mist;
     private float drops;
@@ -496,6 +502,10 @@ public final class ChillerBehavior implements StationBehavior {
     /** The pan was tipped out: it slides out of the box, goes over its front edge with a splash, and slides back. */
     private void tip(StationView view) {
         tipping = 0.0F;
+        if (time - panAskedAt < 1.0F) {
+            // Pulled out by its pull, tipped over and pushed back in the cook's hand.
+            hand.take(view, "pan", 2.0F * PAN_SLIDE + 2.0F * PAN_TURN + PAN_HOLD + PAN_IN_HAND);
+        }
         view.node("melt").ifPresent(melt -> melt.holdLevel(PAN_SLIDE + PAN_TURN * 0.5F, 0.2F));
         view.node("pan").ifPresent(node -> node.moveTo(0.0F, 0.0F, PAN_OUT, PAN_SLIDE));
         view.playSound(SoundEvents.CHAIN_PLACE, "pan", 0.3F, 0.8F);
@@ -537,6 +547,7 @@ public final class ChillerBehavior implements StationBehavior {
     }
 
     private void panAction(StationView view, int from) {
+        panAskedAt = time;
         CompoundTag how = new CompoundTag();
         how.putInt(ChillerStation.FROM, from);
         view.sendAction(ChillerStation.ACTION_PAN, how);
@@ -611,6 +622,7 @@ public final class ChillerBehavior implements StationBehavior {
     @Override
     public void frame(StationView view, float dt) {
         time += dt;
+        hand.frame(view, dt);
         boolean inUse = view.isInUse();
         boolean whole = view.isBlockHidden();
         StationState state = view.state();

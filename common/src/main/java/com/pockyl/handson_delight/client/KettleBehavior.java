@@ -104,6 +104,8 @@ public final class KettleBehavior implements StationBehavior {
      * side, its bottom edge on the stove (its own origin is the middle of its underside). Seconds each way; points in the kettle's frame.
      */
     private static final float LID_MOVE = 0.4F;
+    /** Seconds the cook's model keeps its hand on the lid after it has come to rest: a hand is slower than the lid. */
+    private static final float LID_IN_HAND = 0.35F;
     private static final Vector3f LID_ON = new Vector3f(0.0F, 7.0F, 0.0F);
     private static final Vector3f LID_LIFTED = new Vector3f(0.0F, 8.4F, 0.0F);
     private static final Vector3f LID_OUT = new Vector3f(-8.5F, 8.4F, 0.0F);
@@ -183,6 +185,8 @@ public final class KettleBehavior implements StationBehavior {
     /** The lid as the cook last clicked it, shown at once while the kettle answers; null once the kettle agrees. */
     private Boolean lidAsked;
     private float lidAskedAt;
+    /** The lid, or whatever else the station moves by itself, in the hand of the cook's model. */
+    private final ModelHand hand = new ModelHand();
     private float level;
     private float bubbles;
     private float steam;
@@ -417,6 +421,7 @@ public final class KettleBehavior implements StationBehavior {
         CompoundTag data = new CompoundTag();
         data.putBoolean(KettleStation.OPEN, open);
         view.sendAction(KettleStation.ACTION_LID, data);
+        hand.take(view, "lid", LID_MOVE + LID_IN_HAND);
     }
 
     /** The cook pours a drink into {@code vessel}: the cup comes to the spout at the click, before the kettle answers. */
@@ -556,7 +561,7 @@ public final class KettleBehavior implements StationBehavior {
             }
             shown[i] = items[i].copy();
         }
-        if (arrivals.size() > 1) {
+        if (arrivals.size() > 1 && !FromPlayer.byHand(view)) {
             float height = TOP + ARRIVE_FROM;
             for (int k = 0; k < arrivals.size(); k++) {
                 int index = arrivals.get(k);
@@ -687,6 +692,7 @@ public final class KettleBehavior implements StationBehavior {
     @Override
     public void frame(StationView view, float dt) {
         time += dt;
+        hand.frame(view, dt);
         kettleNode = view.node("kettle").orElse(null);
         boolean inUse = view.isInUse();
         boolean lidOff = isLidOff(view);
@@ -711,6 +717,8 @@ public final class KettleBehavior implements StationBehavior {
             view.playSound(SoundEvents.LANTERN_PLACE, "spout", 0.35F, 1.3F);
         }
         lastHold = hold;
+        // The cook's model has the kettle by its handle from the moment it leaves the stove until it stands again, its eyes on the cup.
+        hand.hold(view, "pot", hold > 0.0F, "pour");
         float scale = scaleOf(hold);
         float leaning = lean(hold, tip);
         float turning = turnTo(hold);

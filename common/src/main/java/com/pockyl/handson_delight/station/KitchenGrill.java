@@ -308,19 +308,29 @@ public final class KitchenGrill {
     public boolean season(int place, ItemStack seasoning, Player player) {
         // A new stack, not the one lying there marked in place: the station sees a change only in a different stack.
         ItemStack skewer = getItem(place).copy();
+        if (!sprinkle(seasoning, skewer, Vec3.atCenterOf(entity.getBlockPos()).add(0.0, 0.5, 0.0), player)) {
+            return false;
+        }
+        setItem(place, skewer);
+        return true;
+    }
+
+    /**
+     * Seasons {@code skewer} in place with {@code seasoning} through the seasoning's own code, its dust shown at {@code at}: server
+     * side. False when the skewer does not take it.
+     */
+    public static boolean sprinkle(ItemStack seasoning, ItemStack skewer, Vec3 at, Player player) {
         if (!canSeason(seasoning, skewer)) {
             return false;
         }
         try {
             Method sprinkle = seasoning.getItem().getClass().getMethod("sprinkle", ItemStack.class, Vec3.class, ItemStack.class,
                     Player.class, InteractionHand.class);
-            sprinkle.invoke(seasoning.getItem(), seasoning, Vec3.atCenterOf(entity.getBlockPos()).add(0.0, 0.5, 0.0), skewer, player,
-                    InteractionHand.MAIN_HAND);
+            sprinkle.invoke(seasoning.getItem(), seasoning, at, skewer, player, InteractionHand.MAIN_HAND);
         } catch (ReflectiveOperationException | RuntimeException e) {
             HandsOnDelight.LOGGER.warn("Could not season a skewer with {}", seasoning, e);
             return false;
         }
-        setItem(place, skewer);
         return true;
     }
 

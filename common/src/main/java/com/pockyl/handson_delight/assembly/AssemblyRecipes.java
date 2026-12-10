@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.HolderLookup;
@@ -653,9 +654,14 @@ public final class AssemblyRecipes {
                 && result.getCount() == other.getCount() && written(read.getIngredients(), ops).equals(written(loaded.getIngredients(), ops));
     }
 
+    /**
+     * The ingredients as their codec writes them; one of another mod's own kind by its class only: its codec may log an error of its
+     * own before it fails, at every reload (L2 Serial's with a potion inside, GH #67).
+     */
     private static List<JsonElement> written(List<Ingredient> ingredients, DynamicOps<JsonElement> ops) {
-        return ingredients.stream().map(ingredient -> Ingredient.CODEC.encodeStart(ops, ingredient).getOrThrow(JsonParseException::new))
-                .toList();
+        return ingredients.stream().map(ingredient -> Platform.INSTANCE.customIngredient(ingredient)
+                .<JsonElement>map(custom -> new JsonPrimitive(custom.getClass().getName()))
+                .orElseGet(() -> Ingredient.CODEC.encodeStart(ops, ingredient).getOrThrow(JsonParseException::new))).toList();
     }
 
     /** The recipe as the board reads it, when it is one the board could make: else empty. */

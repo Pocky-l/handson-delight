@@ -29,6 +29,10 @@
     "background": "#00000000",
     "slot_color": "#8C1E140C"
   },
+  "player": {
+    "$comment": "Each leaf of the door is taken by its free edge as it swings open or shut (OvenBehavior puts the one clicked into the hand, else the one on the cursor's side).",
+    "grips": {"door_left": [4.5, 8, 0.5], "door_right": [-4.5, 8, 0.5]}
+  },
   "nodes": [
     {
       "id": "oven",

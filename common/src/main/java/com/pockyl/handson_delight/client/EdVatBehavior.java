@@ -65,6 +65,8 @@ public final class EdVatBehavior implements StationBehavior {
     /** A lid flying from the cook or back to them: seconds, and the height of its arc. */
     private static final float LID_FLIGHT = 0.5F;
     private static final float LID_ARC = 6.0F;
+    /** Seconds the cook's model keeps its hand on the lid after it has come to rest: a hand is slower than the lid. */
+    private static final float LID_IN_HAND = 0.35F;
     /**
      * Where the lid lies on the vat, scene pixels: the scene's place of the {@code lid} node, under its {@code hinge} at the far
      * edge. A flight moves it by its offset from there ({@code moveTo} moves a node from its own place).
@@ -133,6 +135,8 @@ public final class EdVatBehavior implements StationBehavior {
     /** The lid as shown: how far up on its hinge (0 on the rim, 1 leant back), where it was last told to be. */
     private float lidUp;
     private int lidShown = -1;
+    /** The lid in the hand of the cook's model while it goes off or on. */
+    private final ModelHand hand = new ModelHand();
     private boolean wasLifting;
     /** A lid flying from the cook ({@code 1}) or to them ({@code -1}), how far along, 0 to 1; 0 when none flies. */
     private int lidFlight;
@@ -309,6 +313,7 @@ public final class EdVatBehavior implements StationBehavior {
         how.putBoolean(EdVatStation.ALL, all);
         if (KitchenEdVat.isLid(stack)) {
             view.sendAction(EdVatStation.ACTION_LID, how);
+            takeLid(view);
         } else if (KitchenEdVat.draws(recipes, waiting(view), stack)) {
             draw(view, all, slot);
         } else if (isEmptyContainer(stack) && !isLiquid(stack)) {
@@ -357,6 +362,11 @@ public final class EdVatBehavior implements StationBehavior {
         return false;
     }
 
+    /** The lid goes off or on in the cook's hand, swung aside or carried: a hand is slower than the lid. */
+    private void takeLid(StationView view) {
+        hand.take(view, "lid", Math.max(LID_TIME, LID_FLIGHT) + LID_IN_HAND);
+    }
+
     private boolean clicked(StationView view, String node) {
         switch (node) {
             case "lid" -> {
@@ -364,6 +374,7 @@ public final class EdVatBehavior implements StationBehavior {
                 // An empty hand puts on a lid from the inventory when none is there.
                 data.putInt(EdVatStation.FROM, -2);
                 view.sendAction(EdVatStation.ACTION_LID, data);
+                takeLid(view);
             }
             case "served" -> draw(view, Screen.hasShiftDown(), -1);
             default -> {
@@ -570,6 +581,7 @@ public final class EdVatBehavior implements StationBehavior {
     @Override
     public void frame(StationView view, float dt) {
         time += dt;
+        hand.frame(view, dt);
         boolean inUse = view.isInUse();
         boolean whole = view.isBlockHidden();
         body(view, whole);

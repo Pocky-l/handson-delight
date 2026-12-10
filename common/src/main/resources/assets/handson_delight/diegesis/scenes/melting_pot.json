@@ -29,6 +29,10 @@
     "background": "#00000000",
     "slot_color": "#8C1E140C"
   },
+  "player": {
+    "$comment": "A bottle or a bucket dipped in and drawn up full is in the hand, by its upper half, for as long as it is shown.",
+    "grips": {"dipper": {"at": [0, 2, 0], "when": "shown"}}
+  },
   "nodes": [
     {
       "$comment": "Extra Delight's double boiler, as the block's: its lower pot as it has it, its upper pot open down to a floor at y 9. Shown only while the station hides the block.",

@@ -29,6 +29,21 @@
     "background": "#00000000",
     "slot_color": "#8C1E140C"
   },
+  "player": {
+    "$comment": "Extra Delight's lid is taken by its knob as it swings off and on, or goes to the cook and comes back (EdVatBehavior puts it into the hand). What is poured or shaken out over the vat by itself is in the hand, by its lower half, for as long as that lasts; a bottle dipped in, by its upper half.",
+    "grips": {
+      "lid": [0, 4.5, 0],
+      "hand_0": {"at": [0, -2, 0], "when": "shown"},
+      "hand_1": {"at": [0, -2, 0], "when": "shown"},
+      "hand_2": {"at": [0, -2, 0], "when": "shown"},
+      "hand_3": {"at": [0, -2, 0], "when": "shown"},
+      "hand_4": {"at": [0, -2, 0], "when": "shown"},
+      "hand_5": {"at": [0, -2, 0], "when": "shown"},
+      "hand_6": {"at": [0, -2, 0], "when": "shown"},
+      "hand_liquid": {"at": [0, -2, 0], "when": "shown"},
+      "dipper": {"at": [0, 2, 0], "when": "shown"}
+    }
+  },
   "nodes": [
     {
       "id": "vat",

@@ -6,6 +6,12 @@
   "camera": {"position": [8, 35.5, -21], "target": [8, 1, 8], "fov": 30, "interactive_at": 0.6},
   "interface": {"hide_player": true, "inventory_panel": false, "outline_color": "#FFFFE8C0"},
   "inventory_drawer": {"side": "bottom", "style": "minimal", "always_open": true, "compact": true, "background": "#00000000", "slot_color": "#8C1E140C"},
+  "player": {
+    "$comment": "The rolling pin is rolled with both hands on its handles (the working hand on the cook's right, at low x), bent over the board; the cutter is carried and pressed down by its top.",
+    "grips": {"pin": {"at": [-6.8, 0, 0], "other": [6.8, 0, 0]}, "cutter": [0, 2.5, 0]},
+    "gestures": {"roll": {"hold": true, "pose": "lean"}},
+    "on": {"stroke@pin": "roll"}
+  },
   "nodes": [
     {"id": "flour", "pos": [8, 0, 8], "pickable": false, "visual": {"model": "handson_delight:diegesis/dough_shaping/flour", "lit_as_block": true, "translucent": true}},
     {"id": "pin", "pos": [7.35, 1.5, 9.27], "strokes": true, "collider": {"from": [-8, -1.5, -1.5], "to": [8, 1.5, 1.5]},

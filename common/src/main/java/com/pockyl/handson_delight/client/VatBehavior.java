@@ -59,6 +59,8 @@ public final class VatBehavior implements StationBehavior {
     private static final float LID_OPEN = 110.0F;
     private static final float LID_TIME = 0.45F;
     private static final float LID_BOUNCE = 4.0F;
+    /** Seconds the cook's model keeps its hand on the lid after it has come to rest: a hand is slower than the lid. */
+    private static final float LID_IN_HAND = 0.35F;
     /** The inside: its floor, how deep it is to the rim, the rim, pixels (the scene's tank box). */
     private static final float FLOOR = 4.0F;
     private static final float DEPTH = 12.0F;
@@ -153,6 +155,11 @@ public final class VatBehavior implements StationBehavior {
     private float shownTurn = Float.NaN;
     /** How far the lid is up, 0 shut to 1. */
     private float lid;
+    /**
+     * The lid in the hand of the cook's model while it swings: held by the hinge, whose grip is the lid's near edge (the lid itself
+     * is turned about its middle as the block faces).
+     */
+    private final ModelHand hand = new ModelHand();
     private boolean wasOpening;
     private Boolean lidAsked;
     private float lidAskedAt;
@@ -450,6 +457,7 @@ public final class VatBehavior implements StationBehavior {
         CompoundTag data = new CompoundTag();
         data.putBoolean(VatStation.OPEN, open);
         view.sendAction(VatStation.ACTION_LID, data);
+        hand.take(view, "hinge", LID_TIME + LID_IN_HAND);
     }
 
     private void refresh(StationView view) {
@@ -618,6 +626,7 @@ public final class VatBehavior implements StationBehavior {
     @Override
     public void frame(StationView view, float dt) {
         time += dt;
+        hand.frame(view, dt);
         boolean inUse = view.isInUse();
         boolean open = inUse && isLidOpen(view);
         turnToWorld(view);

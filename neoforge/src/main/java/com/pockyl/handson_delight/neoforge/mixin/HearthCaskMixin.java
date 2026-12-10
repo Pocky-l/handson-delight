@@ -9,6 +9,7 @@ import alabaster.hearthandharvest.common.registry.HHModTriggers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
@@ -16,6 +17,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.neoforged.neoforge.common.crafting.CompoundIngredient;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.util.RecipeMatcher;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.minecraft.core.BlockPos;
@@ -30,6 +33,7 @@ import org.spongepowered.asm.mixin.Unique;
 import com.pockyl.handson_delight.station.KitchenKeg;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -238,13 +242,31 @@ abstract class HearthCaskMixin implements KitchenKeg {
             if (result.isEmpty() || recipe.getIngredients().isEmpty()) {
                 continue;
             }
-            recipes.add(new Fermenting(holder.id(), List.copyOf(recipe.getIngredients()), Fluids.EMPTY, 0, Fluids.EMPTY, result,
+            List<Ingredient> ingredients = level.isClientSide()
+                    ? recipe.getIngredients().stream().map(HearthCaskMixin::handson$asShown).toList()
+                    : List.copyOf(recipe.getIngredients());
+            recipes.add(new Fermenting(holder.id(), ingredients, Fluids.EMPTY, 0, Fluids.EMPTY, result,
                     Math.max(1, recipe.getCookTime()) * 2 / speed, 0));
         }
         handson$readFrom = manager;
         handson$readAtSpeed = speed;
         handson$aging = List.copyOf(recipes);
         return handson$aging;
+    }
+
+    /**
+     * On the client, an ingredient of its own kind that takes exactly the stacks it shows, data and all. Its vintage ingredient asks
+     * whether a bottle can age further, which it reads from its {@code vintage_style} data map, and that map never reaches the
+     * clients: there it said no to every wine and beer, so the drawer showed none and the badge found no recipe (Discord, 2026-12-05).
+     */
+    @Unique
+    private static Ingredient handson$asShown(Ingredient ingredient) {
+        ItemStack[] shown = ingredient.isCustom() ? ingredient.getItems() : new ItemStack[0];
+        if (shown.length == 0) {
+            return ingredient;
+        }
+        Ingredient[] each = Arrays.stream(shown).map(stack -> DataComponentIngredient.of(true, stack)).toArray(Ingredient[]::new);
+        return each.length == 1 ? each[0] : CompoundIngredient.of(each);
     }
 
     /** What its result slot gives a player who takes from it: the experience of what it aged, its recipes, its advancement. */

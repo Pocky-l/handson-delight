@@ -34,7 +34,8 @@
     "HearthKegMixin",
     "HearthKegAccess",
     "HearthCaskMixin",
-    "HearthCaskAccess"
+    "HearthCaskAccess",
+    "VintageJarMixin"
   ],
   "client": [
     "CopperPotQuietMixin",

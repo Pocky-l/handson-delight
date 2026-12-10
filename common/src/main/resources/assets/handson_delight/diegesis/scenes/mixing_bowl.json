@@ -28,6 +28,18 @@
     "background": "#00000000",
     "slot_color": "#8C1E140C"
   },
+  "player": {
+    "$comment": "The spoon or whisk is held by the top of its handle, wherever its end goes round the bowl; the head tilts to watch the batter while it is stirred. What is poured or cracked over the bowl by itself is in the hand, by its lower half, for as long as that lasts; a bottle dipped in, by its upper half.",
+    "grips": {
+      "spoon": [0, 4.3, 0],
+      "hand_0": {"at": [0, -2, 0], "when": "shown"},
+      "hand_1": {"at": [0, -2, 0], "when": "shown"},
+      "hand_2": {"at": [0, -2, 0], "when": "shown"},
+      "hand_3": {"at": [0, -2, 0], "when": "shown"},
+      "dipper": {"at": [0, 2, 0], "when": "shown"}
+    },
+    "on": {"stroke@spoon": "stir"}
+  },
   "nodes": [
     {
       "$comment": "The bowl's inside, x,z 3..13 over its floor at y 1, its rim at 6: what is poured in and what the food is stirred into. Its colour is set by the code: the liquids poured, turning to the result's as it is stirred.",

@@ -117,6 +117,11 @@ public final class NeoForgePlatform implements Platform {
     }
 
     @Override
+    public Optional<Object> customIngredient(Ingredient ingredient) {
+        return Optional.ofNullable(ingredient.getCustomIngredient());
+    }
+
+    @Override
     public void sendBoardDishes(ServerPlayer player) {
         NeoForgeNetwork.send(player);
     }

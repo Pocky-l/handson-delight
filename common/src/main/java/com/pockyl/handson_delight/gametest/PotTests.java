@@ -1077,6 +1077,32 @@ public final class PotTests {
         helper.succeed();
     }
 
+    /**
+     * The pot's batch in the config: 16 cooks all four sets of a stew together, 1 one at a time, so the cook stirs once for each. Read
+     * in this one tick: the config is the whole game's.
+     */
+    public static void theBatchFollowsTheConfig(GameTestHelper helper) {
+        Setup setup = pot(helper);
+        fill(setup.pot, 4);
+        CookingPotRecipe recipe = Platform.INSTANCE.findRecipe(helper.getLevel(),
+                List.of(new ItemStack(Items.BEEF), new ItemStack(Items.CARROT), new ItemStack(Items.POTATO))).orElseThrow().value();
+        int pot = HandsOnConfig.cookingPotBatch();
+        int board = HandsOnConfig.cuttingBoardBatch();
+        int[] batches = new int[2];
+        try {
+            HandsOnConfig.setBatches(HandsOnConfig.MOST_AT_ONCE, board);
+            batches[0] = PotLogic.batch((KitchenPot) setup.pot, recipe);
+            HandsOnConfig.setBatches(1, board);
+            batches[1] = PotLogic.batch((KitchenPot) setup.pot, recipe);
+        } finally {
+            HandsOnConfig.setBatches(pot, board);
+        }
+        helper.assertTrue(batches[0] == 4, "16: the four sets cook together, got " + batches[0]);
+        helper.assertTrue(batches[1] == 1, "1: one set at a time, got " + batches[1]);
+        empty(setup.pot);
+        helper.succeed();
+    }
+
     private static boolean cooks(GameTestHelper helper, CookingPotBlockEntity pot) {
         List<ItemStack> inPot = new ArrayList<>();
         for (int i = 0; i < CookingPotBlockEntity.MEAL_DISPLAY_SLOT; i++) {

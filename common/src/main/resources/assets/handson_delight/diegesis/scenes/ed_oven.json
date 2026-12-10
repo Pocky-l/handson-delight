@@ -29,6 +29,10 @@
     "background": "#00000000",
     "slot_color": "#8C1E140C"
   },
+  "player": {
+    "$comment": "No door: the bakeware is pulled out by its front edge and pushed back in the hand (OvenBehavior puts it there).",
+    "grips": {"tray": [0, 1, -3.8]}
+  },
   "nodes": [
     {
       "id": "oven",

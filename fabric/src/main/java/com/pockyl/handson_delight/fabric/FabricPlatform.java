@@ -116,6 +116,11 @@ public final class FabricPlatform implements Platform {
                 .orElse(false);
     }
 
+    @Override
+    public Optional<Object> customIngredient(Ingredient ingredient) {
+        return Optional.ofNullable(ingredient.getCustomIngredient());
+    }
+
     /** The client names the channels it listens on while it configures, before it joins the world. */
     @Override
     public boolean hasThisMod(ServerPlayer player) {

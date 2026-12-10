@@ -55,6 +55,7 @@ import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationType;
 import com.pockyl.handson_delight.FarmersDelightContent;
+import com.pockyl.handson_delight.HandsOnConfig;
 import com.pockyl.handson_delight.HandsOnDelight;
 import com.pockyl.handson_delight.assembly.Assembling;
 import com.pockyl.handson_delight.assembly.AssemblyRecipes;
@@ -1164,6 +1165,24 @@ public final class BoardTests {
         });
     }
 
+    /** The board's batch in the config: at 1 the last cut goes through one item of the stack, the next item waits for its own. */
+    public static void theBatchOfCutsFollowsTheConfig(GameTestHelper helper) {
+        Board setup = board(helper);
+        setup.carry(new ItemStack(fd("cabbage"), 4));
+        setup.place();
+        int pot = HandsOnConfig.cookingPotBatch();
+        int board = HandsOnConfig.cuttingBoardBatch();
+        try {
+            HandsOnConfig.setBatches(pot, 1);
+            setup.chop(0);
+        } finally {
+            HandsOnConfig.setBatches(pot, board);
+        }
+        helper.assertTrue(setup.onBoard().getCount() == 3, "one cut goes through one cabbage, got " + setup.onBoard());
+        helper.assertTrue(setup.cook.getInventory().countItem(fd("cabbage_leaf")) == 2, "its two leaves go to the cook");
+        helper.succeed();
+    }
+
     public static void shiftClickLaysTheStackFromTheInventory(GameTestHelper helper) {
         Board setup = board(helper);
         setup.cook.getInventory().setItem(3, new ItemStack(fd("cabbage"), 5));
@@ -1751,6 +1770,39 @@ public final class BoardTests {
         String saved = ItemStack.CODEC.encodeStart(ops, made).getOrThrow().toString();
         helper.assertTrue(saved.contains("grilled_beef_skewer") && saved.toLowerCase(Locale.ROOT).contains("chili"),
                 "with its skewer's chili, got " + saved);
+        helper.succeed();
+    }
+
+    /**
+     * Barbeque's Delight's seasonings go on a grilled skewer laid on the board, as that mod seasons one lying on Farmer's Delight's
+     * board, through the seasoning's own code (GH #68): the station opening first never let its own use through. A seasoning with no
+     * skewer to take it stays on the cursor. With -Paddons=wide.
+     */
+    public static void seasoningsGoOnTheSkewersOnTheBoard(GameTestHelper helper) {
+        Item grilled = BuiltInRegistries.ITEM.get(ResourceLocation.parse("barbequesdelight:grilled_beef_skewer"));
+        Item chili = BuiltInRegistries.ITEM.get(ResourceLocation.parse("barbequesdelight:chili_powder"));
+        DataComponentType<?> seasoning = BuiltInRegistries.DATA_COMPONENT_TYPE.get(ResourceLocation.parse("barbequesdelight:seasoning"));
+        if (grilled == Items.AIR || chili == Items.AIR || seasoning == null) {
+            // Barbeque's Delight comes with -Paddons=wide.
+            helper.succeed();
+            return;
+        }
+        Board setup = board(helper);
+        setup.carry(new ItemStack(chili));
+        setup.place();
+        helper.assertTrue(setup.cook.inventoryMenu.getCarried().is(chili), "the seasoning stays on the cursor over a bare board");
+        setup.carry(new ItemStack(grilled));
+        setup.place();
+        helper.assertTrue(setup.layers() == 1, "the grilled skewer is laid, got " + BoardLogic.layers(setup.station.state()));
+        setup.carry(new ItemStack(chili));
+        setup.place();
+        ItemStack skewer = BoardLogic.layers(setup.station.state()).get(0);
+        helper.assertTrue(skewer.has(seasoning), "the skewer on the board is seasoned, got " + skewer.getComponents());
+        ItemStack left = setup.cook.inventoryMenu.getCarried();
+        helper.assertTrue(left.is(chili) && (left.getDamageValue() == 1 || setup.cook.getAbilities().instabuild),
+                "the seasoning wears a use, got " + left);
+        setup.place();
+        helper.assertTrue(setup.cook.inventoryMenu.getCarried().is(chili), "a seasoned skewer takes no more, the seasoning stays");
         helper.succeed();
     }
 

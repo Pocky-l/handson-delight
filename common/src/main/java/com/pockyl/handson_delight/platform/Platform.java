@@ -78,6 +78,12 @@ public interface Platform {
     boolean isFarmersDelightAddon(String modId);
 
     /**
+     * The ingredient of another mod's own kind behind {@code ingredient} (the loader's custom ingredient), empty for the game's own
+     * items and tags. Its codec may need more than the game's registries to be written.
+     */
+    Optional<Object> customIngredient(Ingredient ingredient);
+
+    /**
      * Whether the player's client has this mod. A client without it cannot work at the stations: it keeps Farmer's Delight's own
      * ways. Players that are no client (game tests, the fake players of machines) count as having it.
      */

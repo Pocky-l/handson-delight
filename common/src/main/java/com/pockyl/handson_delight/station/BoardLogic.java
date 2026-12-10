@@ -13,6 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import vectorwing.farmersdelight.common.block.entity.CuttingBoardBlockEntity;
 import vectorwing.farmersdelight.common.crafting.CuttingBoardRecipe;
 
@@ -21,6 +22,7 @@ import com.pockyl.diegesis.api.state.SlotStorage;
 import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
+import com.pockyl.handson_delight.HandsOnConfig;
 import com.pockyl.handson_delight.assembly.Assembling;
 import com.pockyl.handson_delight.assembly.AssemblyRecipes;
 import com.pockyl.handson_delight.platform.Platform;
@@ -241,6 +243,10 @@ public final class BoardLogic implements StationLogic {
             placeOnStump(station, player, carried, one, from, byUse);
             return;
         }
+        if (KitchenGrill.isSeasoning(carried)) {
+            season(station, player, carried, from, byUse);
+            return;
+        }
         StationState state = station.state();
         List<ItemStack> layers = layers(state);
         ItemStack onBoard = board.handson$stored();
@@ -304,6 +310,34 @@ public final class BoardLogic implements StationLogic {
             restart(station);
         }
         station.effect(CuttingBoardStation.EFFECT_PLACED, "surface", new CompoundTag());
+    }
+
+    /**
+     * Barbeque's Delight's seasoning goes on a skewer on the board, as that mod seasons one lying on Farmer's Delight's board (its
+     * own use, which the station opening first never reached, GH #68): the topmost layer of the dish being put together that takes
+     * it, else what lies there. The seasoning's own code marks the skewer, shows its dust and wears a use off it. With no skewer to
+     * take it, it stays in the hand.
+     */
+    private void season(StationContext station, Player player, ItemStack seasoning, int from, boolean byUse) {
+        Vec3 at = Vec3.atCenterOf(station.pos()).add(0.0, 0.1, 0.0);
+        StationState state = station.state();
+        // A new stack, not the one lying there marked in place: the station sees a change only in a different stack.
+        List<ItemStack> layers = layers(state);
+        for (int i = layers.size() - 1; i >= 0; i--) {
+            ItemStack skewer = layers.get(i).copy();
+            if (KitchenGrill.sprinkle(seasoning, skewer, at, player)) {
+                state.setItem(SlotRef.of(CuttingBoardStation.LAYERS, i), skewer);
+                putBack(player, from, seasoning);
+                return;
+            }
+        }
+        ItemStack onBoard = board.handson$isCarving() ? ItemStack.EMPTY : board.handson$stored().copy();
+        if (KitchenGrill.sprinkle(seasoning, onBoard, at, player)) {
+            setOnBoard(onBoard);
+            putBack(player, from, seasoning);
+            return;
+        }
+        refuse(station, byUse ? ItemStack.EMPTY : seasoning, byUse);
     }
 
     /**
@@ -691,7 +725,9 @@ public final class BoardLogic implements StationLogic {
         Cutting.findWith(level, onBoard, knife, chosen).ifPresent(recipe -> board.handson$cutWith(Cutting.id(level, recipe)));
         int done = 0;
         List<ItemStack> pieces = new ArrayList<>();
-        while (done < CuttingBoardStation.BATCH && !board.handson$stored().isEmpty() && !tool.isEmpty()) {
+        // As many of the stack as the config lets one round of cuts go through (cutting_board_batch).
+        int most = HandsOnConfig.cuttingBoardBatch();
+        while (done < most && !board.handson$stored().isEmpty() && !tool.isEmpty()) {
             List<ItemStack> results = CaughtDrops.catching(done > 0, () -> board.handson$cut(knife, player));
             if (results == null) {
                 break;

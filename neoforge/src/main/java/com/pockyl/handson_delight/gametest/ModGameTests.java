@@ -21,7 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * {@link PotTests}, {@link CopperPotTests}, {@link MonsterPotTests}, {@link FieryPotTests}, {@link AlchemistPotTests}, {@link KegTests}, {@link HearthKegTests}, {@link HearthCaskTests}, {@link CulturalOvenTests}, {@link OvenTests}, {@link VatTests}, {@link KettleTests}, {@link YoukaiKettleTests}, {@link YoukaiBoardTests}, {@link YoukaiPotTests}, {@link YoukaiSteamerTests}, {@link YoukaiTankTests}, {@link StumpTests}, {@link BoardTests}, {@link SkilletTests}, {@link StoveTests}
+ * {@link PotTests}, {@link CopperPotTests}, {@link MonsterPotTests}, {@link FieryPotTests}, {@link AlchemistPotTests}, {@link KegTests}, {@link HearthKegTests}, {@link HearthCaskTests}, {@link VintageJarTests}, {@link CulturalOvenTests}, {@link OvenTests}, {@link VatTests}, {@link KettleTests}, {@link YoukaiKettleTests}, {@link YoukaiBoardTests}, {@link YoukaiPotTests}, {@link YoukaiSteamerTests}, {@link YoukaiTankTests}, {@link StumpTests}, {@link BoardTests}, {@link SkilletTests}, {@link StoveTests}
  * and {@link RecipeAudit} on NeoForge.
  */
 @GameTestHolder(HandsOnDelight.MOD_ID)
@@ -440,6 +440,11 @@ public final class ModGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void theBatchOfCutsFollowsTheConfig(GameTestHelper helper) {
+        BoardTests.theBatchOfCutsFollowsTheConfig(helper);
+    }
+
+    @GameTest(template = "empty")
     public static void shiftClickLaysTheStackFromTheInventory(GameTestHelper helper) {
         BoardTests.shiftClickLaysTheStackFromTheInventory(helper);
     }
@@ -570,8 +575,18 @@ public final class ModGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void seasoningsGoOnTheSkewersOnTheBoard(GameTestHelper helper) {
+        BoardTests.seasoningsGoOnTheSkewersOnTheBoard(helper);
+    }
+
+    @GameTest(template = "empty")
     public static void theCookingTimeFollowsTheConfig(GameTestHelper helper) {
         PotTests.theCookingTimeFollowsTheConfig(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void theBatchFollowsTheConfig(GameTestHelper helper) {
+        PotTests.theBatchFollowsTheConfig(helper);
     }
 
     @GameTest(template = "empty")
@@ -597,6 +612,11 @@ public final class ModGameTests {
     @GameTest(template = "empty")
     public static void everyPotSceneHasEveryPart(GameTestHelper helper) {
         PotSceneTests.everyPotSceneHasEveryPart(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void everySceneIsRead(GameTestHelper helper) {
+        PotSceneTests.everySceneIsRead(helper);
     }
 
     @GameTest(template = "empty")
@@ -1108,6 +1128,26 @@ public final class ModGameTests {
     @GameTest(template = "empty")
     public static void hearthCaskBookLaysJerky(GameTestHelper helper) {
         HearthCaskTests.hearthCaskBookLaysJerky(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void vintageJarReadsItsRecipes(GameTestHelper helper) {
+        VintageJarTests.vintageJarReadsItsRecipes(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void vintageJarLaysOutWhatIsThrownIn(GameTestHelper helper) {
+        VintageJarTests.vintageJarLaysOutWhatIsThrownIn(helper);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void vintagePicklesFermentUnderTheLid(GameTestHelper helper) {
+        VintageJarTests.vintagePicklesFermentUnderTheLid(helper);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void vintageOatsTakeTheirBowl(GameTestHelper helper) {
+        VintageJarTests.vintageOatsTakeTheirBowl(helper);
     }
 
     @GameTest(template = "empty")

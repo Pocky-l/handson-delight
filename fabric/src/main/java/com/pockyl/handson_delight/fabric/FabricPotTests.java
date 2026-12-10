@@ -13,6 +13,7 @@ import vectorwing.farmersdelight.client.recipebook.CookingPotRecipeBookTab;
 import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
 import vectorwing.farmersdelight.refabricated.inventory.RecipeWrapper;
 
+import com.pockyl.handson_delight.gametest.PotSceneTests;
 import com.pockyl.handson_delight.gametest.PotTests;
 
 import java.util.ArrayList;
@@ -20,6 +21,11 @@ import java.util.List;
 
 /** {@link PotTests} on Fabric: they run when the game starts with {@code -Dfabric-api.gametest}. */
 public final class FabricPotTests implements FabricGameTest {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void everySceneIsRead(GameTestHelper helper) {
+        PotSceneTests.everySceneIsRead(helper);
+    }
+
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
     public void whatWentInWithoutFloatingComesBackOut(GameTestHelper helper) {
         PotTests.whatWentInWithoutFloatingComesBackOut(helper);
@@ -228,6 +234,11 @@ public final class FabricPotTests implements FabricGameTest {
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
     public void theCookingTimeFollowsTheConfig(GameTestHelper helper) {
         PotTests.theCookingTimeFollowsTheConfig(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void theBatchFollowsTheConfig(GameTestHelper helper) {
+        PotTests.theBatchFollowsTheConfig(helper);
     }
 
     /** {@link PotTests.MealMaker}'s meal of what lies in the pot on Fabric. */

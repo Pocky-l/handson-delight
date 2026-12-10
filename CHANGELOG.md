@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.9.1+1.21.1] - Unreleased
+### Added
+- [Vintage Delight - KOTS](https://modrinth.com/mod/vintage-delight-kots)'s fermenting jar is a station.
+- Two options in `config/handson_delight.properties`, `cooking_pot_batch` and `cutting_board_batch`: set them to 1 to stir every serving and cut every item on its own.
+- Hold Shift over a dish or an ingredient in the recipe book to see its whole tooltip, as in the inventory.
+
+### Changed
+- The players around see you cook: the ladle, the skillet, the knife and the lids in your hands, kettles lifted by the handle and oven doors opened by it.
+- While you look into a recipe book, the players around see your model read a book.
+- The same at Extra Delight's and Cultural Delights' stations: the mixing bowl, the rolling pin, the oven and the chiller.
+- Needs [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.23.
+
+### Fixed
+- In VR ([Vivecraft](https://www.curseforge.com/minecraft/mc-mods/vivecraft)) a click into the recipe book's search brings up the headset's keyboard, so recipes can be searched without a real one.
+- Barbeque's Delight's seasonings and sauces go on a skewer on the cutting board again (GitHub #68).
+- No more L2 Serial errors in the log at every start and reload with mods like Fruits Delight (GitHub #67).
+- The recipe book's search takes what you type at the ovens again (Extra Delight's, Cultural Delights' and Cooking for Blockheads').
+- Hearth and Harvest's cask shows the wines, beers and cheeses that age in it in the inventory below it again, and the badge shows what ages and how long it takes.
+
 ## [1.9.0+1.21.1] - 2026-12-05
 ### Added
 - [Extra Delight](https://modrinth.com/mod/extradelight)'s dough shaping board is a station: roll the dough out with the pin and press the cutter into it by hand.

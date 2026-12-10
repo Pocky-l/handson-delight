@@ -24,6 +24,7 @@ import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
 import com.pockyl.handson_delight.Cookable;
 import com.pockyl.handson_delight.FarmersDelightContent;
+import com.pockyl.handson_delight.HandsOnConfig;
 import com.pockyl.handson_delight.KitchenTags;
 
 import java.util.ArrayList;
@@ -432,7 +433,10 @@ public final class PotLogic implements StationLogic {
         return false;
     }
 
-    /** How many servings of {@code recipe} cook together: all that the ingredients make, as far as the meal's stack has room. */
+    /**
+     * How many servings of {@code recipe} cook together: all that the ingredients make, as far as the meal's stack has room and the
+     * config lets a batch be ({@code cooking_pot_batch}).
+     */
     public static int batch(KitchenPot pot, CookingPotRecipe recipe) {
         return batch(pot, recipe, cooked(pot, recipe));
     }
@@ -443,7 +447,8 @@ public final class PotLogic implements StationLogic {
         if (result.isEmpty() || !meal.isEmpty() && !ItemStack.isSameItemSameComponents(meal, result)) {
             return 0;
         }
-        return Math.max(0, Math.min(servingsLeft(pot, recipe), (result.getMaxStackSize() - meal.getCount()) / result.getCount()));
+        int room = (result.getMaxStackSize() - meal.getCount()) / result.getCount();
+        return Math.max(0, Math.min(HandsOnConfig.cookingPotBatch(), Math.min(servingsLeft(pot, recipe), room)));
     }
 
     /** How many times as fast as one serving a batch cooks: sixteen servings take four times as long as one, so a full pot is still work. */

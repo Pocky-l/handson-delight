@@ -262,7 +262,7 @@ public final class SkilletBehavior implements StationBehavior {
             // What came in lands; several at once (a stack, the book) come from the player one after the other. What was there
             // stays.
             boolean hot = state.data().getBooleanOr(SkilletStation.HEATED, false);
-            boolean together = pieces - before > 1;
+            boolean together = pieces - before > 1 && !FromPlayer.byHand(view);
             for (int i = before; i < pieces; i++) {
                 int index = i;
                 float delay = (i - before) * PIECE_STAGGER;
@@ -788,6 +788,8 @@ public final class SkilletBehavior implements StationBehavior {
         how.putFloat(SkilletStation.STRENGTH, strength);
         view.sendAction(SkilletStation.ACTION_TOSS, how);
         tossed(view, strength);
+        // Tracked hands: the jerk of the pan is felt in the hand at its handle.
+        view.feelHand(com.pockyl.diegesis.api.client.HandFeel.THUD, 0.4F + 0.6F * strength);
         return true;
     }
 

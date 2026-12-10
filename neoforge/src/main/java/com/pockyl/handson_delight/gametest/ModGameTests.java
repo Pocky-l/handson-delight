@@ -425,6 +425,11 @@ public final class ModGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void theBatchOfCutsFollowsTheConfig(GameTestHelper helper) {
+        BoardTests.theBatchOfCutsFollowsTheConfig(helper);
+    }
+
+    @GameTest(template = "empty")
     public static void shiftClickLaysTheStackFromTheInventory(GameTestHelper helper) {
         BoardTests.shiftClickLaysTheStackFromTheInventory(helper);
     }
@@ -557,6 +562,11 @@ public final class ModGameTests {
     @GameTest(template = "empty")
     public static void theCookingTimeFollowsTheConfig(GameTestHelper helper) {
         PotTests.theCookingTimeFollowsTheConfig(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void theBatchFollowsTheConfig(GameTestHelper helper) {
+        PotTests.theBatchFollowsTheConfig(helper);
     }
 
     @GameTest(template = "empty")

@@ -10,13 +10,12 @@ neoForge {
     neoFormVersion = neo_form_version
 }
 
-// Minecraft 26.2: the recipe viewers and most addon mods have no 26.2 Fabric builds yet, so what compiles against them is
-// left out of the build (the sources stay). The loader projects leave out the same files. The addon mixins are also left out
+// Minecraft 26.2: EMI and most addon mods have no 26.2 Fabric builds yet, so what compiles against them is left out of the
+// build (the sources stay). The loader projects leave out the same files. The addon mixins are also left out
 // of handson_delight.mixins.json; the rest of the addon support finds the addons at runtime and stays dormant without them.
 // Cultural Delights and Chopper's Delight have one: the mixins of the oven and vat and of the decorated board are built against
 // them. Cooking for Blockheads' oven mixins name its classes only by string.
 ext.compatSources = [
-        'com/pockyl/handson_delight/compat/jei/**',
         'com/pockyl/handson_delight/compat/emi/**',
         'com/pockyl/handson_delight/mixin/KegMixin.java',
 ]
@@ -27,6 +26,8 @@ dependencies {
     // The mixin plugin's interface names ASM's class node; the loaders bring ASM at runtime.
     compileOnly 'org.ow2.asm:asm-tree:9.5'
     compileOnly "com.pockyl.diegesis:common:${diegesis_version}"
+    // JEI, compile only: the board's dishes in a category of their own, their crafts hidden from the crafting table.
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     // Farmer's Delight on NeoForge has no 26.2 build: Refabricated stands for both. 26.x is unobfuscated, so its jar is in
     // Mojang names like this project.
     compileOnly("maven.modrinth:farmers-delight-refabricated:${farmers_delight_refabricated_version}") { transitive = false }

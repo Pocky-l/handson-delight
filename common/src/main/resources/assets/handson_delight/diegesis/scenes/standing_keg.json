@@ -29,6 +29,11 @@
     "background": "#00000000",
     "slot_color": "#8C1E140C"
   },
+  "player": {
+    "$comment": "The cook stands at the keg's front on the left of the tap, clear of the mug that fills under it. The lid is taken by its near edge as it goes off and on (KegBehavior puts it into the hand); a bottle or a bucket that pours itself out over the opening is in the hand, by its lower half, for as long as it pours.",
+    "walk": {"stand": [-1, 0, -5]},
+    "grips": {"lid": [0, 0.4, -5], "pour_hand": {"at": [0, -2, 0], "when": "shown"}}
+  },
   "nodes": [
     {
       "id": "keg",

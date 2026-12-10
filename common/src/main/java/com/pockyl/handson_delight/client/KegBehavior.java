@@ -125,6 +125,8 @@ public final class KegBehavior implements StationBehavior {
      * it stands, pixels from its place on the keg (the keg's own frame), and how far it leans, degrees.
      */
     private static final float LID_MOVE = 0.42F;
+    /** Seconds the cook's model keeps its hand on the lid after it has come to rest: a hand is slower than the lid. */
+    private static final float LID_IN_HAND = 0.35F;
     private static final float LID_TURN = 68.0F;
     /** How hard a brew nobody watches seems to work, and how often this client looks whether it does, seconds. */
     private static final float IDLE_VIGOUR = 0.6F;
@@ -225,6 +227,8 @@ public final class KegBehavior implements StationBehavior {
     /** The lid as the cook last clicked it, shown at once while the keg answers; null once the keg agrees. */
     private Boolean lidAsked;
     private float lidAskedAt;
+    /** The lid, or whatever else the station moves by itself, in the hand of the cook's model. */
+    private final ModelHand hand = new ModelHand();
     private float level;
     private float bubbles;
     private float rising;
@@ -490,6 +494,7 @@ public final class KegBehavior implements StationBehavior {
         CompoundTag data = new CompoundTag();
         data.putBoolean(KegStation.OPEN, open);
         view.sendAction(KegStation.ACTION_LID, data);
+        hand.take(view, "lid", LID_MOVE + LID_IN_HAND);
     }
 
     /** Where an empty hand draws a drink: the tap, or the drink in a tank without one. */
@@ -817,6 +822,7 @@ public final class KegBehavior implements StationBehavior {
     @Override
     public void frame(StationView view, float dt) {
         time += dt;
+        hand.frame(view, dt);
         kegNode = view.node("keg").orElse(null);
         boolean inUse = view.isInUse();
         // The keg comes shut, as it stands; the cook takes the lid off.

@@ -32,6 +32,14 @@ final class FromPlayer {
         return start.get().sub(middle.get()).mul(1.0F, 0.0F, 1.0F);
     }
 
+    /**
+     * Whether the station is worked by tracked hands (VR): what comes in then was brought by the hand itself, laid or thrown,
+     * and never flies in from the player again.
+     */
+    static boolean byHand(StationView view) {
+        return view.trackedHand().isPresent();
+    }
+
     /** Where the {@code index}-th of {@code count} things starts, in scene pixels on the plane at {@code height}; empty for the others. */
     static Optional<Vector3f> point(StationView view, float height, int index, int count) {
         return view.screenOn(0.5F + (index - (count - 1) / 2.0F) * SPREAD, BOTTOM, height);

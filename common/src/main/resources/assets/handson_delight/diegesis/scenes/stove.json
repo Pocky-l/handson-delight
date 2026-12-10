@@ -21,6 +21,11 @@
     "background": "#00000000",
     "slot_color": "#8C1E140C"
   },
+  "player": {
+    "$comment": "A cook at the fire: upright, the free hand on the hip, as at the skillet; nothing rests on the hot top. A piece is turned or taken with a dip of the hand (the library's press and take).",
+    "idle": "cook",
+    "poses": {"cook": {"body": [4, 0, 0], "head": [2, 0, 0], "left_arm": [-8, 22, 0]}}
+  },
   "nodes": [
     {
       "id": "mouth",

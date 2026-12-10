@@ -14,14 +14,22 @@ dependencies {
     compileOnly("maven.modrinth:choppers-delight:${choppers_delight_fabric_version}") { transitive = false }
     // The API is in Diegesis' common jar; the Fabric jar of the library plays in the game.
     compileOnly "com.pockyl.diegesis:common:${diegesis_version}"
+    // The recipe viewers, compile only: the mod loads without them.
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${rei_version}") {
+        exclude group: 'net.fabricmc'
+        exclude group: 'net.fabricmc.fabric-api'
+    }
+    // What REI's API names in its signatures, in the versions its POM names (only for its runtime there).
+    compileOnly('dev.architectury:architectury-fabric:21.0.2') { transitive = false }
+    compileOnly('me.shedaniel.cloth:basic-math:0.6.1')
 }
 
-// The compat sources common leaves out (see common/build.gradle), and the REI plugin with them.
+// The compat sources common leaves out (see common/build.gradle).
 evaluationDependsOn(':common')
 def compatSources = project(':common').compatSources
 tasks.named('compileJava', JavaCompile) {
     exclude(compatSources)
-    exclude('com/pockyl/handson_delight/fabric/rei/**')
 }
 
 loom {

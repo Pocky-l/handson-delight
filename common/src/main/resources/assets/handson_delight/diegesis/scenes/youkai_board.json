@@ -21,6 +21,11 @@
     "background": "#00000000",
     "slot_color": "#8C1E140C"
   },
+  "player": {
+    "$comment": "As at the cutting board: the cook's model holds the knife in its fist, a little smaller than the game holds a tool, and brings it down with each cut (CuisineBehavior). A sauce that pours itself out over the board is in the hand, by the bottle's lower half, for as long as it pours.",
+    "reach": {"tool": {"scale": 0.8}},
+    "grips": {"hand_0": {"at": [0, -2, 0], "when": "shown"}}
+  },
   "nodes": [
     {
       "id": "mouth",

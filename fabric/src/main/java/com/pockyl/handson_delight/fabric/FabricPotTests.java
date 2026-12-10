@@ -13,6 +13,7 @@ import vectorwing.farmersdelight.common.crafting.CookingPotBookCategory;
 import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
 import vectorwing.farmersdelight.refabricated.inventory.RecipeWrapper;
 
+import com.pockyl.handson_delight.gametest.PotSceneTests;
 import com.pockyl.handson_delight.gametest.PotTests;
 
 import java.util.ArrayList;
@@ -21,6 +22,11 @@ import java.util.Optional;
 
 /** {@link PotTests} on Fabric: they run when the game starts with {@code -Dfabric-api.gametest}. */
 public final class FabricPotTests {
+    @GameTest(maxTicks = 100)
+    public void everySceneIsRead(GameTestHelper helper) {
+        PotSceneTests.everySceneIsRead(helper);
+    }
+
     @GameTest(maxTicks = 100)
     public void whatWentInWithoutFloatingComesBackOut(GameTestHelper helper) {
         PotTests.whatWentInWithoutFloatingComesBackOut(helper);
@@ -229,6 +235,11 @@ public final class FabricPotTests {
     @GameTest(maxTicks = 100)
     public void theCookingTimeFollowsTheConfig(GameTestHelper helper) {
         PotTests.theCookingTimeFollowsTheConfig(helper);
+    }
+
+    @GameTest(maxTicks = 100)
+    public void theBatchFollowsTheConfig(GameTestHelper helper) {
+        PotTests.theBatchFollowsTheConfig(helper);
     }
 
     @GameTest(maxTicks = 100)

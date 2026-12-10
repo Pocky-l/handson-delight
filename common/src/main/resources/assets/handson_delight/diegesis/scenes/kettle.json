@@ -29,6 +29,10 @@
     "background": "#00000000",
     "slot_color": "#8C1E140C"
   },
+  "player": {
+    "$comment": "The kettle is lifted and tipped over the cups by its handle: the hand is on it from the moment the kettle leaves the stove until it stands again, the eyes on the cup (KettleBehavior puts it into the hand, with the pour gesture's pose). The lid is in the hand as it is set aside and put back; a bottle or a bucket that pours itself out over the opening too, by its lower half.",
+    "grips": {"pot": [0, 11, 5], "lid": [0, 0.8, 0], "pour_hand": {"at": [0, -2, 0], "when": "shown"}}
+  },
   "nodes": [
     {
       "id": "kettle",

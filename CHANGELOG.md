@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.8.1+26.1.2] - Unreleased
+## [1.8.1+26.1.2] - 2026-12-10
 ### Added
 - Two options in `config/handson_delight.properties`, `cooking_pot_batch` and `cutting_board_batch`: set them to 1 to stir every serving and cut every item on its own.
 - Hold Shift over a dish or an ingredient in the recipe book to see its whole tooltip, as in the inventory.

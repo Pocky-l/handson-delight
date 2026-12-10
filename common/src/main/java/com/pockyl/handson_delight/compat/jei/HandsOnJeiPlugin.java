@@ -3,26 +3,25 @@ package com.pockyl.handson_delight.compat.jei;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeManager;
 
 import com.pockyl.handson_delight.HandsOnDelight;
 import com.pockyl.handson_delight.assembly.BoardDishes;
 import com.pockyl.handson_delight.compat.AssemblyLayout;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * JEI shows the sandwiches as put together on the cutting board, and no longer in the crafting table, where a player cannot make
- * them. Found by its annotation on NeoForge, by the {@code jei_mod_plugin} entry point on Fabric.
+ * them. Found by the {@code jei_mod_plugin} entry point on Fabric.
  */
 @JeiPlugin
 public final class HandsOnJeiPlugin implements IModPlugin {
@@ -43,25 +42,23 @@ public final class HandsOnJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalyst(AssemblyLayout.icon(), AssemblyCategory.TYPE);
+        registration.addCraftingStation(AssemblyCategory.TYPE, AssemblyLayout.icon());
     }
 
     @Override
     public void onRuntimeAvailable(IJeiRuntime runtime) {
-        RecipeManager recipes = Minecraft.getInstance().getConnection().getRecipeManager();
-        // JEI keeps hidden recipes by identity: it is handed the very holders it shows, never copies.
-        List<RecipeHolder<CraftingRecipe>> crafting = new ArrayList<>();
-        for (Identifier id : BoardDishes.ids()) {
-            recipes.byKey(id).ifPresent(holder -> {
-                if (holder.value() instanceof CraftingRecipe) {
-                    @SuppressWarnings("unchecked")
-                    RecipeHolder<CraftingRecipe> craft = (RecipeHolder<CraftingRecipe>) (RecipeHolder<?>) holder;
-                    crafting.add(craft);
-                }
-            });
+        Set<Identifier> dishes = BoardDishes.ids();
+        if (dishes.isEmpty()) {
+            return;
         }
+        // The client has no recipe manager since 1.21.2: JEI's own crafting recipes are searched, so that it is handed the very
+        // holders it shows (it keeps hidden recipes by identity).
+        IRecipeManager recipes = runtime.getRecipeManager();
+        List<RecipeHolder<CraftingRecipe>> crafting = recipes.createRecipeLookup(RecipeTypes.CRAFTING).includeHidden().get()
+                .filter(holder -> dishes.contains(holder.id().identifier()))
+                .toList();
         if (!crafting.isEmpty()) {
-            runtime.getRecipeManager().hideRecipes(RecipeTypes.CRAFTING, crafting);
+            recipes.hideRecipes(RecipeTypes.CRAFTING, crafting);
         }
     }
 }

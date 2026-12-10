@@ -440,6 +440,16 @@ public final class CuisineBehavior implements StationBehavior {
         view.setCarriedHidden(drawn && !offered);
         Optional<NodeView> node = view.node("knife");
         node.ifPresent(it -> it.setVisible(drawn));
+        if (view.isFocused()) {
+            // The cook's model has the knife in its fist, the one offered from the inventory too, and its hand where the board
+            // draws the knife.
+            view.setHandItem(drawn ? knife : ItemStack.EMPTY);
+            if (drawn) {
+                view.holdNode("knife");
+            } else {
+                view.releaseNode();
+            }
+        }
         if (!drawn || node.isEmpty()) {
             overMark = -1;
             return;
@@ -677,6 +687,8 @@ public final class CuisineBehavior implements StationBehavior {
             return;
         }
         chopAge = 0.0F;
+        // For the players around: the knife comes down in the cook's fist.
+        view.playGesture("cut");
         if (overMark < 0) {
             view.playSound(SoundEvents.WOOD_HIT, "surface", 0.25F, 1.6F);
             return;

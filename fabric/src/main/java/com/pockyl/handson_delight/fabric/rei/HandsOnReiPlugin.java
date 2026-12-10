@@ -11,6 +11,7 @@ import me.shedaniel.rei.api.client.registry.category.CategoryRegistry;
 import me.shedaniel.rei.api.client.registry.display.DisplayCategory;
 import me.shedaniel.rei.api.client.registry.display.DisplayRegistry;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
+import me.shedaniel.rei.api.common.display.DisplaySerializer;
 import me.shedaniel.rei.api.common.display.basic.BasicDisplay;
 import me.shedaniel.rei.api.common.entry.EntryIngredient;
 import me.shedaniel.rei.api.common.util.EntryIngredients;
@@ -68,6 +69,12 @@ public final class HandsOnReiPlugin implements REIClientPlugin {
         @Override
         public CategoryIdentifier<?> getCategoryIdentifier() {
             return CATEGORY;
+        }
+
+        /** Made on the client from the dishes its server sent: never sent between the sides. */
+        @Override
+        public DisplaySerializer<? extends AssemblyDisplay> getSerializer() {
+            return null;
         }
     }
 

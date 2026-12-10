@@ -59,6 +59,8 @@ public final class OvenBehavior implements StationBehavior {
     private static final Identifier BADGE_TEXTURE = Identifier.fromNamespaceAndPath("minecraft", "block/white_concrete");
     /** The tray starts out once the door is this far open. */
     private static final float TRAY_AFTER = 0.7F;
+    /** Seconds the cook's model keeps its hand on the door's handle after the door has come to rest. */
+    private static final float DOOR_IN_HAND = 0.35F;
     /**
      * An oven that bakes sets: things of one kind lie piled on each other, each a little higher and turned a little further, the piles
      * spread over the tray. A pie crust lies in the middle as big as a dish, and its filling is laid on it in layers. Pixels, degrees.
@@ -157,6 +159,8 @@ public final class OvenBehavior implements StationBehavior {
     /** The door as the cook last clicked it, shown at once while the oven answers; null once it agrees. */
     private Boolean doorAsked;
     private float doorAskedAt;
+    /** The door in the hand of the cook's model while it drops or comes up. */
+    private final ModelHand hand = new ModelHand();
     private float smoke;
     private float shimmer;
     private String drawnDial = "";
@@ -388,7 +392,7 @@ public final class OvenBehavior implements StationBehavior {
         KitchenOven oven = oven(view);
         boolean holds = oven != null && !oven.bakesEachPlace();
         if (!isDoorOpen(view) && (holds || view.state().getControl(OvenStation.PROGRESS) <= 0.0F)) {
-            askDoor(view, true);
+            askDoor(view, true, "");
         }
     }
 
@@ -398,7 +402,7 @@ public final class OvenBehavior implements StationBehavior {
             return;
         }
         if (isDoor(click.node()) && click.button() == 0) {
-            askDoor(view, !isDoorOpen(view));
+            askDoor(view, !isDoorOpen(view), click.node());
         } else if (click.node().equals("book_open")) {
             book.click(view, click.button());
         } else if (click.node().equals("panel") && click.button() == 0 && !offered.isEmpty()) {
@@ -410,6 +414,17 @@ public final class OvenBehavior implements StationBehavior {
 
     private boolean isDoor(String node) {
         return node.equals("door") || node.startsWith("door_");
+    }
+
+    /** Keys go to the book first: its search while it is typed, its page keys. */
+    @Override
+    public boolean onKey(StationView view, int keyCode, int scanCode, int modifiers) {
+        return book.key(view, keyCode, modifiers);
+    }
+
+    @Override
+    public boolean onChar(StationView view, char character, int modifiers) {
+        return book.typed(view, character);
     }
 
     /** The wheel over the recipe book goes through its ingredients or its list. */
@@ -428,7 +443,7 @@ public final class OvenBehavior implements StationBehavior {
         boolean reachable = isDoorOpen(view) && tray >= 1.0F;
         boolean forOven = oven != null && (oven.takes(stack) || isBakeware(oven, stack));
         if (isDoor(node) && !(reachable && forOven)) {
-            askDoor(view, !isDoorOpen(view));
+            askDoor(view, !isDoorOpen(view), node);
             return true;
         }
         if (oven == null) {
@@ -507,12 +522,35 @@ public final class OvenBehavior implements StationBehavior {
         return doorAsked != null ? doorAsked : open;
     }
 
-    private void askDoor(StationView view, boolean open) {
+    /** The cook opens or shuts the oven; {@code clicked} is the node they clicked for it, "" when it opens for what they lay. */
+    private void askDoor(StationView view, boolean open, String clicked) {
         doorAsked = open;
         doorAskedAt = time;
         CompoundTag data = new CompoundTag();
         data.putBoolean(OvenStation.OPEN, open);
         view.sendAction(OvenStation.ACTION_DOOR, data);
+        // A hand is slower than the door: it stays on the handle a moment after the door has come to rest.
+        switch (look.door()) {
+            case DROP -> hand.take(view, "door", look.doorTime() + DOOR_IN_HAND);
+            case LEAVES -> hand.take(view, leaf(view, clicked), look.doorTime() + DOOR_IN_HAND);
+            // An open mouth: the bakeware is pulled out by its front edge and pushed back in; an empty ledge is not touched.
+            case NONE -> {
+                if (!bakeware(view).isEmpty()) {
+                    hand.take(view, "tray", look.doorTime() + look.trayTime() + DOOR_IN_HAND);
+                }
+            }
+        }
+    }
+
+    /**
+     * The leaf of a door in two the cook's hand takes: the one clicked, else the one on the cursor's side (the left leaf spans x 3..8,
+     * on the cook's right).
+     */
+    private static String leaf(StationView view, String clicked) {
+        if (clicked.startsWith("door_")) {
+            return clicked;
+        }
+        return view.cursorOn(1.0F).map(at -> at.x < 8.0F ? "door_left" : "door_right").orElse("door_left");
     }
 
     private void refresh(StationView view) {
@@ -531,7 +569,7 @@ public final class OvenBehavior implements StationBehavior {
             shown[i] = items[i].copy();
         }
         layOut(view);
-        if (arrivals.size() > 1) {
+        if (arrivals.size() > 1 && !FromPlayer.byHand(view)) {
             for (int k = 0; k < arrivals.size(); k++) {
                 int index = arrivals.get(k);
                 Optional<Vector3f> from = FromPlayer.point(view, look.onTray() + ARRIVE_FROM, k, arrivals.size());
@@ -921,6 +959,7 @@ public final class OvenBehavior implements StationBehavior {
     @Override
     public void frame(StationView view, float dt) {
         time += dt;
+        hand.frame(view, dt);
         boolean inUse = view.isInUse();
         boolean open = inUse && isDoorOpen(view);
         swing(view, dt, open);

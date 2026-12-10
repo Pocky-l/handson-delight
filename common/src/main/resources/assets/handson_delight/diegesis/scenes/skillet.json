@@ -21,6 +21,18 @@
     "background": "#00000000",
     "slot_color": "#8C1E140C"
   },
+  "player": {
+    "$comment": "The pan is tossed by its handle: the hand holds the handle near its end, where a cook takes it, and the cook stands clear of it, a step to the side, the free hand on the hip. A toss leans the cook back a little, the eyes on the pan. A pan is low: the cook's feet stay on the ground (no stool).",
+    "idle": "cook",
+    "reach": {"rise": 0},
+    "poses": {
+      "cook": {"body": [4, 0, 0], "head": [2, 0, 0], "left_arm": [-8, 22, 0]},
+      "toss": {"body": [-3, 0, 0], "head": [8, 0, 0], "left_arm": [-8, 22, 0]}
+    },
+    "gestures": {"toss": {"hold": true, "pose": "toss"}},
+    "on": {"stroke@handle": "toss"},
+    "grips": {"handle": [0, 2.5, 17]}
+  },
   "nodes": [
     {
       "id": "stand",

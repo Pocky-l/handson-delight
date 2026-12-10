@@ -21,6 +21,11 @@
     "background": "#00000000",
     "slot_color": "#8C1E140C"
   },
+  "player": {
+    "$comment": "The cook's model holds the knife (or the axe, the shears) in its fist, a little smaller than the game holds a tool (a kitchen knife, not a sword), and brings it down with each cut. A sauce poured or an egg cracked over a dish by itself is in the hand, by its lower half, for as long as that lasts.",
+    "reach": {"tool": {"scale": 0.8}},
+    "grips": {"hand_0": {"at": [0, -2, 0], "when": "shown"}}
+  },
   "nodes": [
     {
       "id": "mouth",

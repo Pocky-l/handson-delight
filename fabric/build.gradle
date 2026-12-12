@@ -3,6 +3,9 @@ plugins {
     id 'fabric-loom'
 }
 
+// Patrons in the in-game description.
+apply from: rootProject.file('gradle/supporters.gradle')
+
 // Farmer's Delight Refabricated to compile against, prepared by common (see common/build.gradle). Clients play the
 // release jar.
 evaluationDependsOn(':common')
@@ -61,7 +64,7 @@ tasks.named('processResources', ProcessResources) {
             mod_license          : mod_license,
             mod_version          : mod_version,
             mod_authors          : mod_authors,
-            mod_description      : mod_description,
+            mod_description      : describeMod('json'),
             mod_url              : mod_url,
             farmers_delight_version: farmers_delight_refabricated_min_version,
             diegesis_version     : diegesis_version,

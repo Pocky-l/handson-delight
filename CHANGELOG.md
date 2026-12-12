@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.9.0+26.3] - Unreleased
+## [1.9.0+26.3] - 2026-12-12
 ### Changed
 - In VR ([Vivecraft](https://www.curseforge.com/minecraft/mc-mods/vivecraft)) done food is taken out of the skillet by hand: grip it and it is in your fist.
 - Needs [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.24 or newer.

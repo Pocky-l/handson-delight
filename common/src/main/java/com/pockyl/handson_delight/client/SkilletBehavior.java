@@ -84,6 +84,8 @@ public final class SkilletBehavior implements StationBehavior {
     private static final float SHIMMER_EMPTY_RATE = 2.4F;
     /** The pan's floor, scene pixels, and how far round a piece its oil seethes, times its size. */
     private static final float FLOOR = 1.05F;
+    /** The server's answer to a hand that lifted the food out comes within this many seconds. */
+    private static final float HAND_TAKES = 2.0F;
     /**
      * An egg is cracked on the rim on the right, away from the handle the camera looks along: how far out the rim is from the
      * middle and how high, how high over the pan an egg comes in, how big it is, pixels.
@@ -137,6 +139,8 @@ public final class SkilletBehavior implements StationBehavior {
     private boolean inUse;
     private float clock;
     private float tossedAt = -10.0F;
+    /** When the local cook's tracked hand shut on the done food and is to hold it; NaN for no such moment. */
+    private float takenByHandAt = Float.NaN;
     private float pressedAt = Float.NaN;
     private float lastY;
     private float lastMove;
@@ -730,13 +734,43 @@ public final class SkilletBehavior implements StationBehavior {
             book.click(view, click.button());
         } else if (event instanceof SceneEvent.Click click && "food".equals(click.node()) && !shown.isEmpty()) {
             // The food itself is what a player clicks when it smokes for turning: it turns, as by the handle. The other button takes
-            // it back, raw or half done: a way to start over. Done food is taken by either button.
+            // it back, raw or half done: a way to start over. Done food is taken by either button; by a tracked hand (VR) it is
+            // lifted out in the fist that shut on it, to be let go where the cook likes (it is in the inventory all the while).
             if (click.button() == 1 || isShownDone(view)) {
+                if (isShownDone(view)) {
+                    intoTheFist(view);
+                }
                 view.sendAction(SkilletStation.ACTION_TAKE, new CompoundTag());
             } else {
                 toss(view, 0.4F);
             }
         }
+    }
+
+    /**
+     * Tracked hands: the hand whose grip is shut on the food (the nearer of two) holds what the pan gives once it has come.
+     * With the mouse there is none, and the food goes to the inventory as before.
+     */
+    private void intoTheFist(StationView view) {
+        ItemStack inPan = view.state().getItem(SkilletStation.PAN_SLOT);
+        net.minecraft.world.InteractionHand taking = null;
+        float nearest = Float.MAX_VALUE;
+        for (net.minecraft.world.InteractionHand hand : net.minecraft.world.InteractionHand.values()) {
+            Optional<com.pockyl.diegesis.api.client.TrackedHand> tracked = view.trackedHand(hand);
+            if (tracked.isEmpty() || !tracked.get().closed()) {
+                continue;
+            }
+            float distance = tracked.get().position().distanceSquared(8.0F, FLOOR + 1.0F, 8.0F);
+            if (distance < nearest) {
+                nearest = distance;
+                taking = hand;
+            }
+        }
+        if (taking == null || inPan.isEmpty()) {
+            return;
+        }
+        view.takeIntoHand(taking, inPan);
+        takenByHandAt = clock;
     }
 
     /**
@@ -882,6 +916,11 @@ public final class SkilletBehavior implements StationBehavior {
             book.click(view, button);
             return true;
         }
+        if (view.trackedHand().isPresent() && isShownDone(view)) {
+            // A tracked hand that holds something shut on done food: nothing goes into a pan that waits to be emptied, the
+            // hand lifts the food out instead (the library hears it as a click on the food when this takes nothing).
+            return false;
+        }
         CompoundTag how = new CompoundTag();
         how.putBoolean(SkilletStation.ONE, button == 1);
         view.sendAction(SkilletStation.ACTION_PLACE, how);
@@ -927,7 +966,13 @@ public final class SkilletBehavior implements StationBehavior {
             });
             view.playSound(SoundEvents.LANTERN_HIT, "pan", 0.4F, 1.3F);
         } else if (SkilletStation.EFFECT_TAKEN.equals(effect)) {
-            leaves(view, ItemNbt.parse(view.level().registryAccess(), data.getCompound(SkilletStation.STACK)), true);
+            if (!Float.isNaN(takenByHandAt) && clock - takenByHandAt < HAND_TAKES) {
+                // Lifted out by the cook's own hand: it is in the fist now, nothing melts away towards the inventory.
+                emptied(view);
+                takenByHandAt = Float.NaN;
+            } else {
+                leaves(view, ItemNbt.parse(view.level().registryAccess(), data.getCompound(SkilletStation.STACK)), true);
+            }
             view.playSound(SoundEvents.ITEM_PICKUP, "pan", 0.3F, 1.5F);
         } else if (SkilletStation.EFFECT_FRIED.equals(effect)) {
             if (data.getBooleanOr(SkilletStation.IN_PAN, false)) {
@@ -974,7 +1019,11 @@ public final class SkilletBehavior implements StationBehavior {
                 after(delay + AWAY_TIME, () -> ghost.setVisible(false));
             });
         }
-        // The real ones go at once; the state that says so may come a moment later.
+        emptied(view);
+    }
+
+    /** The real pieces go at once; the state that says so may come a moment later. */
+    private void emptied(StationView view) {
         for (int i = 0; i < PIECES; i++) {
             view.node("piece_" + i).ifPresent(node -> node.setVisible(false));
             view.node("under_" + i).ifPresent(node -> node.setVisible(false));

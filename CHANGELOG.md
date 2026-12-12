@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.9.0+26.2] - Unreleased
+### Changed
+- In VR ([Vivecraft](https://www.curseforge.com/minecraft/mc-mods/vivecraft)) done food is taken out of the skillet by hand: grip it and it is in your fist.
+- Needs [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.24 or newer.
+
+### Fixed
+- In VR ([Vivecraft](https://www.curseforge.com/minecraft/mc-mods/vivecraft)) the knife cuts on the cutting board however you hold it.
+- In the recipe book, the dish you clicked stays on the right page: pointing at other dishes on the way over to it no longer swaps it. Pointing shows a dish only while you are on the list.
+
 ## [1.8.1+26.2] - 2026-12-10
 ### Added
 - Two options in `config/handson_delight.properties`, `cooking_pot_batch` and `cutting_board_batch`: set them to 1 to stir every serving and cut every item on its own.

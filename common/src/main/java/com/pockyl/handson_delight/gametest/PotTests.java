@@ -125,6 +125,41 @@ public final class PotTests {
         helper.succeed();
     }
 
+    /** Quality Food's quality, which the pot's own menu gives a dish in its result slot: the station has no menu, its dishes get it too. */
+    public static void aDishHasTheQualityOfItsFood(GameTestHelper helper) {
+        if (QualityFoodTests.missing(helper)) {
+            return;
+        }
+        Setup setup = pot(helper);
+        Platform.INSTANCE.setItem(setup.pot, 0, QualityFoodTests.diamond(Items.BEEF, 3));
+        Platform.INSTANCE.setItem(setup.pot, 1, QualityFoodTests.diamond(Items.CARROT, 3));
+        Platform.INSTANCE.setItem(setup.pot, 2, QualityFoodTests.diamond(Items.POTATO, 3));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (int tick = 0; tick < 400; tick += 20) {
+            helper.runAfterDelay(tick, () -> setup.logic.onCustomAction(setup.station, player, CookingPotStation.ACTION_STIR, new CompoundTag()));
+        }
+        helper.runAfterDelay(400, () -> {
+            helper.assertTrue(setup.pot.getMeal().is(fd("beef_stew")) && setup.pot.getMeal().getCount() == 3,
+                    "three stews, got " + setup.pot.getMeal());
+            player.inventoryMenu.setCarried(new ItemStack(Items.BOWL));
+            setup.logic.onCustomAction(setup.station, player, CookingPotStation.ACTION_SCOOP, new CompoundTag());
+            ItemStack scooped = player.inventoryMenu.getCarried();
+            helper.assertTrue(scooped.is(fd("beef_stew")) && QualityFoodTests.isDiamond(scooped), "scooped with a bowl, got " + scooped.getComponents());
+
+            // As the library hands over a serving taken from the result slot: on the cursor the very stack, with Shift a copy of it.
+            ItemStack clicked = new ItemStack(fd("beef_stew"));
+            player.inventoryMenu.setCarried(clicked);
+            setup.logic.onTaken(setup.station, player, CookingPotStation.SERVED_SLOT, clicked);
+            helper.assertTrue(QualityFoodTests.isDiamond(player.inventoryMenu.getCarried()), "clicked out of the result slot");
+            player.inventoryMenu.setCarried(ItemStack.EMPTY);
+            player.getInventory().add(new ItemStack(fd("beef_stew")));
+            setup.logic.onTaken(setup.station, player, CookingPotStation.SERVED_SLOT, new ItemStack(fd("beef_stew")));
+            helper.assertTrue(player.getInventory().countItem(fd("beef_stew")) == 1
+                    && player.getInventory().contains(QualityFoodTests::isDiamond), "taken with Shift, still one stew");
+            helper.succeed();
+        });
+    }
+
     public static void anEmptyHandScoopsWithBowlsFromTheInventory(GameTestHelper helper) {
         Setup setup = pot(helper);
         Player player = helper.makeMockPlayer(GameType.CREATIVE);

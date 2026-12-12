@@ -26,6 +26,7 @@ import com.pockyl.handson_delight.Cookable;
 import com.pockyl.handson_delight.FarmersDelightContent;
 import com.pockyl.handson_delight.HandsOnConfig;
 import com.pockyl.handson_delight.KitchenTags;
+import com.pockyl.handson_delight.platform.Platform;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -508,13 +509,34 @@ public final class PotLogic implements StationLogic {
     @Override
     public void onTaken(StationContext station, Player player, SlotRef slot, ItemStack stack) {
         if (slot.equals(CookingPotStation.SERVED_SLOT)) {
+            ItemStack plain = stack.copy();
             served(station, player, stack);
+            if (stack != player.inventoryMenu.getCarried() && !ItemStack.isSameItemSameComponents(plain, stack)) {
+                swap(player, plain, stack);
+            }
         }
     }
 
     private void served(StationContext station, Player player, ItemStack stack) {
         stack.onCraftedBy(station.level(), player, stack.getCount());
         pot.handson$awardRecipes(player);
+        Platform.INSTANCE.served(pot.handson$blockEntity(), stack, player);
+    }
+
+    /**
+     * A dish taken with Shift or a double click lies among the player's things already, the stack told of only its copy: what another mod
+     * made of that copy takes the place of as many plain ones.
+     */
+    private static void swap(Player player, ItemStack plain, ItemStack stack) {
+        Inventory inventory = player.getInventory();
+        int found = inventory.clearOrCountMatchingItems(held -> ItemStack.isSameItemSameComponents(held, plain), plain.getCount(),
+                player.inventoryMenu.getCraftSlots());
+        if (found > 0) {
+            ItemStack dish = stack.copyWithCount(found);
+            if (!inventory.add(dish)) {
+                player.drop(dish, false);
+            }
+        }
     }
 
     @Override

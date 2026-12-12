@@ -142,6 +142,23 @@ public final class SkilletTests {
     }
 
     /** An egg fries sunny side up: through from below in the time both sides of a steak take, never waiting for a toss. */
+    /** Quality Food's quality goes from the raw food to the fried, as on a campfire. */
+    public static void friedFoodKeepsItsQuality(GameTestHelper helper) {
+        if (QualityFoodTests.missing(helper)) {
+            return;
+        }
+        Pan pan = pan(helper);
+        pan.cook.inventoryMenu.setCarried(QualityFoodTests.diamond(Items.BEEF, 2));
+        pan.act(SkilletStation.ACTION_PLACE, new CompoundTag());
+        helper.runAfterDelay(TWO_BEEF_SIDE + 10, pan::toss);
+        helper.runAfterDelay(2 * TWO_BEEF_SIDE + 25, () -> {
+            ItemStack inPan = pan.skillet.getStoredStack();
+            helper.assertTrue(inPan.is(Items.COOKED_BEEF) && inPan.getCount() == 2 && QualityFoodTests.isDiamond(inPan),
+                    "two steaks as good as the beef, got " + inPan + " " + inPan.getComponents());
+            helper.succeed();
+        });
+    }
+
     public static void anEggFriesWithoutATurn(GameTestHelper helper) {
         Pan pan = pan(helper);
         pan.place(Items.EGG, 2);

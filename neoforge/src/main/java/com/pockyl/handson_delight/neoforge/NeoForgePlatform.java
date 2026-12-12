@@ -1,10 +1,12 @@
 package com.pockyl.handson_delight.neoforge;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -51,6 +53,21 @@ public final class NeoForgePlatform implements Platform {
     @Override
     public ItemStack cooked(Level level, CookingPotRecipe recipe, List<ItemStack> items) {
         return recipe.assemble(new RecipeWrapper(slots(items)), level.registryAccess());
+    }
+
+    @Override
+    public void served(BlockEntity pot, ItemStack serving, Player player) {
+        QualityFood.served(pot, serving, player);
+    }
+
+    @Override
+    public void fried(ItemStack dish, ItemStack raw) {
+        QualityFood.fried(dish, raw);
+    }
+
+    @Override
+    public void crafted(ItemStack dish, RecipeHolder<?> craft, List<ItemStack> layers, Player player) {
+        QualityFood.crafted(dish, craft, layers, player);
     }
 
     /** The pot's slots holding copies of {@code items}, from the first one on. */

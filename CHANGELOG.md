@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.10.0+1.21.1] - Unreleased
+### Changed
+- In VR ([Vivecraft](https://www.curseforge.com/minecraft/mc-mods/vivecraft)) done food is taken out of the skillet by hand: grip it and it is in your fist.
+- Needs [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.24 or newer.
+
+### Fixed
+- With [Quality Food](https://modrinth.com/mod/quality-food) your dishes keep their quality: a dish from the cooking pot, food fried in the skillet and a dish put together on the cutting board are as good as what you made them of.
+- In VR ([Vivecraft](https://www.curseforge.com/minecraft/mc-mods/vivecraft)) the knife cuts on the cutting board however you hold it.
+- In the recipe book, the dish you clicked stays on the right page: pointing at other dishes on the way over to it no longer swaps it. Pointing shows a dish only while you are on the list.
+
 ## [1.9.1+1.21.1] - 2026-12-10
 ### Added
 - [Vintage Delight - KOTS](https://modrinth.com/mod/vintage-delight-kots)'s fermenting jar is a station.

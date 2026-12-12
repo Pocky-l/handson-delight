@@ -215,6 +215,7 @@ public final class SkilletCooking {
             ItemStack inPan = skillet.getStoredStack();
             Platform.INSTANCE.setItem(skillet, inPan.copyWithCount(Math.max(0, inPan.getCount() - (count - cooked))));
         }
+        made.forEach(dish -> Platform.INSTANCE.fried(dish, raw));
         List<ItemStack> done = merged(made);
         ItemStack left = skillet.getStoredStack().copy();
         Optional<StationContext> station = level instanceof ServerLevel server ? Diegesis.activeStation(server, skillet.getBlockPos())

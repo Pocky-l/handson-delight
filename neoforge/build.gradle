@@ -96,8 +96,17 @@ dependencies {
     compileOnly "maven.modrinth:hearth-and-harvest:${hearth_and_harvest_version}"
     // Vintage Delight - KOTS's fermenting jar is a keg station too: compiled against it only.
     compileOnly "maven.modrinth:vintage-delight-kots:${vintage_delight_kots_version}"
+    // Quality Food gives the stations' dishes their quality: compiled against it only.
+    compileOnly "maven.modrinth:quality-food:${quality_food_version}"
     // Sable Trees' chopping block (the stump of a felled tree) is a board station too: compiled against it only.
     compileOnly "curse.maven:sable-trees-1744089:${sable_trees_version}"
+}
+
+// -Pqualityfood runs the game and the game tests with Quality Food: the dishes made at the stations get their quality.
+if (providers.gradleProperty('qualityfood').isPresent()) {
+    dependencies {
+        localRuntime "maven.modrinth:quality-food:${quality_food_version}"
+    }
 }
 
 // -Pmeals runs only the game tests of Modest Meals' meals at the board, with Modest Meals: it makes Farmer's Delight's burgers,

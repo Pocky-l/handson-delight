@@ -667,6 +667,22 @@ public final class BoardTests {
         }
     }
 
+    /** Quality Food's quality, which the crafting table's result slot gives a craft: the board's dishes get it too. */
+    public static void aBurgerHasTheQualityOfItsFood(GameTestHelper helper) {
+        if (QualityFoodTests.missing(helper)) {
+            return;
+        }
+        Board setup = board(helper);
+        for (Item layer : List.of(Items.BREAD, fd("beef_patty"), fd("cabbage_leaf"), fd("tomato"), fd("onion"))) {
+            setup.carry(QualityFoodTests.diamond(layer, 1));
+            setup.place();
+        }
+        setup.finishIfItWaits();
+        helper.assertTrue(setup.onBoard().is(fd("hamburger")) && QualityFoodTests.isDiamond(setup.onBoard()),
+                "a burger as good as its food, got " + setup.onBoard() + " " + setup.onBoard().getComponents());
+        helper.succeed();
+    }
+
     public static void aBurgerIsBuiltFromTheBreadUp(GameTestHelper helper) {
         Board setup = board(helper);
         setup.carry(new ItemStack(Items.COBBLESTONE, 4));

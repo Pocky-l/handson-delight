@@ -319,7 +319,9 @@ public final class StoveCooking {
             ItemStack stack = item(stove, place);
             Optional<CampfireCookingRecipe> recipe = level == null || stack.isEmpty() ? Optional.empty() : SkilletCooking.recipe(level, stack);
             if (recipe.isPresent()) {
-                grilled(stove, place, recipe.get().assemble(new SingleRecipeInput(stack.copyWithCount(1)), level.registryAccess()));
+                ItemStack done = recipe.get().assemble(new SingleRecipeInput(stack.copyWithCount(1)), level.registryAccess());
+                Platform.INSTANCE.fried(done, stack);
+                grilled(stove, place, done);
             } else {
                 grill(stove).done(place);
             }

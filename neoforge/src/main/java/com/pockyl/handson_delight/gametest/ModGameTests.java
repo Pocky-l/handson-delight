@@ -49,6 +49,21 @@ public final class ModGameTests {
         PotTests.aBowlClickedOnTheSoupFills(helper);
     }
 
+    @GameTest(template = "empty", timeoutTicks = 500)
+    public static void aDishHasTheQualityOfItsFood(GameTestHelper helper) {
+        PotTests.aDishHasTheQualityOfItsFood(helper);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 300)
+    public static void friedFoodKeepsItsQuality(GameTestHelper helper) {
+        SkilletTests.friedFoodKeepsItsQuality(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void aBurgerHasTheQualityOfItsFood(GameTestHelper helper) {
+        BoardTests.aBurgerHasTheQualityOfItsFood(helper);
+    }
+
     @GameTest(template = "empty")
     public static void anEmptyHandScoopsWithBowlsFromTheInventory(GameTestHelper helper) {
         PotTests.anEmptyHandScoopsWithBowlsFromTheInventory(helper);

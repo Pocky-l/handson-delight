@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import vectorwing.farmersdelight.common.block.entity.CuttingBoardBlockEntity;
@@ -847,6 +848,7 @@ public final class BoardLogic implements StationLogic {
         made.leftovers().forEach(left -> give(player, left));
         for (ItemStack result : made.dishes()) {
             result.onCraftedBy(station.level(), player, result.getCount());
+            Platform.INSTANCE.crafted(result, new RecipeHolder<>(dish.get().id(), dish.get().recipe()), layers, player);
             ItemStack onBoard = board.handson$stored();
             if (onBoard.isEmpty() || ItemStack.isSameItemSameComponents(onBoard, result)) {
                 int room = Math.min(result.getMaxStackSize(), board.handson$maxStack()) - onBoard.getCount();

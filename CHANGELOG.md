@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.9.1+1.21.11] - 2026-12-18
+### Changed
+- The mod's description in the in-game mod list (Mod Menu on Fabric) now thanks the supporters on Patreon.
+
 ## [1.9.0+1.21.11] - 2026-12-12
 ### Changed
 - In VR ([Vivecraft](https://www.curseforge.com/minecraft/mc-mods/vivecraft)) done food is taken out of the skillet by hand: grip it and it is in your fist.

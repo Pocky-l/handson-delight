@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.9.1+26.3] - 2026-12-18
+### Changed
+- The mod's description in the in-game mod list (Mod Menu on Fabric) now thanks the supporters on Patreon.
+- Needs [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.27 or newer.
+
+### Fixed
+- Opening the oven of [Cultural Delights](https://modrinth.com/mod/cultural-delights) with a flint and steel in your hand no longer puts it on the tray: it stays in your hand.
+
 ## [1.9.0+26.3] - 2026-12-12
 ### Changed
 - In VR ([Vivecraft](https://www.curseforge.com/minecraft/mc-mods/vivecraft)) done food is taken out of the skillet by hand: grip it and it is in your fist.

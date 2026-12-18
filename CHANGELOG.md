@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.9.1] - 2026-12-18
+### Added
+- The cutting board of [Ribbits Delight](https://github.com/rawchickenNEG/RibbitDelight) opens the cutting board station.
+
 ## [1.9.0] - 2026-12-12
 ### Changed
 - In VR ([Vivecraft](https://www.curseforge.com/minecraft/mc-mods/vivecraft)) done food is taken out of the skillet by hand: grip it and it is in your fist.

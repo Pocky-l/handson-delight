@@ -4,6 +4,10 @@
     {
       "id": "#choppersdelight:cutting_boards",
       "required": false
+    },
+    {
+      "id": "ribbits_delight:ribbits_cutting_board",
+      "required": false
     }
   ]
 }

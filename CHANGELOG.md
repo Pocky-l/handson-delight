@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.9.1+26.4.1] - Unreleased
+## [1.9.1+26.4.1] - 2026-12-20
 ### Added
 - Minecraft 26.4.1, on Fabric with [Farmer's Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated) 26.4-3.6.32 or newer: everything of 1.9.1 on 26.3, [Cultural Delights](https://modrinth.com/mod/cultural-delights)' oven and vat and [Cooking for Blockheads](https://modrinth.com/mod/cooking-for-blockheads)' oven included.
 - Needs [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.28 or newer.

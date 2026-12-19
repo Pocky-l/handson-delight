@@ -246,7 +246,7 @@ public final class MeltingPotBehavior implements StationBehavior {
         Fluid fluid = fluid(view);
         int amount = view.state().getTank(MeltingPotStation.MELT).amount() * KitchenMeltingPot.TANK / 100;
         boolean bucket = empty.is(Items.BUCKET);
-        ItemStack full = pot == null ? ItemStack.EMPTY : bucket ? new ItemStack(fluid.getBucket()) : pot.handson$containerOf(fluid);
+        ItemStack full = pot == null ? ItemStack.EMPTY : bucket ? new ItemStack(BuiltInRegistries.ITEM.getValue(fluid.getBucket())) : pot.handson$containerOf(fluid);
         if (fluid == Fluids.EMPTY || full.isEmpty() || full.is(Items.AIR) || amount < (bucket ? 1000 : 250)
                 || !bucket && full.is(fluid.getBucket())) {
             view.playSound(SoundEvents.NOTE_BLOCK_BASS.value(), "badge", 0.3F, 0.7F);
@@ -478,7 +478,7 @@ public final class MeltingPotBehavior implements StationBehavior {
             if (k >= 1.0F) {
                 arriving = Float.NaN;
                 view.node("melt").ifPresent(melt -> melt.ripple(MIDDLE, MIDDLE, 0.4F));
-                view.playSound(level > 0.02F ? SoundEvents.HONEY_BLOCK_STEP : SoundEvents.COPPER_STEP, "input", 0.3F, 1.3F);
+                view.playSound(level > 0.02F ? BlockSounds.HONEY_BLOCK_STEP : BlockSounds.COPPER_STEP, "input", 0.3F, 1.3F);
             }
         }
     }

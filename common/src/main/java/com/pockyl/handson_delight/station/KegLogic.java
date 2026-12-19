@@ -19,6 +19,7 @@ import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.diegesis.api.state.TankContents;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.HandsOnDelight;
 import com.pockyl.handson_delight.RecipeParts;
 
@@ -185,7 +186,7 @@ public final class KegLogic implements StationLogic {
     private List<StationRecipes.Candidate<KitchenKeg.Fermenting>> candidates(boolean exact) {
         Fluid fluid = keg.handson$fluid();
         List<KitchenKeg.Fermenting> recipes = keg.handson$recipes().stream().filter(recipe -> fluid == Fluids.EMPTY
-                ? !exact || recipe.base() == Fluids.EMPTY : recipe.base().isSame(fluid)).toList();
+                ? !exact || recipe.base() == Fluids.EMPTY : recipe.base() == fluid).toList();
         return StationRecipes.candidates(recipes, KitchenKeg.Fermenting::id, KitchenKeg.Fermenting::ingredients);
     }
 
@@ -564,7 +565,7 @@ public final class KegLogic implements StationLogic {
         ContainerData data = keg.handson$data();
         int time = data.get(0);
         int total = data.get(1);
-        state.setControl(KegStation.PROGRESS, total > 0 ? Mth.clamp((float) time / total, 0.0F, 1.0F) : 0.0F);
+        state.setControl(KegStation.PROGRESS, total > 0 ? Clamp.clamp((float) time / total, 0.0F, 1.0F) : 0.0F);
         Boolean lidOff = keg.handson$lidOff();
         if (lidOff != null) {
             // The block's lid is the lid: its redstone turns it, and the tank lifts it itself when something is done.

@@ -3,6 +3,7 @@ package com.pockyl.handson_delight.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.core.Holder;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -40,6 +41,7 @@ import com.pockyl.diegesis.api.client.NodeView;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.scene.Transform;
 import com.pockyl.handson_delight.BookMath;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.Cookable;
 import com.pockyl.handson_delight.HandsOnConfig;
 import com.pockyl.handson_delight.HandsOnDelight;
@@ -459,7 +461,7 @@ final class RecipeBook implements NodePainter {
     private static float[] kept() {
         if (kept == null) {
             kept = new float[] {
-                    Mth.clamp(BookTabs.number(PLACE_KEYS[0], 1.0F), SIZE_LEAST, SIZE_MOST),
+                    Clamp.clamp(BookTabs.number(PLACE_KEYS[0], 1.0F), SIZE_LEAST, SIZE_MOST),
                     BookTabs.number(PLACE_KEYS[1], 0.0F),
                     BookTabs.number(PLACE_KEYS[2], 0.0F)};
         }
@@ -599,7 +601,7 @@ final class RecipeBook implements NodePainter {
         } else {
             leafing = 0;
             endSearch();
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PUT, 1.0F, 0.5F));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(SoundEvents.BOOK_PUT), 1.0F, 0.5F));
         }
     }
 
@@ -615,7 +617,7 @@ final class RecipeBook implements NodePainter {
         boolean making = current != null && picked != null && picked.page().key().equals(current);
         Integer keptPage = PAGES.get(memoryKey());
         int at = picked == null ? 0 : Math.max(0, entries.indexOf(picked)) / PER_PAGE;
-        page = Mth.clamp(keptPage != null && !making ? keptPage : at, 0, pages() - 1);
+        page = Clamp.clamp(keptPage != null && !making ? keptPage : at, 0, pages() - 1);
     }
 
     /** What this book is kept under in the book's file and while the game runs: its own name, else its kind of station. */
@@ -676,7 +678,7 @@ final class RecipeBook implements NodePainter {
             return 1.0F;
         }
         // Over the last three quarters of the way in, and gone in the first part of the way back: far off it would be a speck.
-        float t = Mth.clamp((DiegesisClient.arrival() - APPEAR_FROM) / (1.0F - APPEAR_FROM), 0.0F, 1.0F);
+        float t = Clamp.clamp((DiegesisClient.arrival() - APPEAR_FROM) / (1.0F - APPEAR_FROM), 0.0F, 1.0F);
         return t * t * (3.0F - 2.0F * t);
     }
 
@@ -848,7 +850,7 @@ final class RecipeBook implements NodePainter {
             rowShownFor = row;
             showChosenTab();
         } else {
-            tabFirst = Mth.clamp(tabFirst, 0, Math.max(0, tabs.size() - tabsShown()));
+            tabFirst = Clamp.clamp(tabFirst, 0, Math.max(0, tabs.size() - tabsShown()));
         }
         boolean searched = !query.isBlank();
         boolean lately = !searched && RECENT.equals(tab);
@@ -1045,7 +1047,7 @@ final class RecipeBook implements NodePainter {
             turnSound();
         }
         float before = open;
-        open = Mth.clamp(open + (opening ? dt : -dt) / OPEN_TIME, 0.0F, 1.0F);
+        open = Clamp.clamp(open + (opening ? dt : -dt) / OPEN_TIME, 0.0F, 1.0F);
         if (open >= 1.0F && before < 1.0F) {
             openedAt = time;
         }
@@ -1205,7 +1207,7 @@ final class RecipeBook implements NodePainter {
         keepOrder = false;
         read(view);
         Integer keptPage = PAGES.get(memoryKey());
-        page = Mth.clamp(keptPage == null ? 0 : keptPage, 0, pages() - 1);
+        page = Clamp.clamp(keptPage == null ? 0 : keptPage, 0, pages() - 1);
     }
 
     /**
@@ -1225,7 +1227,7 @@ final class RecipeBook implements NodePainter {
             } else if (pointer != null) {
                 // The grip goes with the hand, also off the page, a whole row at a time.
                 float y = (PAGE_HEIGHT / 2.0F - pointer.z) / UNIT;
-                int row = Mth.clamp(ingredients.rowAt(y - gripHeld), 0, ingredients.rows() - ingredients.shown());
+                int row = Clamp.clamp(ingredients.rowAt(y - gripHeld), 0, ingredients.rows() - ingredients.shown());
                 if (row != firstRow) {
                     firstRow = row;
                     rowSound();
@@ -1280,7 +1282,7 @@ final class RecipeBook implements NodePainter {
             float fromX = taken.x() + taken.grabX() * taken.size() - stayX;
             float fromY = taken.y() + taken.grabY() * taken.size() - stayY;
             float along = ((handX - stayX) * fromX + (handY - stayY) * fromY) / Math.max(1.0E-4F, fromX * fromX + fromY * fromY);
-            size = Mth.clamp(taken.size() * along, SIZE_LEAST, SIZE_MOST);
+            size = Clamp.clamp(taken.size() * along, SIZE_LEAST, SIZE_MOST);
             x = stayX + taken.cornerX() * HALF_WIDE * size;
             y = stayY + taken.cornerY() * HALF_HIGH * size;
         } else {
@@ -1314,8 +1316,8 @@ final class RecipeBook implements NodePainter {
 
     /** The place kept within the reach of its own: a part of the book's width and height from where it hangs. */
     private static float[] limited(float size, float x, float y) {
-        return new float[] {size, Mth.clamp(x, -MOVE_WIDE * 2.0F * HALF_WIDE, MOVE_WIDE * 2.0F * HALF_WIDE),
-                Mth.clamp(y, -MOVE_HIGH * 2.0F * HALF_HIGH, MOVE_HIGH * 2.0F * HALF_HIGH)};
+        return new float[] {size, Clamp.clamp(x, -MOVE_WIDE * 2.0F * HALF_WIDE, MOVE_WIDE * 2.0F * HALF_WIDE),
+                Clamp.clamp(y, -MOVE_HIGH * 2.0F * HALF_HIGH, MOVE_HIGH * 2.0F * HALF_HIGH)};
     }
 
     /**
@@ -1519,7 +1521,7 @@ final class RecipeBook implements NodePainter {
         if (ingredients == null) {
             return;
         }
-        int row = Mth.clamp(firstRow + by, 0, ingredients.rows() - ingredients.shown());
+        int row = Clamp.clamp(firstRow + by, 0, ingredients.rows() - ingredients.shown());
         if (row != firstRow) {
             firstRow = row;
             rowSound();
@@ -1542,7 +1544,7 @@ final class RecipeBook implements NodePainter {
         if (button == 1) {
             if (place[0] != 1.0F || place[1] != 0.0F || place[2] != 0.0F) {
                 keep(1.0F, 0.0F, 0.0F);
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PUT, 1.1F, 0.4F));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(SoundEvents.BOOK_PUT), 1.1F, 0.4F));
             }
             return;
         }
@@ -1563,7 +1565,7 @@ final class RecipeBook implements NodePainter {
         hold = null;
         float[] place = kept();
         keep(place[0], place[1], place[2]);
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PUT, 1.25F, 0.3F));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(SoundEvents.BOOK_PUT), 1.25F, 0.3F));
     }
 
     /**
@@ -1827,7 +1829,7 @@ final class RecipeBook implements NodePainter {
     /** The row scrolls by {@code by} tabs, within its ends. */
     private void scrollTabs(int by) {
         tabsScrolled = true;
-        int first = Mth.clamp(tabFirst + by, 0, Math.max(0, tabs.size() - tabsShown()));
+        int first = Clamp.clamp(tabFirst + by, 0, Math.max(0, tabs.size() - tabsShown()));
         if (first != tabFirst) {
             tabFirst = first;
             rowSound();
@@ -1848,7 +1850,7 @@ final class RecipeBook implements NodePainter {
         } else if (chosen >= tabFirst + shown) {
             tabFirst = chosen - shown + 1;
         }
-        tabFirst = Mth.clamp(tabFirst, 0, Math.max(0, tabs.size() - shown));
+        tabFirst = Clamp.clamp(tabFirst, 0, Math.max(0, tabs.size() - shown));
     }
 
     /** The ribbon that shuts the book, with a little room round it: it is the only way to shut it, so it is easy to hit. */
@@ -1873,7 +1875,7 @@ final class RecipeBook implements NodePainter {
         Bar ingredients = bar;
         if (wanted && ingredients != null && cursorX >= UNITS_WIDE && ingredients.onTrack(cursorX - UNITS_WIDE, cursorY)) {
             if (button == 0 && ingredients.onGrip(cursorX - UNITS_WIDE, cursorY)) {
-                gripHeld = Mth.clamp(cursorY - ingredients.gripTop(), 0.0F, ingredients.gripHigh());
+                gripHeld = Clamp.clamp(cursorY - ingredients.gripTop(), 0.0F, ingredients.gripHigh());
             } else if (button == 0) {
                 // Beside the grip: on by as many rows as are shown, towards the click.
                 scrollRows(cursorY < ingredients.gripTop() ? -ingredients.shown() : ingredients.shown());
@@ -1917,7 +1919,7 @@ final class RecipeBook implements NodePainter {
                 read(view);
                 // The tab opens on the page the player left it at this game, else on its first page.
                 Integer keptPage = PAGES.get(memoryKey());
-                page = Mth.clamp(keptPage == null ? 0 : keptPage, 0, pages() - 1);
+                page = Clamp.clamp(keptPage == null ? 0 : keptPage, 0, pages() - 1);
                 // The right page shows the first of the kind until another is picked.
                 if (picked == null && !entries.isEmpty()) {
                     picked = entries.get(0);
@@ -2262,7 +2264,7 @@ final class RecipeBook implements NodePainter {
             rowsFor = entry.page().key();
             firstRow = Objects.equals(pickedRowFor, rowsFor) ? pickedRow : 0;
         }
-        firstRow = Mth.clamp(firstRow, 0, rows - shown);
+        firstRow = Clamp.clamp(firstRow, 0, rows - shown);
         if (shown < rows) {
             float high = shown * PITCH - (PITCH - WELL_SIZE);
             float gripHigh = Math.max(BAR_LEAST, high * shown / rows);

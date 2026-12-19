@@ -104,7 +104,7 @@ public final class HearthKegTests {
         List<KitchenKeg.Fermenting> recipes = setup.keg.handson$recipes();
         helper.assertTrue(recipes.size() >= 21, "every fermenting recipe, got " + recipes.size());
         KitchenKeg.Fermenting beer = find(recipes, recipe("beer"));
-        helper.assertTrue(beer != null && beer.base().isSame(Fluids.WATER) && beer.baseAmount() == 250 && beer.ingredients().size() == 3
+        helper.assertTrue(beer != null && beer.base() == Fluids.WATER && beer.baseAmount() == 250 && beer.ingredients().size() == 3
                 && id(beer.resultFluid()).equals(fluid("beer")), "beer: a portion of water, two wheat and a hops");
         helper.assertTrue(setup.keg.handson$makes(beer, List.of(new ItemStack(Items.WHEAT, 2), new ItemStack(hearth("hops"))))
                 && setup.keg.handson$makes(beer, List.of(new ItemStack(hearth("hops"), 5), new ItemStack(Items.WHEAT, 9)))
@@ -198,7 +198,7 @@ public final class HearthKegTests {
                 "taken from the inventory");
         player.inventoryMenu.setCarried(new ItemStack(Items.WATER_BUCKET));
         use(setup, player, KegStation.MOUTH, false);
-        helper.assertTrue(setup.keg.handson$fluid().isSame(Fluids.WATER) && setup.keg.handson$amount() == 1000,
+        helper.assertTrue(setup.keg.handson$fluid() == Fluids.WATER && setup.keg.handson$amount() == 1000,
                 "a bucket of water poured in, got " + setup.keg.handson$amount());
         helper.assertTrue(player.inventoryMenu.getCarried().is(Items.BUCKET), "the empty bucket stays in the hand");
         helper.assertTrue(setup.keg.handson$canDrawBack(player.inventoryMenu.getCarried()) && !setup.keg.handson$canTap(new ItemStack(Items.BUCKET)),

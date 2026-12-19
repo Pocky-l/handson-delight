@@ -91,7 +91,7 @@ public final class YoukaiTankTests {
         List<KitchenKeg.Fermenting> recipes = setup.tank.handson$recipes();
         helper.assertTrue(recipes.size() >= 16, "every fermenting recipe, got " + recipes.size());
         KitchenKeg.Fermenting mio = find(recipes, MIO_RECIPE);
-        helper.assertTrue(mio != null && mio.base().isSame(Fluids.WATER) && mio.baseAmount() == 1000 && mio.ingredients().size() == 4,
+        helper.assertTrue(mio != null && mio.base() == Fluids.WATER && mio.baseAmount() == 1000 && mio.ingredients().size() == 4,
                 "mio: a tank of water and four rice");
         helper.assertTrue(BuiltInRegistries.FLUID.getKey(mio.resultFluid()).toString().equals(MIO) && mio.resultItem().isEmpty(),
                 "it makes the sake mio");
@@ -133,7 +133,7 @@ public final class YoukaiTankTests {
         helper.assertTrue(blockLidOff(helper, setup), "a click takes the block's own lid off");
         player.inventoryMenu.setCarried(new ItemStack(Items.WATER_BUCKET));
         use(setup, player, KegStation.MOUTH, false);
-        helper.assertTrue(setup.tank.handson$fluid().isSame(Fluids.WATER) && setup.tank.handson$amount() == 1000,
+        helper.assertTrue(setup.tank.handson$fluid() == Fluids.WATER && setup.tank.handson$amount() == 1000,
                 "a bucket of water poured in, got " + setup.tank.handson$amount());
         helper.assertTrue(player.inventoryMenu.getCarried().is(Items.BUCKET), "the empty bucket stays in the hand");
         helper.assertTrue(setup.logic.mayPlace(setup.station, player, first, new ItemStack(rice())),

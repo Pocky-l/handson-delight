@@ -33,6 +33,7 @@ import com.pockyl.diegesis.api.event.SceneEvent;
 import com.pockyl.diegesis.api.scene.Visual;
 import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.diegesis.api.state.StationState;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.station.KitchenOven;
 import com.pockyl.handson_delight.station.OvenLogic;
 import com.pockyl.handson_delight.station.OvenStation;
@@ -583,7 +584,7 @@ public final class OvenBehavior implements StationBehavior {
                 }
             }
         } else {
-            arrivals.forEach(index -> view.playSound(SoundEvents.CHAIN_PLACE, placeNode(index), 0.25F, 1.5F + 0.04F * index));
+            arrivals.forEach(index -> view.playSound(BlockSounds.CHAIN_PLACE, placeNode(index), 0.25F, 1.5F + 0.04F * index));
         }
         badgeState(view);
     }
@@ -1052,7 +1053,7 @@ public final class OvenBehavior implements StationBehavior {
         }
         if (look.door() == OvenLook.Door.LEAVES && before < 1.0F && door >= 1.0F) {
             // The leaves come to rest on their hinges with a small knock of iron.
-            view.playSound(SoundEvents.CHAIN_HIT, hinge, 0.3F, 1.3F);
+            view.playSound(BlockSounds.CHAIN_HIT, hinge, 0.3F, 1.3F);
         }
         wasOpening = open;
         if (look.door() == OvenLook.Door.NONE) {
@@ -1092,7 +1093,7 @@ public final class OvenBehavior implements StationBehavior {
             Vector3f to = laidAt[index];
             node.hopTo(to.x, to.y, to.z, ARRIVE_ARC, ARRIVE_TIME);
         });
-        view.playSound(SoundEvents.CHAIN_PLACE, placeNode(index), 0.2F, 1.5F + 0.04F * index);
+        view.playSound(BlockSounds.CHAIN_PLACE, placeNode(index), 0.2F, 1.5F + 0.04F * index);
     }
 
     /**
@@ -1108,7 +1109,7 @@ public final class OvenBehavior implements StationBehavior {
             if (shown[i].isEmpty() || each && KitchenOven.bakingOf(recipes, shown[i]).isEmpty()) {
                 progress = 0.0F;
             }
-            float k = KitchenMotions.smooth(Mth.clamp(progress, 0.0F, 1.0F));
+            float k = KitchenMotions.smooth(Clamp.clamp(progress, 0.0F, 1.0F));
             if (Math.abs(k - browned[i]) < 0.01F) {
                 continue;
             }

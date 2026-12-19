@@ -10,11 +10,11 @@ neoForge {
     neoFormVersion = neo_form_version
 }
 
-// Minecraft 26.3: EMI and most addon mods have no 26.3 Fabric builds yet, so what compiles against them is left out of the
-// build (the sources stay). The loader projects leave out the same files. The addon mixins are also left out
-// of handson_delight.mixins.json; the rest of the addon support finds the addons at runtime and stays dormant without them.
-// Cultural Delights and Chopper's Delight have one: the mixins of the oven and vat and of the decorated board are built against
-// them. Cooking for Blockheads' oven mixins name its classes only by string.
+// Minecraft 26.4.1: EMI and most addon mods have no 26.4 Fabric builds yet, so what compiles against them is left out of
+// the build (the sources stay). The loader projects leave out the same files. The addon mixins are also left out of
+// handson_delight.mixins.json; the rest of the addon support finds the addons at runtime and stays dormant without them.
+// The mixins of Cultural Delights' oven and vat are built against its 26.4 build, those of Chopper's Delight's decorated
+// board against its 26.3 build (it has none for 26.4). Cooking for Blockheads' oven mixins name its classes only by string.
 ext.compatSources = [
         'com/pockyl/handson_delight/compat/emi/**',
         'com/pockyl/handson_delight/mixin/KegMixin.java',
@@ -27,8 +27,8 @@ dependencies {
     compileOnly 'org.ow2.asm:asm-tree:9.5'
     compileOnly "com.pockyl.diegesis:common:${diegesis_version}"
     // JEI, compile only: the board's dishes in a category of their own, their crafts hidden from the crafting table.
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    // Farmer's Delight on NeoForge has no 26.3 build: Refabricated stands for both. 26.x is unobfuscated, so its jar is in
+    compileOnly "mezz.jei:jei-${jei_minecraft_version}-common-api:${jei_version}"
+    // Farmer's Delight on NeoForge has no 26.4 build: Refabricated stands for both. 26.x is unobfuscated, so its jar is in
     // Mojang names like this project.
     compileOnly("maven.modrinth:farmers-delight-refabricated:${farmers_delight_refabricated_version}") { transitive = false }
     // Refabricated's block entities name Fabric's transfer and menu APIs in their signatures: javac needs them to read them.
@@ -37,9 +37,10 @@ dependencies {
     // Its cooking pot is an extended menu provider of Fabric's menu API, which the game tests read it as.
     compileOnly("net.fabricmc.fabric-api:fabric-menu-api-v1:${fabric_menu_api_version}") { transitive = false }
     // Cultural Delights' oven and vat are stations: their block entities send their content to clients through mixins compiled
-    // against its 26.3 Fabric build.
+    // against its 26.4 Fabric build.
     compileOnly("maven.modrinth:cultural-delights:${cultural_delights_fabric_version}") { transitive = false }
-    // Chopper's Delight's decorated board is a board station: its mixins are compiled against its 26.3 Fabric build.
+    // Chopper's Delight's decorated board is a board station: its mixins are compiled against its 26.3 Fabric build (it has
+    // none for 26.4).
     compileOnly("maven.modrinth:choppers-delight:${choppers_delight_fabric_version}") { transitive = false }
 }
 

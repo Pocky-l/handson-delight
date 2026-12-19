@@ -680,7 +680,7 @@ public final class VatBehavior implements StationBehavior {
         }
         if (before < 1.0F && lid >= 1.0F) {
             // The lid comes to rest on the far rim with a knock of wood on stone.
-            view.playSound(SoundEvents.WOOD_HIT, "lid", 0.35F, 0.9F);
+            view.playSound(BlockSounds.WOOD_HIT, "lid", 0.35F, 0.9F);
         }
         wasOpening = open;
         float k = open ? KitchenMotions.out(lid) : lid * lid;

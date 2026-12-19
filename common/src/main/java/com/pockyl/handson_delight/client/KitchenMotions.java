@@ -12,6 +12,7 @@ import com.pockyl.diegesis.api.client.NodeView;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.scene.Visual;
 
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.RecipeParts;
 
 import java.util.Optional;
@@ -76,13 +77,13 @@ final class KitchenMotions {
     }
 
     static float smooth(float t) {
-        t = Mth.clamp(t, 0.0F, 1.0F);
+        t = Clamp.clamp(t, 0.0F, 1.0F);
         return t * t * (3.0F - 2.0F * t);
     }
 
     /** Fast at first, settling at the end. */
     static float out(float t) {
-        t = Mth.clamp(t, 0.0F, 1.0F);
+        t = Clamp.clamp(t, 0.0F, 1.0F);
         return 1.0F - (1.0F - t) * (1.0F - t);
     }
 

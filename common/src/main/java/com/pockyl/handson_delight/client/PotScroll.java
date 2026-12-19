@@ -92,7 +92,7 @@ final class PotScroll {
         read(view);
         if (!shown.isEmpty() && !quiet) {
             hangAge = 0.0F;
-            view.playSound(SoundEvents.BOOK_PAGE_TURN, "scroll", 0.8F, 0.9F);
+            view.playSound(SoundEvents.BOOK_PAGE_TURN.value(), "scroll", 0.8F, 0.9F);
             view.playSound(SoundEvents.ENCHANTMENT_TABLE_USE, "scroll", 0.25F, 1.4F);
         }
     }

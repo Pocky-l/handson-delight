@@ -283,7 +283,7 @@ final class VatContents {
                 view.spawnParticles(DiegesisParticles.SPLASH, where, new Vector3f(0.0F, 5.0F, 0.0F), 0.6F, 4, 0xFF000000 | liquidColor);
                 view.playSound(SoundEvents.GENERIC_SPLASH, itemNode(index), 0.15F, 1.6F);
             } else {
-                view.playSound(SoundEvents.STONE_HIT, itemNode(index), 0.25F, 1.5F);
+                view.playSound(BlockSounds.STONE_HIT, itemNode(index), 0.25F, 1.5F);
             }
         }
     }

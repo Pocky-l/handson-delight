@@ -338,7 +338,7 @@ public final class BasinBehavior implements StationBehavior {
         if (BasinStation.EFFECT_SKEWERED.equals(effect)) {
             skewered(view, data);
         } else if (BasinStation.EFFECT_PUT.equals(effect)) {
-            view.playSound(SoundEvents.WOOD_HIT, "basin", 0.5F, 1.2F);
+            view.playSound(BlockSounds.WOOD_HIT, "basin", 0.5F, 1.2F);
         } else if (BasinStation.EFFECT_TAKEN.equals(effect)) {
             view.playSound(SoundEvents.ITEM_PICKUP, "basin", 0.3F, 1.5F);
         } else if (BasinStation.EFFECT_REFUSED.equals(effect)) {
@@ -349,7 +349,7 @@ public final class BasinBehavior implements StationBehavior {
                 after(0.09F, () -> ghost.hopTo(0.0F, 4.0F, -6.0F, 1.2F, 0.22F));
                 after(0.31F, () -> ghost.setVisible(false));
             });
-            view.playSound(SoundEvents.WOOD_HIT, "basin", 0.4F, 0.8F);
+            view.playSound(BlockSounds.WOOD_HIT, "basin", 0.4F, 0.8F);
         }
     }
 
@@ -393,7 +393,7 @@ public final class BasinBehavior implements StationBehavior {
             node.setVisible(true);
             node.hopTo(stickAt.x, stickAt.y, stickAt.z, 1.5F, STICK_IN);
         });
-        view.playSound(SoundEvents.WOOD_PLACE, "basin", 0.35F, 1.4F);
+        view.playSound(BlockSounds.WOOD_PLACE, "basin", 0.35F, 1.4F);
         for (int i = 0; i < order.size(); i++) {
             int bead = i;
             boolean isSide = order.get(i) == 1;
@@ -414,10 +414,10 @@ public final class BasinBehavior implements StationBehavior {
                 node.hopTo(centre.x, centre.y, centre.z + POINT, 2.0F, BEAD_HOP);
                 node.rotateTo(ACROSS, 0.0F, 0.0F, BEAD_HOP);
                 after(BEAD_HOP, () -> {
-                    view.playSound(SoundEvents.HONEY_BLOCK_HIT, "basin", 0.45F, 1.6F + random.nextFloat() * 0.2F);
+                    view.playSound(BlockSounds.HONEY_BLOCK_HIT, "basin", 0.45F, 1.6F + random.nextFloat() * 0.2F);
                     node.moveTo(rest.x, rest.y, rest.z, PUSH);
                 });
-                after(BEAD_HOP + PUSH, () -> view.playSound(SoundEvents.HONEY_BLOCK_STEP, "basin", 0.3F, 1.3F));
+                after(BEAD_HOP + PUSH, () -> view.playSound(BlockSounds.HONEY_BLOCK_STEP, "basin", 0.3F, 1.3F));
             }));
         }
         // Full, it rests a moment over the basin, for the cook to see what was made.

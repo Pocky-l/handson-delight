@@ -8,6 +8,7 @@ import net.minecraft.client.player.LocalPlayer;
 import com.pockyl.diegesis.api.client.SceneBuffers;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -23,7 +24,8 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TridentItem;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.joml.Vector3f;
@@ -41,6 +43,7 @@ import com.pockyl.diegesis.api.scene.Visual;
 import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.diegesis.impl.client.render.SceneDraw;
 import com.pockyl.diegesis.mixin.client.ItemStackRenderStateAccessor;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.FarmersDelightContent;
 import com.pockyl.handson_delight.ItemNbt;
 import com.pockyl.handson_delight.RecipeParts;
@@ -596,7 +599,7 @@ public final class BoardBehavior implements StationBehavior {
         ToolStroke how = block ? stroke(view, shownItem, ItemStack.EMPTY) : ToolStroke.CUT;
         int marks = plan(view, shownItem).marks();
         int done = block ? Math.min(marks, view.state().data().getIntOr(CuttingBoardStation.MARKS, 0) + pendingChops) : 0;
-        int stage = (how == ToolStroke.SMASH || how == ToolStroke.CHOP) && done > 0 ? Mth.clamp(Math.round(9.0F * done / marks), 1, 9) : 0;
+        int stage = (how == ToolStroke.SMASH || how == ToolStroke.CHOP) && done > 0 ? Clamp.clamp(Math.round(9.0F * done / marks), 1, 9) : 0;
         if (stage != crackStage) {
             crackStage = stage;
             view.node("item_crack").ifPresent(node -> {
@@ -1107,7 +1110,7 @@ public final class BoardBehavior implements StationBehavior {
             bladeArmed = false;
             int next = nextMark(view);
             if (next < 0) {
-                view.playSound(SoundEvents.WOOD_HIT, "item", 0.25F, 1.6F);
+                view.playSound(BlockSounds.WOOD_HIT, "item", 0.25F, 1.6F);
                 view.feelHand(HandFeel.KNOCK, 0.5F);
                 return;
             }
@@ -1124,7 +1127,7 @@ public final class BoardBehavior implements StationBehavior {
                 float off = mark.distance(on.x, on.z);
                 if (Math.abs(off) > BLADE_SNAP) {
                     // Off the line the knife only knocks on the food: a cut goes where it is marked.
-                    view.playSound(SoundEvents.WOOD_HIT, "item", 0.25F, 1.6F);
+                    view.playSound(BlockSounds.WOOD_HIT, "item", 0.25F, 1.6F);
                     view.feelHand(HandFeel.KNOCK, 0.5F);
                     return;
                 }
@@ -1150,7 +1153,7 @@ public final class BoardBehavior implements StationBehavior {
             // Going through the food: it pushes back, the harder the faster the blade goes, and stands still with it.
             if (downSpeed > 0.0F && clock - feltAt >= FEEL_EVERY) {
                 feltAt = clock;
-                float through = Mth.clamp(THROUGH_FEEL + downSpeed / THROUGH_FULL, THROUGH_FEEL, 1.0F);
+                float through = Clamp.clamp(THROUGH_FEEL + downSpeed / THROUGH_FULL, THROUGH_FEEL, 1.0F);
                 view.feelHand(HandFeel.GRIND, through);
                 if (steady) {
                     view.feelHand(InteractionHand.OFF_HAND, HandFeel.GRIND, through * HOLDING_FEEL);
@@ -1272,7 +1275,7 @@ public final class BoardBehavior implements StationBehavior {
         float x = middleX - BASE_X + normalX * way;
         float z = middleZ - BASE_Z + normalZ * way;
         view.node("work").ifPresent(node -> node.moveTo(x, 0.0F, z, SLIDE_TIME));
-        view.playSound(SoundEvents.WOOD_HIT, "block", 0.15F, 1.9F);
+        view.playSound(BlockSounds.WOOD_HIT, "block", 0.15F, 1.9F);
         slidBackAt = clock + SLIDE_TIME + SLIDE_REST;
     }
 
@@ -1406,11 +1409,11 @@ public final class BoardBehavior implements StationBehavior {
         int next = nextMark(view);
         if (ItemVoxels.icon(shownItem).isEmpty() && stroke != ToolStroke.SPLIT) {
             float reach = BLOCK_SIZE / 2.0F - BLOCK_MARGIN;
-            wantX = Mth.clamp(wantX, -reach, reach);
+            wantX = Clamp.clamp(wantX, -reach, reach);
             wantZ = switch (stroke) {
                 case STRIP -> -BLOCK_SIZE / 2.0F - 0.15F;
                 case DIG -> -BLOCK_SIZE / 2.0F - 0.3F;
-                default -> Mth.clamp(wantZ, -reach, reach);
+                default -> Clamp.clamp(wantZ, -reach, reach);
             };
             toolYaw = 0.0F;
             overMark = next;
@@ -1419,7 +1422,7 @@ public final class BoardBehavior implements StationBehavior {
             if (stroke == ToolStroke.SPLIT) {
                 // Along the mark, the axe stays over the log's top.
                 float reach = BLOCK_SIZE / 2.0F - BLOCK_MARGIN;
-                wantX = Mth.clamp(wantX, -reach, reach);
+                wantX = Clamp.clamp(wantX, -reach, reach);
             }
             toolYaw = towardsCook(mark.angle());
             float off = mark.distance(wantX, wantZ);
@@ -1491,7 +1494,7 @@ public final class BoardBehavior implements StationBehavior {
             view.node(block ? blockNode(view) : "item").ifPresent(work -> work.shake(0.25F, 0.12F));
         }
         if (strokeMark < 0) {
-            view.playSound(SoundEvents.WOOD_HIT, "item", 0.25F, 1.6F);
+            view.playSound(BlockSounds.WOOD_HIT, "item", 0.25F, 1.6F);
             return;
         }
         pendingChops++;
@@ -1662,7 +1665,7 @@ public final class BoardBehavior implements StationBehavior {
         return view.cursorOn(top + itemHeight())
                 .filter(point -> Math.abs(point.x - middleX) < ITEM_SIZE / 2.0F + 1.0F
                         && Math.abs(point.z - middleZ) < ITEM_SIZE / 2.0F + 1.0F)
-                .map(point -> new Vector3f(Mth.clamp(point.x - middleX, -REACH, REACH), 0.0F, Mth.clamp(point.z - middleZ, -REACH, REACH)));
+                .map(point -> new Vector3f(Clamp.clamp(point.x - middleX, -REACH, REACH), 0.0F, Clamp.clamp(point.z - middleZ, -REACH, REACH)));
     }
 
     @Override
@@ -1719,7 +1722,7 @@ public final class BoardBehavior implements StationBehavior {
         view.playGesture("cut");
         if (overMark < 0) {
             // Off the marks the knife only knocks on the item: a cut goes where it is marked.
-            view.playSound(SoundEvents.WOOD_HIT, "item", 0.25F, 1.6F);
+            view.playSound(BlockSounds.WOOD_HIT, "item", 0.25F, 1.6F);
             return;
         }
         pendingChops++;
@@ -1774,7 +1777,7 @@ public final class BoardBehavior implements StationBehavior {
         }
         if (isTool(view, stack)) {
             // Nothing there for this knife to cut: it knocks on the board and stays in the hand, never a layer of a dish.
-            view.playSound(SoundEvents.WOOD_HIT, "item", 0.25F, 1.6F);
+            view.playSound(BlockSounds.WOOD_HIT, "item", 0.25F, 1.6F);
             return true;
         }
         CompoundTag how = new CompoundTag();
@@ -1822,7 +1825,7 @@ public final class BoardBehavior implements StationBehavior {
                 pendingChops = 0;
                 refresh(view);
             }
-            view.playSound(SoundEvents.WOOD_HIT, "surface", 0.4F, 1.4F);
+            view.playSound(BlockSounds.WOOD_HIT, "surface", 0.4F, 1.4F);
         } else if (CuttingBoardStation.EFFECT_TAKEN.equals(effect)) {
             ItemStack taken = ItemNbt.parse(view.level().registryAccess(), data.getCompound(CuttingBoardStation.STACK));
             if (!taken.isEmpty() && data.getBooleanOr(CuttingBoardStation.CARVED, false)) {
@@ -1886,12 +1889,12 @@ public final class BoardBehavior implements StationBehavior {
         if (!done) {
             // The last stroke sounds through Farmer's Delight, as its own cut does.
             float volume = how == ToolStroke.CUT || how == ToolStroke.STRIP ? 0.8F : 0.6F;
-            view.playSound(strokeSound(how, tool, worked, results), "item", volume, 0.95F + view.level().getRandom().nextFloat() * 0.15F);
+            view.playSound(strokeSound(view.level(), how, tool, worked, results), "item", volume, 0.95F + view.level().getRandom().nextFloat() * 0.15F);
             return;
         }
         if (!(worked.getItem() instanceof BlockItem) && how != ToolStroke.CUT && how != ToolStroke.SNIP && how != ToolStroke.STRIP) {
             // Farmer's Delight is silent when what it takes apart is no block (a boat and its chest, a cart and its furnace).
-            view.playSound(material(worked, results).getBreakSound(), "item", 0.8F, 0.95F + view.level().getRandom().nextFloat() * 0.1F);
+            view.playSound(material(view.level(), worked, results).breakSound().map(Holder::value).orElse(BlockSounds.WOOD_BREAK), "item", 0.8F, 0.95F + view.level().getRandom().nextFloat() * 0.1F);
         }
         if (block) {
             blockDone(view, how, results, color);
@@ -1979,32 +1982,34 @@ public final class BoardBehavior implements StationBehavior {
                 after(SPLIT_FALL + SPLIT_REST + AWAY_TIME, () -> node.setVisible(false));
             });
         }
-        view.playSound(SoundEvents.WOOD_BREAK, "item", 0.6F, 0.8F);
+        view.playSound(BlockSounds.WOOD_BREAK, "item", 0.6F, 0.8F);
     }
 
     /** What a stroke sounds like before the last: the knife's cut, the axe's strip, the snip, or the material struck. */
-    private static SoundEvent strokeSound(ToolStroke how, Item tool, ItemStack worked, List<ItemStack> results) {
+    private static SoundEvent strokeSound(LevelReader level, ToolStroke how, Item tool, ItemStack worked, List<ItemStack> results) {
         return switch (how) {
             case CUT -> chopSound(tool);
             case STRIP -> SoundEvents.AXE_STRIP.value();
-            case SPLIT -> SoundEvents.WOOD_HIT;
+            case SPLIT -> BlockSounds.WOOD_HIT;
             case SNIP -> SoundEvents.SHEEP_SHEAR;
-            default -> material(worked, results).getHitSound();
+            default -> material(level, worked, results).hitSound().map(Holder::value).orElse(BlockSounds.WOOD_HIT);
         };
     }
 
-    /** What is worked is made of: its block, else the first block it comes apart into (a chest off a boat), else wood. */
-    @SuppressWarnings("deprecation")
-    private static SoundType material(ItemStack worked, List<ItemStack> results) {
+    /**
+     * The sounds of what is worked: its block's, else those of the first block it comes apart into (a chest off a boat), else none
+     * (the callers then sound wood).
+     */
+    private static BlockSoundSet material(LevelReader level, ItemStack worked, List<ItemStack> results) {
         if (worked.getItem() instanceof BlockItem block) {
-            return block.getBlock().defaultBlockState().getSoundType();
+            return block.getBlock().defaultBlockState().getSounds(level);
         }
         for (ItemStack result : results) {
             if (result.getItem() instanceof BlockItem block) {
-                return block.getBlock().defaultBlockState().getSoundType();
+                return block.getBlock().defaultBlockState().getSounds(level);
             }
         }
-        return SoundType.WOOD;
+        return BlockSoundSet.EMPTY;
     }
 
     /** Food the board cuts, a knife it cuts with, or what goes into a dish put together on it. */
@@ -2217,7 +2222,7 @@ public final class BoardBehavior implements StationBehavior {
                     });
                 }
                 if (at < ROLLS) {
-                    view.playSound(SoundEvents.WOOL_STEP, "surface", 0.3F, 1.2F + 0.1F * at);
+                    view.playSound(BlockSounds.WOOL_STEP, "surface", 0.3F, 1.2F + 0.1F * at);
                 }
             });
         }
@@ -2259,7 +2264,7 @@ public final class BoardBehavior implements StationBehavior {
                 view.node("layer_" + i).ifPresent(node ->
                         node.moveTo(restX[index], restY[index] - index * LAYER_STEP, restZ[index], SKEWER_PUSH));
             }
-            view.playSound(SoundEvents.WOOD_HIT, "surface", 0.25F, 1.6F);
+            view.playSound(BlockSounds.WOOD_HIT, "surface", 0.25F, 1.6F);
         });
     }
 
@@ -2288,7 +2293,7 @@ public final class BoardBehavior implements StationBehavior {
                         node.rotateTo(0.0F, turn(index) + twist, 0.0F, KNEAD_PUSH * 2.0F);
                     });
                 }
-                view.playSound(SoundEvents.WOOL_STEP, "surface", 0.45F, 0.75F);
+                view.playSound(BlockSounds.WOOL_STEP, "surface", 0.45F, 0.75F);
             });
             after(at + KNEAD_PUSH, () -> {
                 for (int i = 0; i < count; i++) {
@@ -2380,7 +2385,7 @@ public final class BoardBehavior implements StationBehavior {
             node.scaleTo(0.8F, SHAPE_GATHER);
             node.hopTo(jitterX(0), 0.0F, jitterZ(0), 0.3F, SHAPE_GATHER);
         });
-        view.playSound(SoundEvents.WOOL_STEP, "surface", 0.35F, 1.1F);
+        view.playSound(BlockSounds.WOOL_STEP, "surface", 0.35F, 1.1F);
         for (int i = 1; i < count; i++) {
             int index = i;
             float shift = (i - (count - 1) / 2.0F - 0.5F) * 0.8F;
@@ -2402,7 +2407,7 @@ public final class BoardBehavior implements StationBehavior {
                 view.node("layer_" + i).ifPresent(node ->
                         node.hopTo(restX[index], restY[index] - index * LAYER_STEP, restZ[index], -0.25F, SHAPE_PRESS));
             }
-            view.playSound(SoundEvents.WOOL_STEP, "surface", 0.4F, 0.9F);
+            view.playSound(BlockSounds.WOOL_STEP, "surface", 0.4F, 0.9F);
         });
     }
 
@@ -2432,7 +2437,7 @@ public final class BoardBehavior implements StationBehavior {
             Vector3f at = new Vector3f(middleX + x, this.top + LAYER_STEP * 2.0F, middleZ + z);
             view.spawnParticles(DiegesisParticles.DUST, at, new Vector3f(0.0F, 1.5F, 0.0F), 1.8F, 10, FROST);
             view.spawnParticles(DiegesisParticles.GLINT, at, new Vector3f(0.0F, 1.0F, 0.0F), 1.5F, 4, FROST);
-            view.playSound(SoundEvents.GLASS_BREAK, "surface", 0.2F, 1.8F);
+            view.playSound(BlockSounds.GLASS_BREAK, "surface", 0.2F, 1.8F);
             for (int i = 1; i < count; i++) {
                 view.node("layer_" + i).ifPresent(node -> node.setTint(FROST));
             }

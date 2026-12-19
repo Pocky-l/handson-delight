@@ -19,6 +19,7 @@ import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
 import com.pockyl.diegesis.api.scene.Visual;
 import com.pockyl.diegesis.api.state.StationState;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.FarmersDelightContent;
 import com.pockyl.handson_delight.ItemNbt;
 import com.pockyl.handson_delight.station.GrillStation;
@@ -249,7 +250,7 @@ public final class GrillBehavior implements StationBehavior {
             node.setVisual(Visual.ofItem(look.getItem()).withAnchor(new Vector3f(8.0F, 8.0F, 8.0F)));
         }
         float burn = KitchenGrill.isBurnt(stack) ? 0.0F : data.getFloatOr(GrillStation.BURN + place, 0.0F);
-        node.setTint(KitchenLooks.mix(0xFFFFFFFF, BURNING, KitchenMotions.smooth(Mth.clamp(burn, 0.0F, 1.0F)) * 0.8F));
+        node.setTint(KitchenLooks.mix(0xFFFFFFFF, BURNING, KitchenMotions.smooth(Clamp.clamp(burn, 0.0F, 1.0F)) * 0.8F));
         if (!node.isMoving()) {
             node.moveTo(0.0F, 0.0F, 0.0F, 0.0F);
             node.rotateTo(0.0F, yaw(place), 0.0F, 0.0F);
@@ -499,7 +500,7 @@ public final class GrillBehavior implements StationBehavior {
             });
         });
         view.node("dressing_" + place).ifPresent(node -> node.setVisible(false));
-        view.playSound(SoundEvents.LANTERN_STEP, "grill", 0.25F, 1.3F);
+        view.playSound(BlockSounds.LANTERN_STEP, "grill", 0.25F, 1.3F);
         after(FLIGHT, () -> {
             view.spawnParticles(DiegesisParticles.STEAM, onPiece(place), new Vector3f(0.0F, 3.0F, 0.0F), 0.8F, 2, 0x50FFFFFF);
             shownLook[place] = null;
@@ -510,7 +511,7 @@ public final class GrillBehavior implements StationBehavior {
     /** Not ready to turn: it lifts a hair and drops back, its lower side still sticks. */
     private void twitch(StationView view, int place) {
         view.node("piece_" + place).filter(node -> !node.isMoving()).ifPresent(node -> node.hopTo(0.0F, 0.0F, 0.0F, 0.6F, 0.14F));
-        view.playSound(SoundEvents.LANTERN_HIT, "grill", 0.2F, 1.5F);
+        view.playSound(BlockSounds.LANTERN_HIT, "grill", 0.2F, 1.5F);
     }
 
     /** Keys go to the book first: its search while it is typed, its page keys. */
@@ -620,7 +621,7 @@ public final class GrillBehavior implements StationBehavior {
                 twitch(view, place);
             }
         } else if (GrillStation.EFFECT_PLACED.equals(effect)) {
-            view.playSound(SoundEvents.LANTERN_PLACE, "grill", 0.4F, 1.1F);
+            view.playSound(BlockSounds.LANTERN_PLACE, "grill", 0.4F, 1.1F);
         } else if (GrillStation.EFFECT_REFUSED.equals(effect)) {
             ItemStack refused = ItemNbt.parse(view.level().registryAccess(), data.getCompound(GrillStation.STACK));
             ghost(view, refused).ifPresent(ghost -> {
@@ -629,7 +630,7 @@ public final class GrillBehavior implements StationBehavior {
                 after(0.09F, () -> ghost.hopTo(0.0F, LAND_FROM + 2.0F, -6.0F, 1.2F, 0.22F));
                 after(0.31F, () -> ghost.setVisible(false));
             });
-            view.playSound(SoundEvents.LANTERN_HIT, "grill", 0.4F, 1.3F);
+            view.playSound(BlockSounds.LANTERN_HIT, "grill", 0.4F, 1.3F);
         } else if (GrillStation.EFFECT_TAKEN.equals(effect)) {
             taken(view, place, ItemNbt.parse(view.level().registryAccess(), data.getCompound(GrillStation.STACK)));
         } else if (GrillStation.EFFECT_SEASONED.equals(effect) && known) {

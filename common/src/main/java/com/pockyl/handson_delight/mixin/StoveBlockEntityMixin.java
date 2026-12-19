@@ -1,7 +1,7 @@
 package com.pockyl.handson_delight.mixin;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -149,7 +149,7 @@ abstract class StoveBlockEntityMixin implements StoveTop {
     }
 
     @Inject(method = "getUpdateTag", at = @At("RETURN"))
-    private void handson$sendGrill(HolderLookup.Provider registries, CallbackInfoReturnable<CompoundTag> callback) {
+    private void handson$sendGrill(HolderGetter.Provider registries, CallbackInfoReturnable<CompoundTag> callback) {
         CompoundTag grill = new CompoundTag();
         handson$grill.save(grill);
         callback.getReturnValue().put(GRILL, grill);

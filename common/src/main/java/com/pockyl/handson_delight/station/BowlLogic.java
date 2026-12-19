@@ -20,6 +20,7 @@ import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.diegesis.api.state.TankContents;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
+import com.pockyl.handson_delight.Clamp;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -374,7 +375,7 @@ public final class BowlLogic implements StationLogic {
 
     /** The circles a bowlful of {@code sets} takes: the recipe's stirs, times the square root of the sets. */
     public static int stirsFor(KitchenBowl.Mixing recipe, int sets) {
-        return Mth.ceil(recipe.stirs() * Math.sqrt(Mth.clamp(sets, 1, BATCH_MOST)) - 1.0e-4);
+        return Mth.ceil(recipe.stirs() * Math.sqrt(Clamp.clamp(sets, 1, BATCH_MOST)) - 1.0e-4);
     }
 
     /**
@@ -389,8 +390,8 @@ public final class BowlLogic implements StationLogic {
             return;
         }
         StationState state = station.state();
-        float px = Mth.clamp(x, -1.0F, 1.0F);
-        float pz = Mth.clamp(z, -1.0F, 1.0F);
+        float px = Clamp.clamp(x, -1.0F, 1.0F);
+        float pz = Clamp.clamp(z, -1.0F, 1.0F);
         state.setControl(BowlStation.SPOON_X, px);
         state.setControl(BowlStation.SPOON_Z, pz);
         state.setControl(BowlStation.STIRRING, 1.0F);

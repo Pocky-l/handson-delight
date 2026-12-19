@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.server.network.ServerLoginPacketListenerImpl;
 
 import java.util.UUID;
 import java.util.function.Function;
@@ -47,6 +48,9 @@ final class TestConnection {
             }
         });
         try {
+            // A real connection logs in first: Fabric's networking keeps the server and its registries for the connection then, and
+            // Polymer (26.4) reads them back from there while it writes.
+            new ServerLoginPacketListenerImpl(level.getServer(), connection, false);
             connection.setupOutboundProtocol(play);
             GameProfile profile = new GameProfile(UUID.randomUUID(), "recipe_reader");
             ServerPlayer player = new ServerPlayer(level.getServer(), level, profile, ClientInformation.createDefault());

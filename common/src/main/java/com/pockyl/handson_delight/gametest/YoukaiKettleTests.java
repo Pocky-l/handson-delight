@@ -208,7 +208,7 @@ public final class YoukaiKettleTests {
         KitchenKettle.Brewing black = setup.kettle.handson$recipes().stream().filter(recipe -> recipe.id().toString().equals(BLACK_TEA_RECIPE))
                 .findFirst().orElse(null);
         helper.assertTrue(black != null, "black tea is among " + setup.kettle.handson$recipes().size() + " recipes");
-        helper.assertTrue(black.base().isSame(Fluids.WATER) && black.baseAmount() == 1000 && black.ingredients().size() == 4,
+        helper.assertTrue(black.base() == Fluids.WATER && black.baseAmount() == 1000 && black.ingredients().size() == 4,
                 "a kettle of water and four leaves");
         helper.assertTrue(BuiltInRegistries.FLUID.getKey(black.result()).toString().equals(BLACK_TEA), "it makes black tea");
         // Fourteen teas, two of them only with another mod loaded.

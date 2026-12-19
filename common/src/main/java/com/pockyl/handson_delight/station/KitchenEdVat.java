@@ -127,7 +127,7 @@ public interface KitchenEdVat {
     record Aging(Identifier id, List<Ingredient> ingredients, List<Fluid> fluids, int amount, ItemStack container, ItemStack result,
             List<Stage> stages) {
         public boolean takes(Fluid fluid, int mb) {
-            return mb >= amount && fluids.stream().anyMatch(wanted -> wanted.isSame(fluid));
+            return mb >= amount && fluids.stream().anyMatch(wanted -> wanted == fluid);
         }
 
         public Fluid fluid() {

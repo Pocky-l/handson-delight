@@ -13,6 +13,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import vectorwing.farmersdelight.common.crafting.CuttingBoardRecipe;
 
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.FarmersDelightContent;
 import com.pockyl.handson_delight.RecipeParts;
 import com.pockyl.handson_delight.station.Cutting;
@@ -389,7 +390,7 @@ enum ToolStroke {
     }
 
     private static float ease(float t) {
-        float c = Mth.clamp(t, 0.0F, 1.0F);
+        float c = Clamp.clamp(t, 0.0F, 1.0F);
         return c * c * (3.0F - 2.0F * c);
     }
 }

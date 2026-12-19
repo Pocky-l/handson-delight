@@ -14,6 +14,7 @@ import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.diegesis.api.state.TankContents;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.HandsOnDelight;
 
 /**
@@ -181,7 +182,7 @@ public final class MeltingPotLogic implements StationLogic {
         StationState state = station.state();
         int time = pot.handson$cookTime();
         int total = pot.handson$cookTimeTotal();
-        state.setControl(MeltingPotStation.PROGRESS, time > 0 && total > 0 ? Mth.clamp((float) time / total, 0.0F, 1.0F) : 0.0F);
+        state.setControl(MeltingPotStation.PROGRESS, time > 0 && total > 0 ? Clamp.clamp((float) time / total, 0.0F, 1.0F) : 0.0F);
         int amount = Math.round(pot.handson$amount() * 100.0F / KitchenMeltingPot.TANK);
         TankContents melt = amount > 0 || pot.handson$amount() > 0 ? TankContents.of(MELTED_LIQUID, Math.max(1, Math.min(100, amount)))
                 : TankContents.EMPTY;

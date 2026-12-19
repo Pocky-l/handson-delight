@@ -392,7 +392,7 @@ public final class StoveBehavior implements StationBehavior {
                 node.rotateTo(0.0F, yaw, 0.0F, FLIGHT / 2.0F);
             });
         });
-        view.playSound(SoundEvents.LANTERN_STEP, "grill", 0.25F, 1.3F);
+        view.playSound(BlockSounds.LANTERN_STEP, "grill", 0.25F, 1.3F);
         after(FLIGHT, () -> {
             view.playSound(FarmersDelightContent.SKILLET_ADD_FOOD, "grill", 0.5F, 1.0F + random.nextFloat() * 0.15F);
             view.spawnParticles(DiegesisParticles.STEAM, onPiece(place), new Vector3f(0.0F, 3.0F, 0.0F), 0.8F, 2, 0x50FFFFFF);
@@ -496,7 +496,7 @@ public final class StoveBehavior implements StationBehavior {
                 refresh(view);
             }
         } else if (StoveStation.EFFECT_PLACED.equals(effect)) {
-            view.playSound(SoundEvents.LANTERN_PLACE, "grill", 0.4F, 1.1F);
+            view.playSound(BlockSounds.LANTERN_PLACE, "grill", 0.4F, 1.1F);
         } else if (StoveStation.EFFECT_REFUSED.equals(effect)) {
             ItemStack refused = ItemNbt.parse(view.level().registryAccess(), data.getCompound(StoveStation.STACK));
             ghost(view, refused).ifPresent(ghost -> {
@@ -505,7 +505,7 @@ public final class StoveBehavior implements StationBehavior {
                 after(0.09F, () -> ghost.hopTo(0.0F, LAND_FROM + 2.0F, -6.0F, 1.2F, 0.22F));
                 after(0.31F, () -> ghost.setVisible(false));
             });
-            view.playSound(SoundEvents.LANTERN_HIT, "grill", 0.4F, 1.3F);
+            view.playSound(BlockSounds.LANTERN_HIT, "grill", 0.4F, 1.3F);
         } else if (StoveStation.EFFECT_TAKEN.equals(effect)) {
             taken(view, place, ItemNbt.parse(view.level().registryAccess(), data.getCompound(StoveStation.STACK)));
         } else if (StoveStation.EFFECT_GRILLED.equals(effect) && place >= 0 && place < Grill.PLACES) {

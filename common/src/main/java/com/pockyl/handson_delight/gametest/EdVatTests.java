@@ -143,7 +143,7 @@ public final class EdVatTests {
         Player player = cook(setup, helper);
         player.getInventory().setItem(0, new ItemStack(Items.WATER_BUCKET));
         action(setup, player, EdVatStation.ACTION_PUT, 0, false);
-        helper.assertTrue(setup.vat.handson$fluid().isSame(Fluids.WATER) && setup.vat.handson$amount() == 1000,
+        helper.assertTrue(setup.vat.handson$fluid() == Fluids.WATER && setup.vat.handson$amount() == 1000,
                 "a bucket of water in the vat, got " + setup.vat.handson$amount());
         helper.assertTrue(player.getInventory().countItem(Items.BUCKET) == 1, "the bucket came back empty");
         helper.assertTrue(setup.station.state().getTank(EdVatStation.BREW).amount() > 0, "the water shows in the vat");

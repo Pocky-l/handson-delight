@@ -513,7 +513,7 @@ public final class YoukaiPotBehavior implements StationBehavior {
             after(0.16F, () -> {
                 node.hopTo(from.x, FLY_FROM, from.z, 1.5F, 0.22F);
                 node.scaleTo(0.4F, 0.22F);
-                view.playSound(SoundEvents.WOOD_HIT, "soup", 0.4F, 0.8F);
+                view.playSound(BlockSounds.WOOD_HIT, "soup", 0.4F, 0.8F);
             });
             after(0.38F, () -> node.setVisible(false));
         });
@@ -527,8 +527,8 @@ public final class YoukaiPotBehavior implements StationBehavior {
     private void done(StationView view, ItemStack dish, boolean served) {
         doneAt = clock;
         // Played by the game's own sound manager: a feast's pot closes the station at once, the scene's sounds with it.
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.26F, 0.35F));
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.5F, 0.3F));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, 1.26F, 0.35F));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, 1.5F, 0.3F));
         view.spawnParticles(DiegesisParticles.STEAM, new Vector3f(8.0F, size.soup + 1.0F, 8.0F), new Vector3f(0.0F, 5.0F, 0.0F), 2.0F, 6,
                 0xA0FFFFFF);
         if (served && !dish.isEmpty()) {

@@ -22,6 +22,7 @@ import com.pockyl.diegesis.api.state.SlotStorage;
 import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.HandsOnConfig;
 import com.pockyl.handson_delight.ItemNbt;
 import com.pockyl.handson_delight.assembly.Assembling;
@@ -676,9 +677,9 @@ public final class BoardLogic implements StationLogic {
         }
         ItemStack knife = tool;
         CompoundTag chopped = new CompoundTag();
-        chopped.putFloat(CuttingBoardStation.AT, Mth.clamp(at, 0.0F, 16.0F));
+        chopped.putFloat(CuttingBoardStation.AT, Clamp.clamp(at, 0.0F, 16.0F));
         if (!Float.isNaN(atX)) {
-            chopped.putFloat(CuttingBoardStation.AT_X, Mth.clamp(atX, 0.0F, 16.0F));
+            chopped.putFloat(CuttingBoardStation.AT_X, Clamp.clamp(atX, 0.0F, 16.0F));
         }
         chopped.putFloat(CuttingBoardStation.SPOT, spots[mark]);
         chopped.putFloat(CuttingBoardStation.ANGLE, angles[mark]);
@@ -739,9 +740,9 @@ public final class BoardLogic implements StationLogic {
         }
         String axeId = BuiltInRegistries.ITEM.getKey(tool.getItem()).toString();
         CompoundTag struck = new CompoundTag();
-        struck.putFloat(CuttingBoardStation.AT, Mth.clamp(at, 0.0F, 16.0F));
+        struck.putFloat(CuttingBoardStation.AT, Clamp.clamp(at, 0.0F, 16.0F));
         if (!Float.isNaN(atX)) {
-            struck.putFloat(CuttingBoardStation.AT_X, Mth.clamp(atX, 0.0F, 16.0F));
+            struck.putFloat(CuttingBoardStation.AT_X, Clamp.clamp(atX, 0.0F, 16.0F));
         }
         struck.putFloat(CuttingBoardStation.SPOT, spots[marks]);
         struck.putFloat(CuttingBoardStation.ANGLE, angles[marks]);

@@ -30,6 +30,7 @@ import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
 import com.pockyl.diegesis.api.scene.Visual;
 import com.pockyl.diegesis.api.state.StationState;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.FarmersDelightContent;
 import com.pockyl.handson_delight.RecipeParts;
 import com.pockyl.handson_delight.platform.Platform;
@@ -913,7 +914,7 @@ public final class PotBehavior implements StationBehavior {
     }
 
     private static int grade(StationView view) {
-        return Mth.clamp(view.state().data().getIntOr(CookingPotStation.GRADE, 0), 0, STARS);
+        return Clamp.clamp(view.state().data().getIntOr(CookingPotStation.GRADE, 0), 0, STARS);
     }
 
     private static int bonus(StationView view) {
@@ -922,7 +923,7 @@ public final class PotBehavior implements StationBehavior {
 
     /** The stars the cook has opened for this dish: one the first time, all three once they know it. */
     private static int openStars(StationView view) {
-        return Mth.clamp(view.state().data().getIntOr(CookingPotStation.OPEN_STARS, 0), 1, STARS);
+        return Clamp.clamp(view.state().data().getIntOr(CookingPotStation.OPEN_STARS, 0), 1, STARS);
     }
 
     /** Where the left edge of a star stands, the open ones centred over the icon; five pixels wide, they sit between its pixels. */
@@ -1549,8 +1550,8 @@ public final class PotBehavior implements StationBehavior {
     }
 
     private void shift(int index, float x, float z) {
-        float nx = Mth.clamp(itemX[index] + x, -ITEM_ROOM, ITEM_ROOM);
-        float nz = Mth.clamp(itemZ[index] + z, -ITEM_ROOM, ITEM_ROOM);
+        float nx = Clamp.clamp(itemX[index] + x, -ITEM_ROOM, ITEM_ROOM);
+        float nz = Clamp.clamp(itemZ[index] + z, -ITEM_ROOM, ITEM_ROOM);
         pushX[index] += nx - itemX[index];
         pushZ[index] += nz - itemZ[index];
         itemX[index] = nx;
@@ -1586,8 +1587,8 @@ public final class PotBehavior implements StationBehavior {
                 px = spoonX + dx * out;
                 pz = spoonZ + dz * out;
             }
-            px = Mth.clamp(px, -ITEM_ROOM, ITEM_ROOM);
-            pz = Mth.clamp(pz, -ITEM_ROOM, ITEM_ROOM);
+            px = Clamp.clamp(px, -ITEM_ROOM, ITEM_ROOM);
+            pz = Clamp.clamp(pz, -ITEM_ROOM, ITEM_ROOM);
         }
         pushX[index] = px - x;
         pushZ[index] = pz - z;
@@ -1600,7 +1601,7 @@ public final class PotBehavior implements StationBehavior {
         boolean holding = !Float.isNaN(gradeAge);
         boolean cold = view.state().getControl(CookingPotStation.HEATED) < 0.5F;
         int bar = holding ? BAR_LENGTH : cold ? 0 : Math.round(shownProgress * BAR_LENGTH);
-        int lit = holding ? Mth.clamp(Mth.floor((gradeAge - GRADE_WAIT) / GRADE_STAGGER) + 1, 0, grade(view)) : 0;
+        int lit = holding ? Clamp.clamp(Mth.floor((gradeAge - GRADE_WAIT) / GRADE_STAGGER) + 1, 0, grade(view)) : 0;
         int open = openStars(view);
         int rows = Math.min(open * STAR.length, holding ? lit * STAR.length : Math.round(shownStars * STAR.length));
         // The added servings show once the last star is lit.
@@ -1667,7 +1668,7 @@ public final class PotBehavior implements StationBehavior {
             pixels(shape, BAR_LEFT, BAR_TOP, bar, 1);
         }
         for (int star = 0; star < open; star++) {
-            int lit = Mth.clamp(rows - star * STAR.length, 0, STAR.length);
+            int lit = Clamp.clamp(rows - star * STAR.length, 0, STAR.length);
             for (int row = STAR.length - lit; row < STAR.length; row++) {
                 for (int column = 0; column < STAR_SIZE; column++) {
                     if (STAR[row].charAt(column) == '#') {

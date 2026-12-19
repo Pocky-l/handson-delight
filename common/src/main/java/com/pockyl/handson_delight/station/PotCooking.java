@@ -1,7 +1,6 @@
 package com.pockyl.handson_delight.station;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
@@ -9,6 +8,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
 
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.HandsOnConfig;
 import com.pockyl.handson_delight.HandsOnDelight;
 
@@ -302,7 +302,7 @@ public final class PotCooking {
         setsSaved = here() ? Math.max(0, left - cooked) : 0;
         savedAt = level().getGameTime();
         float earned = bonusCarried + cooked * PotLogic.bonusRate(grade) - (servings - cooked);
-        bonusCarried = Mth.clamp(earned, 0.0F, 0.999F);
+        bonusCarried = Clamp.clamp(earned, 0.0F, 0.999F);
         pot.handson$setCookTime(0);
         saved = 0.0F;
         batch = 0;

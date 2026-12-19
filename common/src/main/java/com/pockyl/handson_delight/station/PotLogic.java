@@ -23,6 +23,7 @@ import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.diegesis.api.state.TankContents;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.Cookable;
 import com.pockyl.handson_delight.HandsOnConfig;
 import com.pockyl.handson_delight.HandsOnDelight;
@@ -451,7 +452,7 @@ public final class PotLogic implements StationLogic {
 
     /** How many times as fast as one serving a batch cooks: sixteen servings take four times as long as one, so a full pot is still work. */
     public static float speed(int batch) {
-        return PACE / (float) Math.sqrt(Mth.clamp(batch, 1, SLOWEST_BATCH));
+        return PACE / (float) Math.sqrt(Clamp.clamp(batch, 1, SLOWEST_BATCH));
     }
 
     /** How many stars a player can fill for a dish: one the first time, more the more of it they have made. */
@@ -630,7 +631,7 @@ public final class PotLogic implements StationLogic {
 
     /** Where the client says the spoon is, -1 to 1 across the pot; a broken value is the middle, never a NaN kept in the stars. */
     private static float spoon(float at) {
-        return Float.isFinite(at) ? Mth.clamp(at, -1.0F, 1.0F) : 0.0F;
+        return Float.isFinite(at) ? Clamp.clamp(at, -1.0F, 1.0F) : 0.0F;
     }
 
     /**

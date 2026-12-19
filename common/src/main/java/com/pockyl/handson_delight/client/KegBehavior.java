@@ -28,6 +28,7 @@ import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
 import com.pockyl.diegesis.api.scene.Visual;
 import com.pockyl.diegesis.api.state.StationState;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.station.KegLogic;
 import com.pockyl.handson_delight.station.KegStation;
 import com.pockyl.handson_delight.station.KitchenKeg;
@@ -701,7 +702,7 @@ public final class KegBehavior implements StationBehavior {
     private void splashIn(StationView view, int index) {
         if (view.state().getTank(KegStation.DRINK).amount() == 0) {
             // On the dry slats: a soft knock on wood.
-            view.playSound(SoundEvents.WOOD_HIT, ITEM_NODES[index], 0.3F, 1.2F + 0.05F * index);
+            view.playSound(BlockSounds.WOOD_HIT, ITEM_NODES[index], 0.3F, 1.2F + 0.05F * index);
             return;
         }
         // Splashes and drops of the liquid itself where it lies on it (in the frame it is placed there), and rings across it.
@@ -739,7 +740,7 @@ public final class KegBehavior implements StationBehavior {
             Fluid drawn = keg.handson$drawn();
             dish = keg.handson$drinkOf(drawn);
             servings = keg.handson$drawnAmount() / Math.max(1, keg.handson$serving(drawn));
-            ready = keg.handson$recipes().stream().anyMatch(recipe -> recipe.resultFluid() != Fluids.EMPTY && recipe.resultFluid().isSame(drawn));
+            ready = keg.handson$recipes().stream().anyMatch(recipe -> recipe.resultFluid() != Fluids.EMPTY && recipe.resultFluid() == drawn);
         }
         if (progress > 0.0F) {
             sawFermenting = true;
@@ -759,7 +760,7 @@ public final class KegBehavior implements StationBehavior {
         int shownColour = colour;
         view.node("drink").ifPresent(node -> {
             node.setLiquidColor(shownColour);
-            node.setMottle(drink != null ? drink.mottle() : keg.handson$fluid().isSame(Fluids.WATER) ? WATER_MOTTLE : 0.0F);
+            node.setMottle(drink != null ? drink.mottle() : keg.handson$fluid() == Fluids.WATER ? WATER_MOTTLE : 0.0F);
         });
     }
 
@@ -767,7 +768,7 @@ public final class KegBehavior implements StationBehavior {
         if (fluid == Fluids.EMPTY) {
             return WATER_ALPHA << 24;
         }
-        if (fluid.isSame(Fluids.WATER)) {
+        if (fluid == Fluids.WATER) {
             return WATER_ALPHA << 24 | blend(BiomeColors.getAverageWaterColor((net.minecraft.client.multiplayer.ClientLevel) view.level(), view.pos()), WATER_IN_WOOD, 0.5F) & 0xFFFFFF;
         }
         Optional<KegLiquids.Drink> known = KegLiquids.of(fluid);
@@ -790,7 +791,7 @@ public final class KegBehavior implements StationBehavior {
             return Optional.empty();
         }
         Fluid fluid = keg.handson$fluid();
-        return keg.handson$recipes().stream().filter(recipe -> recipe.base().isSame(fluid) || recipe.base() == Fluids.EMPTY && fluid == Fluids.EMPTY)
+        return keg.handson$recipes().stream().filter(recipe -> recipe.base() == fluid || recipe.base() == Fluids.EMPTY && fluid == Fluids.EMPTY)
                 .filter(recipe -> keg.handson$makes(recipe, items)).findFirst();
     }
 
@@ -905,9 +906,9 @@ public final class KegBehavior implements StationBehavior {
      */
     private void swingLid(StationView view, float dt, boolean off) {
         float before = lid;
-        lid = Mth.clamp(lid + (off ? dt : -dt) / LID_MOVE, 0.0F, 1.0F);
+        lid = Clamp.clamp(lid + (off ? dt : -dt) / LID_MOVE, 0.0F, 1.0F);
         if (before < 1.0F && lid >= 1.0F) {
-            view.playSound(SoundEvents.WOOD_PLACE, "lid", 0.35F, 1.1F + view.level().getRandom().nextFloat() * 0.1F);
+            view.playSound(BlockSounds.WOOD_PLACE, "lid", 0.35F, 1.1F + view.level().getRandom().nextFloat() * 0.1F);
         } else if (before > 0.0F && lid <= 0.0F) {
             view.playSound(SoundEvents.BARREL_CLOSE, "lid", 0.4F, 1.0F + view.level().getRandom().nextFloat() * 0.1F);
         }
@@ -1089,8 +1090,8 @@ public final class KegBehavior implements StationBehavior {
         if (!hasTap()) {
             // Over the drink where the cursor is, a little above it, ready to go down.
             float surface = surfaceY();
-            view.cursorOn(surface).ifPresent(point -> offerAt.set(Mth.clamp(point.x, shape.rimX0() + 1.5F, shape.rimX1() - 1.5F),
-                    surface + OFFER_SIZE * 0.6F, Mth.clamp(point.z, shape.rimZ0() + 1.5F, shape.rimZ1() - 1.5F)));
+            view.cursorOn(surface).ifPresent(point -> offerAt.set(Clamp.clamp(point.x, shape.rimX0() + 1.5F, shape.rimX1() - 1.5F),
+                    surface + OFFER_SIZE * 0.6F, Clamp.clamp(point.z, shape.rimZ0() + 1.5F, shape.rimZ1() - 1.5F)));
             node.moveTo(offerAt.x - OFFER_ORIGIN.x, offerAt.y - OFFER_ORIGIN.y, offerAt.z - OFFER_ORIGIN.z, 0.0F);
             return;
         }
@@ -1145,7 +1146,7 @@ public final class KegBehavior implements StationBehavior {
         }
         boolean waiting = lidOff && progress > 0.0F;
         view.node("dial").ifPresent(node -> node.setTint(waiting ? WAITING_COLOR : DIAL_COLOR));
-        int now = Mth.clamp(Math.round(view.state().getControl(KegStation.TEMPERATURE)), 1, 5);
+        int now = Clamp.clamp(Math.round(view.state().getControl(KegStation.TEMPERATURE)), 1, 5);
         int wanted = Math.round(view.state().getControl(KegStation.WANTED));
         int key = now * 10 + wanted;
         if (key != drawnWarmth) {

@@ -21,6 +21,7 @@ import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
 import com.pockyl.diegesis.api.scene.Visual;
 import com.pockyl.diegesis.api.state.StationState;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.FarmersDelightContent;
 import com.pockyl.handson_delight.ItemNbt;
 import com.pockyl.handson_delight.RecipeParts;
@@ -562,7 +563,7 @@ public final class SkilletBehavior implements StationBehavior {
         if (!waits) {
             sizzle = 0.0F;
             // The sizzle grows as the side on the pan browns: the ear follows the frying without looking.
-            float down = Mth.clamp(data.getFloatOr(SkilletStation.DOWN, 0.0F), 0.0F, 1.0F);
+            float down = Clamp.clamp(data.getFloatOr(SkilletStation.DOWN, 0.0F), 0.0F, 1.0F);
             fryVoice -= dt;
             if (fryVoice <= 0.0F && !inAir) {
                 fryVoice = FRY_VOICE * (1.0F - 0.3F * down);
@@ -792,7 +793,7 @@ public final class SkilletBehavior implements StationBehavior {
                 if (dt > 0.0F && !tossedThisPress && !Float.isNaN(pressedAt)) {
                     float speed = (y - lastY) / dt;
                     if (speed > FLICK) {
-                        tossedThisPress = toss(view, Mth.clamp((speed - FLICK) / (HARDEST - FLICK), 0.0F, 1.0F));
+                        tossedThisPress = toss(view, Clamp.clamp((speed - FLICK) / (HARDEST - FLICK), 0.0F, 1.0F));
                     }
                 }
                 if (dt > 0.0F) {
@@ -855,7 +856,7 @@ public final class SkilletBehavior implements StationBehavior {
                 after(delay, () -> flip(view, node.get(), index, under, flight, rise, newUp));
             }
         }
-        view.playSound(SoundEvents.LANTERN_STEP, "pan", 0.35F, 0.8F + 0.2F * strength);
+        view.playSound(BlockSounds.LANTERN_STEP, "pan", 0.35F, 0.8F + 0.2F * strength);
         after(JERK_TIME * 0.6F + flight, () -> {
             view.playSound(FarmersDelightContent.SKILLET_ADD_FOOD, "pan", 0.55F, 0.95F + random.nextFloat() * 0.15F);
             for (int i = 0; i < 10; i++) {
@@ -955,7 +956,7 @@ public final class SkilletBehavior implements StationBehavior {
             if (view.state().data().getBooleanOr(SkilletStation.HEATED, false)) {
                 view.playSound(FarmersDelightContent.SKILLET_ADD_FOOD, "pan", 0.8F, 1.0F);
             }
-            view.playSound(SoundEvents.LANTERN_PLACE, "pan", 0.5F, 1.0F);
+            view.playSound(BlockSounds.LANTERN_PLACE, "pan", 0.5F, 1.0F);
         } else if (SkilletStation.EFFECT_REFUSED.equals(effect)) {
             ItemStack refused = ItemNbt.parse(view.level().registryAccess(), data.getCompound(SkilletStation.STACK));
             ghost(view, refused, 0).ifPresent(ghost -> {
@@ -964,7 +965,7 @@ public final class SkilletBehavior implements StationBehavior {
                 after(0.09F, () -> ghost.hopTo(0.0F, LAND_FROM + 2.0F, AWAY_Z * 0.5F, 1.2F, 0.22F));
                 after(0.31F, () -> ghost.setVisible(false));
             });
-            view.playSound(SoundEvents.LANTERN_HIT, "pan", 0.4F, 1.3F);
+            view.playSound(BlockSounds.LANTERN_HIT, "pan", 0.4F, 1.3F);
         } else if (SkilletStation.EFFECT_TAKEN.equals(effect)) {
             if (!Float.isNaN(takenByHandAt) && clock - takenByHandAt < HAND_TAKES) {
                 // Lifted out by the cook's own hand: it is in the fist now, nothing melts away towards the inventory.

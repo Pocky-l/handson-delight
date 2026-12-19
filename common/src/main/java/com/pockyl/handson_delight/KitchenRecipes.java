@@ -2,7 +2,6 @@ package com.pockyl.handson_delight;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -96,7 +95,7 @@ public final class KitchenRecipes {
         List<Identifier> unsent = new ArrayList<>();
         try {
             for (RecipeHolder<?> holder : payload.recipes()) {
-                ByteBuf entry = entry(holder, buffer.registryAccess());
+                ByteBuf entry = entry(holder, buffer);
                 if (entry != null) {
                     entries.add(entry);
                 } else {
@@ -117,11 +116,11 @@ public final class KitchenRecipes {
     }
 
     /** The recipe's bytes in the packet, or null when they do not read back as a recipe. */
-    private static ByteBuf entry(RecipeHolder<?> holder, RegistryAccess registries) {
+    private static ByteBuf entry(RecipeHolder<?> holder, RegistryFriendlyByteBuf buffer) {
         ByteBuf bytes = Unpooled.buffer();
         try {
-            RecipeHolder.STREAM_CODEC.encode(new RegistryFriendlyByteBuf(bytes, registries), holder);
-            RecipeHolder.STREAM_CODEC.decode(new RegistryFriendlyByteBuf(bytes.slice(), registries));
+            RecipeHolder.STREAM_CODEC.encode(new RegistryFriendlyByteBuf(bytes, buffer.registries(), buffer.ids()), holder);
+            RecipeHolder.STREAM_CODEC.decode(new RegistryFriendlyByteBuf(bytes.slice(), buffer.registries(), buffer.ids()));
             return bytes;
         } catch (RuntimeException e) {
             bytes.release();
@@ -137,7 +136,7 @@ public final class KitchenRecipes {
         for (int i = 0; i < count; i++) {
             ByteBuf entry = buffer.readSlice(buffer.readVarInt());
             try {
-                recipes.add(RecipeHolder.STREAM_CODEC.decode(new RegistryFriendlyByteBuf(entry, buffer.registryAccess())));
+                recipes.add(RecipeHolder.STREAM_CODEC.decode(new RegistryFriendlyByteBuf(entry, buffer.registries(), buffer.ids())));
             } catch (RuntimeException e) {
                 unread++;
             }

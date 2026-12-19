@@ -17,6 +17,7 @@ import com.pockyl.diegesis.api.state.SlotStorage;
 import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.RecipeParts;
 
 import java.util.ArrayList;
@@ -826,7 +827,7 @@ public final class OvenLogic implements StationLogic {
             float progress = oven.progress(place);
             int ticks = oven.ticksLeft(place);
             // In steps of two hundredths: the clients hear of it every few ticks, not every one.
-            baked[place] = (byte) (Math.round(Mth.clamp(progress, 0.0F, 1.0F) * 50.0F) * 2);
+            baked[place] = (byte) (Math.round(Clamp.clamp(progress, 0.0F, 1.0F) * 50.0F) * 2);
             if (ticks > 0) {
                 furthest = Math.max(furthest, progress);
                 left = left == 0 ? ticks : Math.min(left, ticks);

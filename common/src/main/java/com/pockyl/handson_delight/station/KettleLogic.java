@@ -19,6 +19,7 @@ import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.diegesis.api.state.TankContents;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.HandsOnDelight;
 
 import java.util.ArrayList;
@@ -121,7 +122,7 @@ public final class KettleLogic implements StationLogic {
     /** The kettle's recipes of the liquid it holds, or all of them while it holds none, in their order. */
     private List<StationRecipes.Candidate<KitchenKettle.Brewing>> candidates() {
         Fluid fluid = kettle.handson$fluid();
-        List<KitchenKettle.Brewing> recipes = kettle.handson$recipes().stream().filter(recipe -> fluid == Fluids.EMPTY || recipe.base().isSame(fluid))
+        List<KitchenKettle.Brewing> recipes = kettle.handson$recipes().stream().filter(recipe -> fluid == Fluids.EMPTY || recipe.base() == fluid)
                 .toList();
         return StationRecipes.candidates(recipes, KitchenKettle.Brewing::id, KitchenKettle.Brewing::ingredients);
     }
@@ -309,7 +310,7 @@ public final class KettleLogic implements StationLogic {
         ContainerData data = kettle.handson$data();
         int time = data.get(0);
         int total = data.get(1);
-        state.setControl(KettleStation.PROGRESS, total > 0 ? Mth.clamp((float) time / total, 0.0F, 1.0F) : 0.0F);
+        state.setControl(KettleStation.PROGRESS, total > 0 ? Clamp.clamp((float) time / total, 0.0F, 1.0F) : 0.0F);
         state.setControl(KettleStation.HEATED, kettle.handson$isHeated() ? 1.0F : 0.0F);
         float boil = kettle.handson$boil();
         state.setControl(KettleStation.BOIL, boil < 0.0F ? 1.0F : boil);

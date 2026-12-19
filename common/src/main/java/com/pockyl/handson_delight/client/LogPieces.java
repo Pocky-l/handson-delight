@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Vector3f;
 
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.station.ChoppingBlockStation;
 
 import java.util.ArrayList;
@@ -246,7 +247,7 @@ final class LogPieces {
 
     private static void vertex(VertexConsumer out, PoseStack.Pose at, int light, TextureAtlasSprite sprite, Vector3f normal, Vector3f p,
             float[] uv) {
-        out.addVertex(at, p.x, p.y, p.z).setColor(-1).setUv(sprite.getU(Mth.clamp(uv[0], 0.0F, 1.0F)), sprite.getV(Mth.clamp(uv[1], 0.0F, 1.0F)))
+        out.addVertex(at, p.x, p.y, p.z).setColor(-1).setUv(sprite.getU(Clamp.clamp(uv[0], 0.0F, 1.0F)), sprite.getV(Clamp.clamp(uv[1], 0.0F, 1.0F)))
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(at, normal.x, normal.y, normal.z);
     }
 }

@@ -195,7 +195,7 @@ abstract class CuttingBoardBlockEntityMixin implements KitchenBoard {
     }
 
     @Inject(method = "playProcessingSound", at = @At("HEAD"), cancellable = true, remap = false)
-    private void handson$oneSoundForABatch(SoundEvent sound, ItemStack tool, ItemStack item, CallbackInfo callback) {
+    private void handson$oneSoundForABatch(Level level, SoundEvent sound, ItemStack tool, ItemStack item, CallbackInfo callback) {
         if (CaughtDrops.isQuiet()) {
             callback.cancel();
         }

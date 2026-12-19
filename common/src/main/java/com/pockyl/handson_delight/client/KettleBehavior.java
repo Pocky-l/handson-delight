@@ -32,6 +32,7 @@ import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
 import com.pockyl.diegesis.api.scene.Visual;
 import com.pockyl.diegesis.api.state.StationState;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.HandsOnDelight;
 import com.pockyl.handson_delight.station.KettleLogic;
 import com.pockyl.handson_delight.station.KettleStation;
@@ -427,8 +428,9 @@ public final class KettleBehavior implements StationBehavior {
 
     /** What {@code vessel} becomes filled with {@code fluid}: the drink of the kettle's pouring, or the vessel itself when unknown. */
     private static ItemStack filled(KitchenKettle kettle, ItemStack vessel, Fluid fluid) {
-        if (vessel.is(Items.BUCKET) && fluid.getBucket() != Items.AIR) {
-            return new ItemStack(fluid.getBucket());
+        Item bucket = BuiltInRegistries.ITEM.getValue(fluid.getBucket());
+        if (vessel.is(Items.BUCKET) && bucket != Items.AIR) {
+            return new ItemStack(bucket);
         }
         ItemStack drink = kettle.handson$drinkOf(fluid);
         return drink.is(Items.AIR) ? vessel : drink;
@@ -569,7 +571,7 @@ public final class KettleBehavior implements StationBehavior {
     private void splashIn(StationView view, int index) {
         KitchenKettle kettle = kettle(view);
         if (kettle == null || kettle.handson$amount() == 0) {
-            view.playSound(SoundEvents.LANTERN_HIT, ITEM_NODES[index], 0.25F, 1.6F);
+            view.playSound(BlockSounds.LANTERN_HIT, ITEM_NODES[index], 0.25F, 1.6F);
             return;
         }
         splashAt[index] = true;
@@ -598,7 +600,7 @@ public final class KettleBehavior implements StationBehavior {
         int shownColour = colour;
         view.node("drink").ifPresent(node -> {
             node.setLiquidColor(shownColour);
-            node.setMottle(drink != null ? drink.mottle() : fluid.isSame(Fluids.WATER) ? WATER_MOTTLE : 0.0F);
+            node.setMottle(drink != null ? drink.mottle() : fluid == Fluids.WATER ? WATER_MOTTLE : 0.0F);
         });
         boolean wasReady = ready;
         servings = 0;
@@ -606,7 +608,7 @@ public final class KettleBehavior implements StationBehavior {
         dish = making.map(recipe -> kettle.handson$drinkOf(recipe.result())).orElse(ItemStack.EMPTY);
         int amount = view.state().getTank(KettleStation.DRINK).amount() * kettle.handson$capacity() / 100;
         if (dish.isEmpty() && fluid != Fluids.EMPTY && amount > 0
-                && kettle.handson$recipes().stream().anyMatch(recipe -> recipe.result().isSame(fluid))) {
+                && kettle.handson$recipes().stream().anyMatch(recipe -> recipe.result() == fluid)) {
             // A brewed drink waits to be poured; plain water or milk shows no badge.
             dish = kettle.handson$drinkOf(fluid);
             servings = Math.max(1, Math.round((float) amount / SERVING));
@@ -617,7 +619,7 @@ public final class KettleBehavior implements StationBehavior {
         }
         lastFluid = fluid;
         // Water boiled in a kettle that boils it first, with nothing to brew yet: it whistles, as a kettle on the stove does.
-        float boil = kettle.handson$boilsFirst() && fluid.isSame(Fluids.WATER) ? view.state().getControl(KettleStation.BOIL) : Float.NaN;
+        float boil = kettle.handson$boilsFirst() && fluid == Fluids.WATER ? view.state().getControl(KettleStation.BOIL) : Float.NaN;
         if (!Float.isNaN(lastBoil) && lastBoil < 1.0F && boil >= 1.0F && making.isEmpty()) {
             boiled(view);
         }
@@ -628,7 +630,7 @@ public final class KettleBehavior implements StationBehavior {
         if (fluid == Fluids.EMPTY) {
             return WATER_ALPHA << 24;
         }
-        if (fluid.isSame(Fluids.WATER)) {
+        if (fluid == Fluids.WATER) {
             return WATER_ALPHA << 24 | blend(BiomeColors.getAverageWaterColor((net.minecraft.client.multiplayer.ClientLevel) view.level(), view.pos()), WATER_IN_COPPER, 0.5F) & 0xFFFFFF;
         }
         Optional<KegLiquids.Drink> known = KegLiquids.of(fluid);
@@ -654,7 +656,7 @@ public final class KettleBehavior implements StationBehavior {
         if (items.isEmpty() || fluid == Fluids.EMPTY) {
             return Optional.empty();
         }
-        return kettle.handson$recipes().stream().filter(recipe -> recipe.base().isSame(fluid)).filter(recipe -> KettleLogic.matches(recipe, items)).findFirst();
+        return kettle.handson$recipes().stream().filter(recipe -> recipe.base() == fluid).filter(recipe -> KettleLogic.matches(recipe, items)).findFirst();
     }
 
     private void tooltip(StationView view) {
@@ -689,7 +691,7 @@ public final class KettleBehavior implements StationBehavior {
         boolean shownHere = view.isBlockHidden();
         if (lidOff != wasOpen && sawLid && shownHere) {
             // The lid lifted off the rim, or about to go back on.
-            view.playSound(SoundEvents.LANTERN_HIT, "lid", 0.35F, lidOff ? 1.5F : 1.3F);
+            view.playSound(BlockSounds.LANTERN_HIT, "lid", 0.35F, lidOff ? 1.5F : 1.3F);
         }
         sawLid = true;
         wasOpen = lidOff;
@@ -701,10 +703,10 @@ public final class KettleBehavior implements StationBehavior {
         float tip = cups.tip();
         float hold = cups.hold();
         if (hold > 0.0F && lastHold <= 0.0F) {
-            view.playSound(SoundEvents.LANTERN_HIT, "spout", 0.3F, 1.45F);
+            view.playSound(BlockSounds.LANTERN_HIT, "spout", 0.3F, 1.45F);
         } else if (hold <= 0.0F && lastHold > 0.0F) {
             landedAt = time;
-            view.playSound(SoundEvents.LANTERN_PLACE, "spout", 0.35F, 1.3F);
+            view.playSound(BlockSounds.LANTERN_PLACE, "spout", 0.35F, 1.3F);
         }
         lastHold = hold;
         // The cook's model has the kettle by its handle from the moment it leaves the stove until it stands again, its eyes on the cup.
@@ -783,9 +785,9 @@ public final class KettleBehavior implements StationBehavior {
      */
     private void moveLid(StationView view, float dt, boolean off, float hold, float tip) {
         float before = lid;
-        lid = Mth.clamp(lid + (off ? dt : -dt) / LID_MOVE, 0.0F, 1.0F);
+        lid = Clamp.clamp(lid + (off ? dt : -dt) / LID_MOVE, 0.0F, 1.0F);
         if (before < 1.0F && lid >= 1.0F || before > 0.0F && lid <= 0.0F) {
-            view.playSound(SoundEvents.LANTERN_PLACE, "lid", 0.4F, 1.25F + view.level().getRandom().nextFloat() * 0.1F);
+            view.playSound(BlockSounds.LANTERN_PLACE, "lid", 0.4F, 1.25F + view.level().getRandom().nextFloat() * 0.1F);
         }
         NodeView node = view.node("lid").orElse(null);
         if (node == null) {

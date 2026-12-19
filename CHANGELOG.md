@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.9.1+26.4.1] - Unreleased
+### Added
+- Minecraft 26.4.1, on Fabric with [Farmer's Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated) 26.4-3.6.32 or newer: everything of 1.9.1 on 26.3, [Cultural Delights](https://modrinth.com/mod/cultural-delights)' oven and vat and [Cooking for Blockheads](https://modrinth.com/mod/cooking-for-blockheads)' oven included.
+- Needs [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.28 or newer.
+
+### Known limits
+- NeoForge: Farmer's Delight has no NeoForge build for 26.4.
+- [Chopper's Delight](https://modrinth.com/mod/choppers-delight)'s decorated board and [REI](https://modrinth.com/mod/rei) have no 26.4 builds yet: their support is in this file but untested on 26.4.1.
+- VR hands ([Vivecraft](https://www.curseforge.com/minecraft/mc-mods/vivecraft)) are untested on 26.4.1: Vivecraft has no build for it yet.
+
 ## [1.9.1+26.3] - 2026-12-18
 ### Changed
 - The mod's description in the in-game mod list (Mod Menu on Fabric) now thanks the supporters on Patreon.

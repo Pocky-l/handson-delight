@@ -22,6 +22,7 @@ import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
 import com.pockyl.diegesis.api.scene.Visual;
 import com.pockyl.diegesis.impl.client.render.SceneDraw;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.FarmersDelightContent;
 import com.pockyl.handson_delight.ItemNbt;
 import com.pockyl.handson_delight.station.CuisineBoardStation;
@@ -458,7 +459,7 @@ public final class CuisineBehavior implements StationBehavior {
         node.get().setTint(offered && !striking ? OFFERED : 0xFFFFFFFF);
         int next = nextMark(view, finished);
         float markX = next >= 0 ? markX(view, finished, next) : (box[0] + box[1]) / 2.0F;
-        float x = over.map(point -> Mth.clamp(point.x, box[0], box[1])).orElse(markX);
+        float x = over.map(point -> Clamp.clamp(point.x, box[0], box[1])).orElse(markX);
         if (!striking) {
             overMark = next >= 0 && Math.abs(x - markX) < SNAP ? next : -1;
         }
@@ -690,7 +691,7 @@ public final class CuisineBehavior implements StationBehavior {
         // For the players around: the knife comes down in the cook's fist.
         view.playGesture("cut");
         if (overMark < 0) {
-            view.playSound(SoundEvents.WOOD_HIT, "surface", 0.25F, 1.6F);
+            view.playSound(BlockSounds.WOOD_HIT, "surface", 0.25F, 1.6F);
             return;
         }
         if (overMark == askedMark && clock - askedAt < 1.0F) {
@@ -879,7 +880,7 @@ public final class CuisineBehavior implements StationBehavior {
             part.scaleTo(0.86F, PRESS);
             part.moveTo(REST.x, -0.3F, REST.z, PRESS);
         });
-        view.playSound(SoundEvents.WOOL_STEP, "surface", 0.45F, 0.8F);
+        view.playSound(BlockSounds.WOOL_STEP, "surface", 0.45F, 0.8F);
         after(PRESS * 2, () -> {
             showContents(view, afterIt, true);
             view.playSound(FarmersDelightContent.BOARD_PLACE, "surface", 0.4F, 1.2F);
@@ -926,8 +927,8 @@ public final class CuisineBehavior implements StationBehavior {
         node.moveTo(to.x, to.y, to.z, ROLL_TIME);
         node.rotateTo(0.0F, turn, 0.0F, ROLL_TIME);
         node.scaleTo(1.0F, ROLL_TIME);
-        view.playSound(SoundEvents.WOOL_STEP, "surface", 0.4F, 1.0F);
-        after(ROLL_TIME * 0.45F, () -> view.playSound(SoundEvents.WOOL_STEP, "surface", 0.35F, 1.15F));
+        view.playSound(BlockSounds.WOOL_STEP, "surface", 0.4F, 1.0F);
+        after(ROLL_TIME * 0.45F, () -> view.playSound(BlockSounds.WOOL_STEP, "surface", 0.35F, 1.15F));
         after(ROLL_TIME, () -> {
             node.setVisible(false);
             showContents(view, afterIt, false);
@@ -1020,7 +1021,7 @@ public final class CuisineBehavior implements StationBehavior {
     private void cut(StationView view, CompoundTag data) {
         ListTag results = data.getListOrEmpty(CuisineBoardStation.RESULTS);
         ItemStack piece = results.isEmpty() ? ItemStack.EMPTY : ItemNbt.parse(view.level().registryAccess(), results.getCompound(0));
-        int pieces = Mth.clamp(piece.getCount(), 2, PIECES);
+        int pieces = Clamp.clamp(piece.getCount(), 2, PIECES);
         view.playSound(FarmersDelightContent.KNIFE_CUT, "surface", 0.8F, 0.95F + view.level().getRandom().nextFloat() * 0.15F);
         cutting = true;
         float[] at = box.clone();
@@ -1071,7 +1072,7 @@ public final class CuisineBehavior implements StationBehavior {
             after(0.09F, () -> node.hopTo(0.0F, 4.0F, -6.0F, 1.2F, 0.22F));
             after(0.31F, () -> node.setVisible(false));
         });
-        view.playSound(SoundEvents.WOOD_HIT, "surface", 0.4F, 0.8F);
+        view.playSound(BlockSounds.WOOD_HIT, "surface", 0.4F, 0.8F);
     }
 
     /** Shows {@code stack} on {@code node} lying flat, {@code size} pixels across, built from its icon where it has one. */

@@ -1,6 +1,5 @@
 package com.pockyl.handson_delight;
 
-import net.minecraft.util.Mth;
 
 import com.pockyl.handson_delight.platform.Platform;
 
@@ -181,7 +180,7 @@ public final class HandsOnConfig {
         try {
             float value = Float.parseFloat(values.getProperty(key, String.valueOf(fallback)).trim().replace(',', '.'));
             if (Float.isFinite(value)) {
-                read = Mth.clamp(value, SHORTEST_TIME, LONGEST_TIME);
+                read = Clamp.clamp(value, SHORTEST_TIME, LONGEST_TIME);
             }
         } catch (NumberFormatException exception) {
             HandsOnDelight.LOGGER.warn("{} in {} is no number, using {}", key, FILE, fallback);
@@ -194,7 +193,7 @@ public final class HandsOnConfig {
     private static int readBatch(Properties values, String key, int fallback) {
         int read = fallback;
         try {
-            read = Mth.clamp(Integer.parseInt(values.getProperty(key, String.valueOf(fallback)).trim()), 1, MOST_AT_ONCE);
+            read = Clamp.clamp(Integer.parseInt(values.getProperty(key, String.valueOf(fallback)).trim()), 1, MOST_AT_ONCE);
         } catch (NumberFormatException exception) {
             HandsOnDelight.LOGGER.warn("{} in {} is no whole number, using {}", key, FILE, fallback);
         }

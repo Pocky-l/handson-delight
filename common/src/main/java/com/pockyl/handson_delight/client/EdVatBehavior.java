@@ -28,6 +28,7 @@ import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
 import com.pockyl.diegesis.api.scene.Visual;
 import com.pockyl.diegesis.api.state.StationState;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.HandsOnDelight;
 import com.pockyl.handson_delight.RecipeParts;
 import com.pockyl.handson_delight.station.EdVatLogic;
@@ -287,7 +288,7 @@ public final class EdVatBehavior implements StationBehavior {
         }
         if (isLiquid(stack)) {
             Fluid fluid = access().liquidOf(stack).get().fluid();
-            return recipes.stream().anyMatch(recipe -> recipe.fluids().stream().anyMatch(wanted -> wanted.isSame(fluid)));
+            return recipes.stream().anyMatch(recipe -> recipe.fluids().stream().anyMatch(wanted -> wanted == fluid));
         }
         return recipes.stream().anyMatch(recipe -> recipe.isStageItem(stack)
                 || recipe.ingredients().stream().anyMatch(ingredient -> ingredient.test(stack)));
@@ -418,7 +419,7 @@ public final class EdVatBehavior implements StationBehavior {
         if (fluid == Fluids.EMPTY || access() == null) {
             return;
         }
-        Item full = empty.is(Items.BUCKET) ? fluid.getBucket()
+        Item full = empty.is(Items.BUCKET) ? BuiltInRegistries.ITEM.getValue(fluid.getBucket())
                 : access().containersOf(fluid).stream().filter(stack -> !stack.is(fluid.getBucket())).findFirst().map(ItemStack::getItem)
                 .orElse(Items.AIR);
         if (full != Items.AIR && dip == null) {
@@ -609,7 +610,7 @@ public final class EdVatBehavior implements StationBehavior {
         int style = 0;
         for (Property<?> property : block.getProperties()) {
             if (property.getName().equals("style") && block.getValue(property) instanceof Integer value) {
-                style = Mth.clamp(value, 0, STYLES.length - 1);
+                style = Clamp.clamp(value, 0, STYLES.length - 1);
             }
         }
         String model = style == 0 ? "body" : "body_" + STYLES[style];
@@ -670,7 +671,7 @@ public final class EdVatBehavior implements StationBehavior {
             at = path.sub(LID_REST);
             if (lidFlown >= 1.0F) {
                 if (lidFlight > 0) {
-                    view.playSound(SoundEvents.COPPER_PLACE, "lid", 0.5F, 1.15F);
+                    view.playSound(BlockSounds.COPPER_PLACE, "lid", 0.5F, 1.15F);
                 }
                 lidFlight = 0;
             }
@@ -721,13 +722,13 @@ public final class EdVatBehavior implements StationBehavior {
         float before = lidUp;
         lidUp = up ? Math.min(1.0F, lidUp + dt / LID_TIME) : Math.max(0.0F, lidUp - dt / LID_TIME);
         if (up && !wasLifting && before < 1.0F) {
-            view.playSound(SoundEvents.COPPER_STEP, "lid", 0.5F, 1.2F);
+            view.playSound(BlockSounds.COPPER_STEP, "lid", 0.5F, 1.2F);
         }
         if (before > 0.0F && lidUp <= 0.0F) {
-            view.playSound(SoundEvents.COPPER_PLACE, "lid", 0.5F, 1.1F);
+            view.playSound(BlockSounds.COPPER_PLACE, "lid", 0.5F, 1.1F);
         }
         if (before < 1.0F && lidUp >= 1.0F) {
-            view.playSound(SoundEvents.COPPER_HIT, "lid", 0.35F, 1.0F);
+            view.playSound(BlockSounds.COPPER_HIT, "lid", 0.35F, 1.0F);
         }
         wasLifting = up;
         float k = up ? KitchenMotions.out(lidUp) : lidUp * lidUp;
@@ -753,7 +754,7 @@ public final class EdVatBehavior implements StationBehavior {
         int stage = view.state().data().getIntOr(EdVatStation.STAGE_NOW, 0);
         boolean aging = making.isPresent() && (progress > 0.0F || stage > 0);
         if (aging) {
-            float along = Mth.clamp((stage + progress) / stages, 0.0F, 1.0F);
+            float along = Clamp.clamp((stage + progress) / stages, 0.0F, 1.0F);
             target = KitchenLooks.mix(target, made(making.get().result()), TURNING * KitchenMotions.smooth(along));
         }
         if (target != shownColor) {
@@ -781,7 +782,7 @@ public final class EdVatBehavior implements StationBehavior {
         if (fluid == Fluids.EMPTY) {
             return WATER;
         }
-        if (fluid.isSame(Fluids.WATER)) {
+        if (fluid == Fluids.WATER) {
             return WATER;
         }
         int color = access() == null ? WATER

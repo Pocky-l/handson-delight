@@ -29,6 +29,7 @@ import com.pockyl.diegesis.api.client.StationBehavior;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
 import com.pockyl.diegesis.api.scene.Visual;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.ItemNbt;
 import com.pockyl.handson_delight.station.KitchenSteamer;
 import com.pockyl.handson_delight.station.SteamerStation;
@@ -419,10 +420,10 @@ public final class SteamerBehavior implements StationBehavior {
             });
         }
         if (lifted) {
-            view.playSound(SoundEvents.BAMBOO_HIT, "pot", 0.45F, 1.2F);
+            view.playSound(BlockSounds.BAMBOO_HIT, "pot", 0.45F, 1.2F);
         }
         if (landed) {
-            view.playSound(SoundEvents.BAMBOO_PLACE, "pot", 0.45F, 1.0F);
+            view.playSound(BlockSounds.BAMBOO_PLACE, "pot", 0.45F, 1.0F);
         }
         // The pot is no rack: it opens nothing, so it is never outlined.
         view.node("pot").ifPresent(node -> node.setOutlined(false));
@@ -526,13 +527,13 @@ public final class SteamerBehavior implements StationBehavior {
         }
         float before = lidOff;
         // Racks still stand on it aside: it goes back once they are on the tower.
-        lidOff = Mth.clamp(lidOff + ((working || anyAside()) && capped ? dt : -dt) / LID_TIME, 0.0F, 1.0F);
+        lidOff = Clamp.clamp(lidOff + ((working || anyAside()) && capped ? dt : -dt) / LID_TIME, 0.0F, 1.0F);
         if (before <= 0.0F && lidOff > 0.0F) {
             // Off the top: the steam under it comes out at once.
-            view.playSound(SoundEvents.LANTERN_HIT, "pot", 0.3F, 1.5F);
+            view.playSound(BlockSounds.LANTERN_HIT, "pot", 0.3F, 1.5F);
             puff(view, tower);
         } else if (before > 0.0F && lidOff <= 0.0F || before < 1.0F && lidOff >= 1.0F) {
-            view.playSound(SoundEvents.WOOD_PLACE, "pot", 0.4F, 1.3F);
+            view.playSound(BlockSounds.WOOD_PLACE, "pot", 0.4F, 1.3F);
         }
         node.setVisible(capped);
         float top = rackY(tower.racks());
@@ -795,7 +796,7 @@ public final class SteamerBehavior implements StationBehavior {
 
     /** Opens rack {@code rack} (clamped to the tower): the racks over it go onto the stack aside, the ones under it come back. */
     private static void openAt(StationView view, SteamerTower tower, int rack) {
-        int next = Mth.clamp(rack, 0, tower.racks() - 1);
+        int next = Clamp.clamp(rack, 0, tower.racks() - 1);
         if (next == openRack(view, tower)) {
             return;
         }
@@ -872,9 +873,9 @@ public final class SteamerBehavior implements StationBehavior {
             if (rack >= 0 && rack < RACKS) {
                 droppedAt[rack] = clock;
             }
-            view.playSound(SoundEvents.BAMBOO_PLACE, "pot", 0.6F, 1.0F);
+            view.playSound(BlockSounds.BAMBOO_PLACE, "pot", 0.6F, 1.0F);
         } else if (SteamerStation.EFFECT_LID.equals(effect)) {
-            view.playSound(SoundEvents.WOOD_PLACE, "pot", 0.5F, 1.2F);
+            view.playSound(BlockSounds.WOOD_PLACE, "pot", 0.5F, 1.2F);
         } else if (SteamerStation.EFFECT_WATER.equals(effect)) {
             view.spawnParticles(DiegesisParticles.SPLASH, new Vector3f(8.0F, 6.0F, 8.0F), new Vector3f(0.0F, 6.0F, 0.0F), 1.5F, 6,
                     SPLASH_COLOR);
@@ -914,7 +915,7 @@ public final class SteamerBehavior implements StationBehavior {
                     node.hopTo(rest.x, 0.0F, rest.z, 2.0F, FLY_TIME);
                     shown[rack][place] = stack.copy();
                     previewing[rack][place] = false;
-                    after(FLY_TIME, () -> view.playSound(SoundEvents.BAMBOO_HIT, "pot", 0.25F, 1.6F
+                    after(FLY_TIME, () -> view.playSound(BlockSounds.BAMBOO_HIT, "pot", 0.25F, 1.6F
                             + random.nextFloat() * 0.2F));
                 });
             });
@@ -966,7 +967,7 @@ public final class SteamerBehavior implements StationBehavior {
                 ghost.scaleTo(0.4F, 0.22F);
             });
         });
-        view.playSound(SoundEvents.BAMBOO_HIT, "pot", 0.4F, 0.8F);
+        view.playSound(BlockSounds.BAMBOO_HIT, "pot", 0.4F, 0.8F);
     }
 
     private Optional<NodeView> ghost(StationView view, ItemStack stack) {

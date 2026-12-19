@@ -3,7 +3,6 @@ package com.pockyl.handson_delight.client;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -87,7 +86,7 @@ record OvenLook(Door door, float doorOpen, float doorTime, float trayOut, float 
      */
     static final OvenLook EXTRA = new OvenLook(Door.NONE, 0.0F, 0.01F, 6.5F, 0.4F, new float[] {2.3F, 0.0F, -2.3F},
             new float[] {2.0F, 0.0F, -2.0F}, 1.0F, 0.3F, new Vector3f(8.0F, 8.0F, 3.5F), new Vector3f(8.0F, 16.3F, 8.0F),
-            SoundEvents.LANTERN_PLACE, SoundEvents.LANTERN_HIT, new String[0], Models.NONE, 0xFFFFFF, 0x78);
+            BlockSounds.LANTERN_PLACE, BlockSounds.LANTERN_HIT, new String[0], Models.NONE, 0xFFFFFF, 0x78);
 
     private static SoundEvent sound(String namespace, String path) {
         return SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(namespace, path));

@@ -13,6 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 import com.pockyl.diegesis.api.client.NodePainter;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.HandsOnDelight;
 
 /**
@@ -44,7 +45,7 @@ final class PanOil implements NodePainter {
     /** Runs out while {@code frying}, dries off otherwise. */
     void frame(float dt, boolean frying) {
         clock += dt;
-        amount = Mth.clamp(amount + (frying ? dt / GROW : -dt / DRY), 0.0F, 1.0F);
+        amount = Clamp.clamp(amount + (frying ? dt / GROW : -dt / DRY), 0.0F, 1.0F);
     }
 
     @Override
@@ -59,7 +60,7 @@ final class PanOil implements NodePainter {
         for (int i = 0; i < places.length; i++) {
             float half = size * SPREAD * 0.5F * (0.55F + 0.45F * grown);
             float shimmer = 1.0F - SHIMMER + SHIMMER * Mth.sin(clock * 2.6F + i * 1.9F);
-            int alpha = Mth.clamp(Math.round(255.0F * amount * shimmer), 0, 255);
+            int alpha = Clamp.clamp(Math.round(255.0F * amount * shimmer), 0, 255);
             poseStack.pushPose();
             poseStack.translate(places[i][0], 0.0F, places[i][1]);
             // Quarter turns only: pixels turned by any other angle break the grid they share with the pan.

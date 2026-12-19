@@ -2,6 +2,8 @@ package com.pockyl.handson_delight.station;
 
 import net.minecraft.util.Mth;
 
+import com.pockyl.handson_delight.Clamp;
+
 /**
  * How well a pot is stirred, in stars from 0 to 3, judged on the server from where the spoon is. Wide rounds at a steady pace one
  * way fill the stars; circling the middle, shaking back and forth or an uneven hand hold them lower, and they drain when the spoon
@@ -89,7 +91,7 @@ public final class StirSkill {
             if (now != lastAtServer) {
                 allowance = (now - lastAtServer) + SLACK;
             }
-            double step = Mth.clamp(at - lastAtRaw, 0.0, allowance);
+            double step = Clamp.clamp(at - lastAtRaw, 0.0, allowance);
             allowance -= step;
             clock = lastAt + step;
         }
@@ -111,7 +113,7 @@ public final class StirSkill {
                 }
                 turned += step;
             }
-            wideness += Mth.clamp((radius - NARROW) / (WIDE - NARROW), 0.0F, 1.0F);
+            wideness += Clamp.clamp((radius - NARROW) / (WIDE - NARROW), 0.0F, 1.0F);
             steps++;
             if (clock - windowStart >= WINDOW) {
                 judge(clock, cooking);
@@ -130,7 +132,7 @@ public final class StirSkill {
         float change = Float.isNaN(pace) || speed <= 0.0F ? 0.0F : Math.abs((float) Math.log(speed / pace));
         float steady = 1.0F - Math.max(0.0F, change - 0.2F) / 0.9F;
         boolean oneWay = !shook && (way == 0.0F || Math.signum(turned) == way);
-        float quality = oneWay ? Mth.clamp(pacing, 0.0F, 1.0F) * Mth.clamp(steady, 0.0F, 1.0F) * wideness / steps : 0.0F;
+        float quality = oneWay ? Clamp.clamp(pacing, 0.0F, 1.0F) * Clamp.clamp(steady, 0.0F, 1.0F) * wideness / steps : 0.0F;
         if (cooking) {
             float worth = Math.min(open, MOST * Math.min(1.0F, quality / ENOUGH));
             stars = worth > stars ? Math.min(worth, stars + RISE * seconds) : Math.max(worth, stars - FALL * seconds);

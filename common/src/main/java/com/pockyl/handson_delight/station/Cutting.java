@@ -3,7 +3,6 @@ package com.pockyl.handson_delight.station;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -18,6 +17,7 @@ import vectorwing.farmersdelight.common.block.PieBlock;
 import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
 import vectorwing.farmersdelight.common.crafting.CuttingBoardRecipe;
 
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.FarmersDelightContent;
 import com.pockyl.handson_delight.KitchenRecipes;
 import com.pockyl.handson_delight.KitchenTags;
@@ -212,7 +212,7 @@ public final class Cutting {
         int pieces = chosenFirst(cached, recipesFor(cached.ordered(), item), chosen).stream().findFirst().map(Cutting::pieces).orElse(2);
         // n cuts across make n + 1 pieces; n cuts through the middle make 2n wedges.
         int marks = style == Style.WEDGES ? (pieces + 1) / 2 : pieces - 1;
-        return new Plan(Mth.clamp(marks, 1, MOST_MARKS), style);
+        return new Plan(Clamp.clamp(marks, 1, MOST_MARKS), style);
     }
 
     /** A pie or a cake put down whole, an addon's too: cut in wedges like Farmer's Delight's. */

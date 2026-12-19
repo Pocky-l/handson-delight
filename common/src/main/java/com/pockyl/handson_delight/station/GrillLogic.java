@@ -1,7 +1,6 @@
 package com.pockyl.handson_delight.station;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -13,6 +12,7 @@ import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
 
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.ItemNbt;
 
 /**
@@ -191,9 +191,9 @@ public final class GrillLogic implements StationLogic {
             int time = grill.time(place);
             boolean turned = grill.turned(place);
             data.putBoolean(GrillStation.TURNED + place, turned);
-            data.putFloat(GrillStation.LOWER + place, steps(Mth.clamp((turned ? time - half : time) / half, 0.0F, 1.0F)));
+            data.putFloat(GrillStation.LOWER + place, steps(Clamp.clamp((turned ? time - half : time) / half, 0.0F, 1.0F)));
             data.putBoolean(GrillStation.WAITS + place, grill.canTurn(place));
-            data.putFloat(GrillStation.BURN + place, grill.burnt(place) ? 1.0F : steps(Mth.clamp((time - 2.0F * half) / (2.0F * half), 0.0F, 1.0F)));
+            data.putFloat(GrillStation.BURN + place, grill.burnt(place) ? 1.0F : steps(Clamp.clamp((time - 2.0F * half) / (2.0F * half), 0.0F, 1.0F)));
         }
         data.putBoolean(GrillStation.LIT, grill.heated());
         if (!data.equals(state.data())) {

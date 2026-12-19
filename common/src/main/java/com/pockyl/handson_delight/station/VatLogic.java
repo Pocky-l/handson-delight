@@ -19,6 +19,7 @@ import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.diegesis.api.state.TankContents;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
+import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.HandsOnDelight;
 import com.pockyl.handson_delight.KitchenTags;
 import com.pockyl.handson_delight.RecipeParts;
@@ -433,7 +434,7 @@ public final class VatLogic implements StationLogic {
         StationState state = station.state();
         int time = vat.progress();
         int total = vat.total();
-        state.setControl(VatStation.PROGRESS, time > 0 && total > 0 ? Mth.clamp((float) time / total, 0.0F, 1.0F) : 0.0F);
+        state.setControl(VatStation.PROGRESS, time > 0 && total > 0 ? Clamp.clamp((float) time / total, 0.0F, 1.0F) : 0.0F);
         int brew = brew(places(), vat.servings());
         // What waits and is no drink (ice cream) is a liquid of its own look: thick and creamy.
         Identifier liquid = !vat.servings().isEmpty() && !KitchenVat.isDrink(KitchenVat.recipes(station.level()), vat.servings())

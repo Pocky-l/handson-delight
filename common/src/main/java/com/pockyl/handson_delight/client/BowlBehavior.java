@@ -556,7 +556,7 @@ public final class BowlBehavior implements StationBehavior {
             view.spawnParticles(DiegesisParticles.SPLASH, new Vector3f(x, surface(), z), new Vector3f(0.0F, 3.0F, 0.0F), 0.4F, 2, shownColor);
             view.playSound(PotSounds.SCOOP, "batter", 0.18F, 1.4F + view.level().getRandom().nextFloat() * 0.2F);
         } else {
-            view.playSound(SoundEvents.SAND_STEP, "batter", 0.12F, 1.6F);
+            view.playSound(BlockSounds.SAND_STEP, "batter", 0.12F, 1.6F);
         }
     }
 
@@ -853,7 +853,7 @@ public final class BowlBehavior implements StationBehavior {
                 view.spawnParticles(DiegesisParticles.SPLASH, where, new Vector3f(0.0F, 5.0F, 0.0F), 0.6F, 4, 0xFF000000 | shownColor);
                 view.playSound(PotSounds.PLOP, "item_" + index, 0.25F, 1.5F);
             } else {
-                view.playSound(SoundEvents.WOOD_HIT, "item_" + index, 0.2F, 1.6F);
+                view.playSound(BlockSounds.WOOD_HIT, "item_" + index, 0.2F, 1.6F);
             }
         }
     }

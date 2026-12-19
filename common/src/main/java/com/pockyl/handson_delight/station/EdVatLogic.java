@@ -23,6 +23,7 @@ import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.diegesis.api.state.TankContents;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
+import com.pockyl.handson_delight.Clamp;
 
 import java.util.List;
 import java.util.Optional;
@@ -627,7 +628,7 @@ public final class EdVatLogic implements StationLogic {
     private void pourFor(Player player, KitchenEdVat.Aging recipe, int wanted) {
         KitchenEdVat.Access access = KitchenEdVat.access();
         Fluid inside = vat.handson$fluid();
-        if (access == null || inside != Fluids.EMPTY && recipe.fluids().stream().noneMatch(fluid -> fluid.isSame(inside))) {
+        if (access == null || inside != Fluids.EMPTY && recipe.fluids().stream().noneMatch(fluid -> fluid == inside)) {
             return;
         }
         Inventory inventory = player.getInventory();
@@ -641,7 +642,7 @@ public final class EdVatLogic implements StationLogic {
             for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
                 ItemStack stack = inventory.getItem(slot);
                 Optional<KitchenEdVat.Liquid> liquid = access.liquidOf(stack);
-                if (liquid.isEmpty() || !recipe.fluids().stream().anyMatch(fluid -> fluid.isSame(liquid.get().fluid()))) {
+                if (liquid.isEmpty() || !recipe.fluids().stream().anyMatch(fluid -> fluid == liquid.get().fluid())) {
                     continue;
                 }
                 int amount = liquid.get().amount();
@@ -669,7 +670,7 @@ public final class EdVatLogic implements StationLogic {
 
     /** How full the vat looks: its liquid, and what was made waiting in it, a little higher for every serving. */
     static int brew(int amount, ItemStack servings) {
-        int liquid = Math.round((float) BREW_MOST * Mth.clamp(amount, 0, KitchenEdVat.CAPACITY) / KitchenEdVat.CAPACITY);
+        int liquid = Math.round((float) BREW_MOST * Clamp.clamp(amount, 0, KitchenEdVat.CAPACITY) / KitchenEdVat.CAPACITY);
         int waiting = servings.isEmpty() ? 0 : Math.min(BREW_MOST, SERVINGS_FIRST + SERVINGS_MORE * (servings.getCount() - 1));
         return Math.max(liquid, waiting);
     }
@@ -678,7 +679,7 @@ public final class EdVatLogic implements StationLogic {
         StationState state = station.state();
         int time = vat.handson$time();
         int total = vat.handson$timeTotal();
-        state.setControl(EdVatStation.PROGRESS, total > 0 ? Mth.clamp((float) time / total, 0.0F, 1.0F) : 0.0F);
+        state.setControl(EdVatStation.PROGRESS, total > 0 ? Clamp.clamp((float) time / total, 0.0F, 1.0F) : 0.0F);
         state.setControl(EdVatStation.LID, lid(station));
         int brew = brew(vat.handson$amount(), vat.handson$servings());
         TankContents tank = brew > 0 ? TankContents.of(VatLogic.BREW_LIQUID, brew) : TankContents.EMPTY;

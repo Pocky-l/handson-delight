@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.9.2+26.4.1] - Unreleased
+## [1.9.2+26.4.1] - 2026-12-20
 ### Added
 - Also runs on Minecraft 26.4, with Fabric API 0.169.4 or newer.
 

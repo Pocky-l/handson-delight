@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.9.3+26.4.1] - 2026-12-22
+### Fixed
+- With [Jacaranda](https://modrinth.com/mod/jacaranda) a rare or enchanted item in the recipe book no longer covers the whole book in purple.
+
 ## [1.9.2+26.4.1] - 2026-12-20
 ### Added
 - Also runs on Minecraft 26.4, with Fabric API 0.169.4 or newer.

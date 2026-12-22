@@ -1,9 +1,12 @@
 package com.pockyl.handson_delight.platform;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity;
 import vectorwing.farmersdelight.common.block.entity.CuttingBoardBlockEntity;
 import vectorwing.farmersdelight.common.block.entity.AbstractStoveBlockEntity;
@@ -31,6 +34,21 @@ public interface Platform {
     Optional<CookingPotRecipe> findRecipe(Level level, List<ItemStack> items);
 
     List<CookingPotRecipe> cookingRecipes(Level level);
+
+    /**
+     * {@code serving} was taken out of {@code pot} by {@code player}, past the result slot of the pot's own menu: what another mod does to
+     * the dish there (Quality Food gives it its quality) is done to it here.
+     */
+    default void served(BlockEntity pot, ItemStack serving, Player player) {
+    }
+
+    /** {@code dish} was fried of {@code raw}: what another mod hands on from one to the other (Quality Food's quality) it gets. */
+    default void fried(ItemStack dish, ItemStack raw) {
+    }
+
+    /** {@code dish} was made of {@code layers} by {@code craft}, outside a crafting table: what another mod does to a craft is done to it. */
+    default void crafted(ItemStack dish, Recipe<?> craft, List<ItemStack> layers, Player player) {
+    }
 
     /** What lies on a cutting board: its one slot holds a stack. */
     ItemStack getItem(CuttingBoardBlockEntity board);

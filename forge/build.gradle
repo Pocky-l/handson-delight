@@ -96,8 +96,17 @@ dependencies {
     modCompileOnly "maven.modrinth:nethers-delight:${nethers_delight_version}"
     // Vintage Delight's fermenting jar is a keg station too: compiled against it only.
     modCompileOnly "maven.modrinth:vintage-delight:${vintage_delight_version}"
+    // Quality Food gives the stations' dishes their quality: compiled against it only.
+    modCompileOnly "maven.modrinth:quality-food:${quality_food_version}"
     devMods "com.pockyl.diegesis:forge:${diegesis_version}"
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+// -Pqualityfood runs the game and the game tests with Quality Food: the dishes made at the stations get their quality.
+if (providers.gradleProperty('qualityfood').isPresent()) {
+    dependencies {
+        modRuntimeOnly "maven.modrinth:quality-food:${quality_food_version}"
+    }
 }
 
 // -Paddons runs the game and the game tests with the most downloaded Farmer's Delight addons (Modrinth version ids), so that the

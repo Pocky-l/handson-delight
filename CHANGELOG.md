@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.9.2] - 2026-12-22
+### Fixed
+- With [Quality Food](https://modrinth.com/mod/quality-food) older than 2.5.0 your dishes keep their quality too: a dish from the cooking pot, food fried in the skillet or on the stove and a dish put together on the cutting board are as good as what you made them of.
+
 ## [1.9.1] - 2026-12-18
 ### Added
 - The cutting board of [Ribbits Delight](https://github.com/rawchickenNEG/RibbitDelight) opens the cutting board station.

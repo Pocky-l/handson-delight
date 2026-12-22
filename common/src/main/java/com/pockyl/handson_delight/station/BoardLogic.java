@@ -780,6 +780,7 @@ public final class BoardLogic implements StationLogic {
         made.leftovers().forEach(left -> give(player, left));
         for (ItemStack result : made.dishes()) {
             result.onCraftedBy(station.level(), player, result.getCount());
+            Platform.INSTANCE.crafted(result, dish.get().recipe(), layers, player);
             ItemStack onBoard = board.handson$stored();
             if (onBoard.isEmpty() || ItemStack.isSameItemSameTags(onBoard, result)) {
                 int room = Math.min(result.getMaxStackSize(), board.handson$maxStack()) - onBoard.getCount();

@@ -1,9 +1,12 @@
 package com.pockyl.handson_delight.forge;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -51,6 +54,21 @@ public final class ForgePlatform implements Platform {
     @Override
     public List<CookingPotRecipe> cookingRecipes(Level level) {
         return level.getRecipeManager().getAllRecipesFor(ModRecipeTypes.COOKING.get());
+    }
+
+    @Override
+    public void served(BlockEntity pot, ItemStack serving, Player player) {
+        QualityFood.served(pot, serving, player);
+    }
+
+    @Override
+    public void fried(ItemStack dish, ItemStack raw) {
+        QualityFood.fried(dish, raw);
+    }
+
+    @Override
+    public void crafted(ItemStack dish, Recipe<?> craft, List<ItemStack> layers, Player player) {
+        QualityFood.crafted(dish, craft, layers, player);
     }
 
     @Override

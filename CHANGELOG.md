@@ -4,6 +4,9 @@
 ### Changed
 - The mod's description in the in-game mod list (Mod Menu on Fabric) now thanks the supporters on Patreon.
 
+### Fixed
+- With [Jacaranda](https://modrinth.com/mod/jacaranda) a rare or enchanted item in the recipe book no longer covers the whole book in purple.
+
 ## [1.9.0+1.21.11] - 2026-12-12
 ### Changed
 - In VR ([Vivecraft](https://www.curseforge.com/minecraft/mc-mods/vivecraft)) done food is taken out of the skillet by hand: grip it and it is in your fist.

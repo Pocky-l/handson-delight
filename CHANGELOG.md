@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.10.2+1.21.1] - 2026-12-22
+### Fixed
+- With [Jacaranda](https://modrinth.com/mod/jacaranda) a rare or enchanted item in the recipe book no longer covers the whole book in purple.
+
 ## [1.10.1+1.21.1] - 2026-12-18
 ### Added
 - The cutting board of [Ribbits Delight](https://github.com/rawchickenNEG/RibbitDelight) opens the cutting board station.

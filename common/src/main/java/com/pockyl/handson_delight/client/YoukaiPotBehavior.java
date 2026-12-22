@@ -97,6 +97,8 @@ public final class YoukaiPotBehavior implements StationBehavior {
     private static final float SPOON_HOME_EASE = 0.6F;
     private static final float SPOON_HOME_RATE = 1.8F;
     private static final float SPOON_HOME_GRIP = 2.0F;
+    /** This near its rest, pixels and share of the grip, the ladle is where the block draws it. */
+    private static final float SPOON_HOME = 0.04F;
     private static final float HAND_MEMORY = 2.5F;
     private static final float SEND_INTERVAL = 0.12F;
     private static final float SEND_TRAVEL = 0.2F;
@@ -249,8 +251,17 @@ public final class YoukaiPotBehavior implements StationBehavior {
 
     @Override
     public void onClose(StationView view) {
+        stroking = false;
+        heldByClick = false;
         book.shut(view);
         YoukaiPotFlights.clear(view.pos());
+    }
+
+    /** The stockpot's copy stays until its ladle is back at its rest, where the block has it. */
+    @Override
+    public boolean holdsBlock(StationView view) {
+        return pot(view) != null && view.node("ladle").isPresent()
+                && (grip > SPOON_HOME || Math.hypot(tipX - REST_X, tipZ) > SPOON_HOME);
     }
 
     @Override

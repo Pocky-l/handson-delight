@@ -2,7 +2,7 @@
 
 ## [1.9.2] - 2026-12-22
 ### Fixed
-- With [Quality Food](https://modrinth.com/mod/quality-food) older than 2.5.0 your dishes keep their quality too: a dish from the cooking pot, food fried in the skillet or on the stove and a dish put together on the cutting board are as good as what you made them of.
+- With [Quality Food](https://modrinth.com/mod/quality-food) older than 2.5.0 dishes from the pot, skillet, stove and cutting board keep the quality of what you made them of.
 - With [Jacaranda](https://modrinth.com/mod/jacaranda) a rare or enchanted item in the recipe book no longer covers the whole book in purple.
 
 - With [Youkai's Feasts](https://modrinth.com/mod/gensokyo-delight-youkais-feasts) the stockpot's ladle eases back to its rest when you leave instead of jumping, and no longer follows the cursor by itself when you come back.

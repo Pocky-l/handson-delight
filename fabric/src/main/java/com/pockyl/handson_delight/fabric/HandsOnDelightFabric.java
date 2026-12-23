@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
 import com.pockyl.handson_delight.HandsOnDelight;
+import com.pockyl.handson_delight.MealMastery;
 import com.pockyl.handson_delight.assembly.BoardDishes;
 import com.pockyl.handson_delight.assembly.BookDishes;
 
@@ -47,6 +48,10 @@ public final class HandsOnDelightFabric implements ModInitializer {
             }
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> READY.remove(handler));
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> READY.clear());
+        ServerTickEvents.START_SERVER_TICK.register(server -> MealMastery.tick());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            READY.clear();
+            MealMastery.clear();
+        });
     }
 }

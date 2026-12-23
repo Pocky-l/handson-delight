@@ -22,6 +22,8 @@ import vectorwing.farmersdelight.common.registry.ModRecipeTypes;
 
 import com.pockyl.handson_delight.FarmersDelightContent;
 import com.pockyl.handson_delight.platform.Platform;
+import com.pockyl.handson_delight.station.KitchenChiller;
+import com.pockyl.handson_delight.station.KitchenEdVat;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -159,5 +161,16 @@ public final class ForgePlatform implements Platform {
     @Override
     public Ingredient unwrap(Ingredient ingredient) {
         return ingredient;
+    }
+
+    /** Extra Delight's classes are touched only once it is known to be there. */
+    @Override
+    public KitchenEdVat.Access edVats() {
+        return isLoaded(KitchenEdVat.MOD_ID) ? EdVats.INSTANCE : null;
+    }
+
+    @Override
+    public KitchenChiller.Access edChillers() {
+        return isLoaded(KitchenChiller.MOD_ID) ? EdChillers.INSTANCE : null;
     }
 }

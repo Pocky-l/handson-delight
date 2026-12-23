@@ -7,6 +7,11 @@ plugins {
 // Patrons in the in-game description.
 apply from: rootProject.file('gradle/supporters.gradle')
 
+var extraDelight = providers.gradleProperty('extradelight').isPresent()
+// The world of a run with Extra Delight keeps that mod's dimension and does not load without it: such runs have a folder of their own.
+var gameTestDir = extraDelight ? 'run/gametest_extradelight' : 'run/gametest'
+var testNamespace = extraDelight ? 'handson_extradelight' : project.mod_id
+
 legacyForge {
     version = "${minecraft_version}-${forge_version}"
 
@@ -32,8 +37,8 @@ legacyForge {
         gameTestServer {
             type = 'gameTestServer'
             // Own directory, with Diegesis in its mods folder (see syncDevMods).
-            gameDirectory = project.file('run/gametest')
-            systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
+            gameDirectory = project.file(gameTestDir)
+            systemProperty 'forge.enabledGameTestNamespaces', testNamespace
         }
 
         configureEach {
@@ -96,6 +101,8 @@ dependencies {
     modCompileOnly "maven.modrinth:nethers-delight:${nethers_delight_version}"
     // Vintage Delight's fermenting jar is a keg station too: compiled against it only.
     modCompileOnly "maven.modrinth:vintage-delight:${vintage_delight_version}"
+    // Extra Delight's oven, mixing bowl, vat, melting pot, chiller and dough shaping board are stations too: compiled against it only.
+    modCompileOnly "maven.modrinth:extra-delight-unofficial-port:${extra_delight_version}"
     // Quality Food gives the stations' dishes their quality: compiled against it only.
     modCompileOnly "maven.modrinth:quality-food:${quality_food_version}"
     devMods "com.pockyl.diegesis:forge:${diegesis_version}"
@@ -201,6 +208,24 @@ if (providers.gradleProperty('twilight').isPresent()) {
     }
 }
 
+// -Pextradelight runs only the game tests of Extra Delight's stations, with Extra Delight: it overrides Farmer's Delight's stews,
+// cocoa, pies and dough and adds pot recipes of the same food, so other tests fail with it by design. Its tests and their template
+// are in src/extradelight, under a game test namespace of their own.
+if (extraDelight) {
+    dependencies {
+        modRuntimeOnly "maven.modrinth:extra-delight-unofficial-port:${extra_delight_version}"
+    }
+    sourceSets.main.java.srcDir 'src/extradelight/java'
+    sourceSets.main.resources.srcDir 'src/extradelight/resources'
+}
+
+// -Pmealmastery runs the game tests with Farmer's Delight Meal Mastery: what is taken at a station counts as cooked.
+if (providers.gradleProperty('mealmastery').isPresent()) {
+    dependencies {
+        modRuntimeOnly 'maven.modrinth:farmers-delight-meal-mastery:VE8lx0FP' // Meal Mastery 1.0.2 for Forge
+    }
+}
+
 // -Pculinary runs the game tests with Culinary Compat, which turns Pam's HarvestCraft crafts that need its cutting board into cuts of
 // several things at once on Farmer's Delight's board, made at the board's station too. It does so only with Cooking for Blockheads.
 // The rest is the pack of the player who reported it (Discord, 2026-11-16).
@@ -249,12 +274,12 @@ if (crafttweaker) {
 
 var syncDevMods = tasks.register('syncDevMods', Sync) {
     from(configurations.devMods)
-    into 'run/gametest/mods'
+    into "${gameTestDir}/mods"
 }
 
 // Forge 1.20.1 runs the game tests on a dedicated server, in a world made from server.properties: a flat one.
 var prepareGameTestServer = tasks.register('prepareGameTestServer') {
-    var dir = project.file('run/gametest')
+    var dir = project.file(gameTestDir)
     inputs.property('kubejs', kubejs)
     inputs.property('crafttweaker', crafttweaker)
     inputs.property('culinary', culinary)

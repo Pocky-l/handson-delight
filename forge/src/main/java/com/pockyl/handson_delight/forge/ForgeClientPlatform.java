@@ -6,6 +6,8 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 
 import com.pockyl.handson_delight.client.ClientPlatform;
 
@@ -21,5 +23,17 @@ public final class ForgeClientPlatform implements ClientPlatform {
         ModelManager models = Minecraft.getInstance().getModelManager();
         BakedModel model = models.getModel(id);
         return model == models.getMissingModel() ? null : model;
+    }
+
+    @Override
+    public int fluidColor(Fluid fluid) {
+        int tint = IClientFluidTypeExtensions.of(fluid).getTintColor();
+        // A fluid that is not tinted draws its texture as it is: its colour is then the texture's, which the caller reads itself.
+        return tint == 0xFFFFFFFF ? 0 : tint;
+    }
+
+    @Override
+    public ResourceLocation fluidTexture(Fluid fluid) {
+        return IClientFluidTypeExtensions.of(fluid).getStillTexture();
     }
 }

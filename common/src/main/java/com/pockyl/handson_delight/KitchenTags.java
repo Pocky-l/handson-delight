@@ -41,6 +41,8 @@ public final class KitchenTags {
     public static final TagKey<Item> TOSSED = tag("tossed");
     /** A dish in a bowl that is arranged, never tossed. */
     public static final TagKey<Item> ARRANGED = tag("arranged");
+    /** A grater: at the board it is rubbed over the food, never brought down on it as a knife. */
+    public static final TagKey<Item> GRATERS = tag("graters");
 
     private KitchenTags() {
     }

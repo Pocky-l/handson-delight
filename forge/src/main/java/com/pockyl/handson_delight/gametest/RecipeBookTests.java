@@ -69,6 +69,12 @@ public final class RecipeBookTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty")
+    public static void aDishTakenAtAStationIsMastered(GameTestHelper helper) {
+        MealMasteryTests.aDishTakenAtAStationIsMastered(helper,
+                FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "cook")));
+    }
+
     private static ServerPlayer channelless(GameTestHelper helper) {
         ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), new GameProfile(UUID.randomUUID(), "npc"));
         new ServerGamePacketListenerImpl(helper.getLevel().getServer(), new Connection(PacketFlow.SERVERBOUND), player);

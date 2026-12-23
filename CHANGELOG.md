@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.10.0] - 2026-12-23
+### Added
+- Extra Delight's workstations are stations on Forge, with its [unofficial backport](https://modrinth.com/mod/extra-delight-unofficial-port) 1.1.6:
+  - the oven: lay the dough on its tray or pan, push it in and close the door;
+  - the mixing bowl: crack the eggs, pour the milk and stir with the spoon;
+  - the melting pot: melt chocolate, marshmallows or ice and draw it off into bottles;
+  - the vat: fill it, put on the lid and let it age;
+  - the chiller: an ice box whose doors swing open, with a mold on its shelf and a drip pan;
+  - the dough shaping board: roll the dough out with the pin and press the cutter into it.
+- Each of the six can be turned off in `config/handson_delight.properties` and keeps its own menu then.
+- Extra Delight's box grater is rubbed over the food on the cutting board instead of chopping like a knife.
+- Dishes cooked at the stations count for [Meal Mastery](https://modrinth.com/mod/farmers-delight-meal-mastery), and its cooking speed bonus works at them (GitHub #75).
+
+### Changed
+- Needs [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.27 or newer.
+
+### Fixed
+- In the recipe book, a long line under a recipe no longer runs over the edge of the page.
+
 ## [1.9.2] - 2026-12-22
 ### Fixed
 - With [Quality Food](https://modrinth.com/mod/quality-food) older than 2.5.0 dishes from the pot, skillet, stove and cutting board keep the quality of what you made them of.

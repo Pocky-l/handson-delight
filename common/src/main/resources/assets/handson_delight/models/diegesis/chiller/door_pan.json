@@ -1,0 +1,103 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "extradelight:block/ice_box_front",
+    "front": "extradelight:block/ice_box_front",
+    "zinc": "handson_delight:block/chiller/zinc"
+  },
+  "elements": [
+    {
+      "name": "door_pan",
+      "from": [
+        9,
+        2,
+        0
+      ],
+      "to": [
+        15,
+        8,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            8,
+            7,
+            14
+          ],
+          "texture": "#front"
+        },
+        "east": {
+          "uv": [
+            1,
+            8,
+            2,
+            14
+          ],
+          "texture": "#front"
+        },
+        "south": {
+          "uv": [
+            7,
+            8,
+            1,
+            14
+          ],
+          "texture": "#front"
+        },
+        "west": {
+          "uv": [
+            6,
+            8,
+            7,
+            14
+          ],
+          "texture": "#front"
+        },
+        "up": {
+          "uv": [
+            1,
+            8,
+            7,
+            9
+          ],
+          "texture": "#front"
+        },
+        "down": {
+          "uv": [
+            1,
+            13,
+            7,
+            14
+          ],
+          "texture": "#front"
+        }
+      }
+    },
+    {
+      "name": "door_pan_panel",
+      "from": [
+        10,
+        3,
+        1.1
+      ],
+      "to": [
+        14,
+        7,
+        1.1
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            10,
+            9,
+            14,
+            13
+          ],
+          "texture": "#zinc"
+        }
+      }
+    }
+  ]
+}

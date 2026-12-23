@@ -229,6 +229,8 @@ final class RecipeBook implements NodePainter {
     /** Small things at the foot of a page: how big, how far apart; the dish at the head of its page. */
     private static final float FOOT_SIZE = 12.0F;
     private static final float FOOT_PITCH = 15.0F;
+    /** The widest the row at the foot may be: the right page clear of the fold, with a little paper either side. */
+    private static final float FOOT_ROOM = UNITS_WIDE - FOLD_WIDTH - 6.0F;
     private static final float DISH_SIZE = 20.0F;
     private static final float DISH_Y = 3.0F;
     /** The least light the book is drawn in, block and sky: a torch-lit kitchen. */
@@ -2300,15 +2302,19 @@ final class RecipeBook implements NodePainter {
             // The note stands close after the last thing, as a time after its clock.
             float noteWide = note == null ? 0.0F : font.width(note) + 1.0F;
             float wide = foot.isEmpty() ? noteWide : (foot.size() - 1) * FOOT_PITCH + FOOT_SIZE + noteWide;
-            float x = middle - wide / 2.0F;
+            // A row wider than the page (the vat's salt, lid and "14 days") is drawn smaller as a whole.
+            float fit = Math.min(1.0F, FOOT_ROOM / wide);
+            float size = FOOT_SIZE * fit;
+            float footY = footMiddle - size / 2.0F;
+            float x = middle - wide * fit / 2.0F;
             for (ItemStack small : foot) {
-                canvas.item(small, x, bottom, FOOT_SIZE);
-                laid.add(new Drawn(x, bottom, FOOT_SIZE, small, -1));
-                x += FOOT_PITCH;
+                canvas.item(small, x, footY, size);
+                laid.add(new Drawn(x, footY, size, small, -1));
+                x += FOOT_PITCH * fit;
             }
             if (note != null) {
-                float noteX = foot.isEmpty() ? x : x - FOOT_PITCH + FOOT_SIZE + 1.0F;
-                canvas.text(note, noteX, footMiddle - font.lineHeight / 2.0F + 1.0F);
+                float noteX = foot.isEmpty() ? x : x + (FOOT_SIZE - FOOT_PITCH + 1.0F) * fit;
+                canvas.text(note, noteX, footMiddle - (font.lineHeight / 2.0F - 1.0F) * fit, fit);
             }
         }
         if (live) {
@@ -2570,6 +2576,12 @@ final class RecipeBook implements NodePainter {
             Matrix4f matrix = new Matrix4f(poseStack.last().pose()).translate(x, y, ITEM_LIFT).scale(scale, scale, 1.0F);
             Minecraft.getInstance().font.drawInBatch(Component.literal(text).getVisualOrderText(), 0.0F, 0.0F, INK, false, matrix, buffers,
                     Font.DisplayMode.NORMAL, 0, shade);
+        }
+
+        /** The same, of text laid out already. */
+        void text(FormattedCharSequence text, float x, float y, float scale) {
+            Matrix4f matrix = new Matrix4f(poseStack.last().pose()).translate(x, y, ITEM_LIFT).scale(scale, scale, 1.0F);
+            Minecraft.getInstance().font.drawInBatch(text, 0.0F, 0.0F, INK, false, matrix, buffers, Font.DisplayMode.NORMAL, 0, shade);
         }
 
         void text(FormattedCharSequence text, float x, float y) {

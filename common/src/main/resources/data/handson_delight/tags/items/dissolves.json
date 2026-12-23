@@ -16,6 +16,18 @@
     {
       "id": "#forge:dusts/salt",
       "required": false
+    },
+    {
+      "id": "#forge:gunpowder",
+      "required": false
+    },
+    {
+      "id": "extradelight:yeast",
+      "required": false
+    },
+    {
+      "id": "#forge:chili/powder",
+      "required": false
     }
   ]
 }

@@ -8,15 +8,23 @@ import com.pockyl.diegesis.api.client.DiegesisClient;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.client.LiquidLook;
 import com.pockyl.diegesis.api.client.ParticleStyle;
+import com.pockyl.handson_delight.HandsOnConfig;
 import com.pockyl.handson_delight.HandsOnDelight;
 import com.pockyl.handson_delight.assembly.BoardDishes;
+import com.pockyl.handson_delight.station.BowlStation;
+import com.pockyl.handson_delight.station.ChillerLogic;
+import com.pockyl.handson_delight.station.ChillerStation;
 import com.pockyl.handson_delight.station.CookingPotStation;
 import com.pockyl.handson_delight.station.CuttingBoardStation;
 import com.pockyl.handson_delight.station.KegStation;
 import com.pockyl.handson_delight.station.BasinStation;
 import com.pockyl.handson_delight.station.CuisineBoardStation;
+import com.pockyl.handson_delight.station.DoughShapingStation;
+import com.pockyl.handson_delight.station.EdVatStation;
 import com.pockyl.handson_delight.station.GrillStation;
 import com.pockyl.handson_delight.station.KettleStation;
+import com.pockyl.handson_delight.station.MeltingPotLogic;
+import com.pockyl.handson_delight.station.MeltingPotStation;
 import com.pockyl.handson_delight.station.MokaStation;
 import com.pockyl.handson_delight.station.OvenStation;
 import com.pockyl.handson_delight.station.SkilletStation;
@@ -36,6 +44,7 @@ public final class HandsOnDelightClient {
     public static final ResourceLocation SCROLL_FLAME = HandsOnDelight.id("scroll_flame");
     public static final ResourceLocation HEAT = HandsOnDelight.id("heat");
     public static final ResourceLocation GRAIN = HandsOnDelight.id("grain");
+    public static final ResourceLocation MIST = HandsOnDelight.id("mist");
     @SuppressWarnings("removal")
     private static final ResourceLocation DIEGESIS_BUBBLE = new ResourceLocation("diegesis", "bubble");
 
@@ -73,6 +82,24 @@ public final class HandsOnDelightClient {
         DiegesisClient.registerBehavior(SkilletStation.ID, SkilletBehavior::new);
         DiegesisClient.registerBehavior(StoveStation.ID, StoveBehavior::new);
         DiegesisClient.registerBehavior(OvenStation.CFB_ID, OvenBehavior::cfb);
+        DiegesisClient.registerBehavior(OvenStation.ED_ID, OvenBehavior::extra);
+        DiegesisClient.registerBehavior(BowlStation.ID, BowlBehavior::new);
+        // What is mixed in the bowl: thick, nearly opaque; its colour is set by the scene.
+        DiegesisClient.registerLiquid(EdVatStation.BREW_LIQUID, LiquidLook.of(0xD0B8D8F0));
+        DiegesisClient.registerLiquid(BowlStation.BATTER_LIQUID, LiquidLook.of(0xF0E8D8B8).thick(0.8F));
+        DiegesisClient.registerBehavior(EdVatStation.ID, EdVatBehavior::new);
+        DiegesisClient.registerBehavior(MeltingPotStation.ID, MeltingPotBehavior::new);
+        // What has melted in the melting pot (chocolate syrup, marshmallow fluff), coloured by the code; thick, so that it moves slowly.
+        DiegesisClient.registerLiquid(MeltingPotLogic.MELTED_LIQUID, LiquidLook.of(0xF0FFFFFF).thick(0.8F));
+        DiegesisClient.registerBehavior(ChillerStation.ID, ChillerBehavior::new);
+        // What sets in the chiller (syrup, milk, cream, juice), coloured by the code and thick; and the melt water in its drip pan.
+        DiegesisClient.registerLiquid(ChillerLogic.SYRUP_LIQUID, LiquidLook.of(0xF4FFFFFF).thick(0.8F));
+        DiegesisClient.registerLiquid(ChillerLogic.MELT_WATER_LIQUID, LiquidLook.of(0xB04A7FE0));
+        // Extra Delight's dough shaping board is worked through that block's own menu: the client's own station, registered here.
+        if (HandsOnConfig.doughShaping()) {
+            DoughShapingStation.register();
+        }
+        DiegesisClient.registerBehavior(DoughShapingStation.ID, DoughShapingBehavior::new);
         DiegesisClient.registerLiquid(CookingPotStation.BROTH_LIQUID, LiquidLook.of(0xE0B0A070).thick(0.6F));
         // Twilight's fiery pot holds a molten broth: lava's own surface, glowing in the dark, slow as lava.
         DiegesisClient.registerLiquid(CookingPotStation.FIERY_BROTH_LIQUID,
@@ -105,6 +132,9 @@ public final class HandsOnDelightClient {
         }
         DiegesisClient.registerParticle(PAN_SMOKE, ParticleStyle.builder(steam).color(0x58C8C6C2).size(1.8F, 2.6F).life(1.6F, 2.4F)
                 .gravity(-4.0F).drag(0.75F).grow(3.0F).wobble(1.0F).fadeIn(0.3F).build());
+        // Cold air out of the chiller: white and soft as steam, but it sinks and spreads as it rolls out.
+        DiegesisClient.registerParticle(MIST, ParticleStyle.builder(steam).color(0x60FFFFFF).size(1.2F, 1.8F).life(1.8F, 2.8F)
+                .gravity(3.5F).drag(0.8F).grow(1.9F).wobble(0.5F).fadeIn(0.35F).emissive().build());
         DiegesisClient.registerParticle(HEAT, ParticleStyle.builder(frames("heat", 4)).color(0x48FFFFFF)
                 .size(3.0F, 4.0F).life(0.8F, 1.3F).gravity(-5.0F).drag(0.6F).grow(0.4F).wobble(0.3F).fadeIn(0.4F).build());
         DiegesisClient.registerParticle(SCROLL_FLAME, ParticleStyle.builder(new ResourceLocation("minecraft", "flame")).color(0xFFFFFFFF)

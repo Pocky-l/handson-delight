@@ -28,6 +28,7 @@ public final class AddonMixins implements IMixinConfigPlugin {
     private static final List<String> YOUKAI = List.of("youkaisfeasts", "youkaishomecoming");
     private static final List<String> CHOPPERS = List.of("choppersdelight");
     private static final List<String> HEARTH = List.of("hearthandharvest");
+    private static final List<String> EXTRA_DELIGHT = List.of("extradelight");
     private static final List<String> VINTAGE = List.of("vintagedelight");
     /** The Youkai mods' drinks as fluids, which their kettle and tank stations pour and tap: Feasts 0.4.5, Homecoming 2.6.6. */
     private static final String YOUKAI_DRINKS = "dev.xkmc.youkaishomecoming.content.item.fluid.IYHFluidItem";
@@ -80,6 +81,15 @@ public final class AddonMixins implements IMixinConfigPlugin {
             Map.entry("HearthCaskMixin", Needs.member(HEARTH, "isSealed")),
             Map.entry("HearthCaskAccess", Needs.member(HEARTH, "isSealed")),
             // Vintage Delight's jar reads its recipes and takes their ingredients as the station does since 0.1.6.
+            // Extra Delight has only an unofficial build on 1.20.1; the official 1.21.1 one has other packages.
+            Map.entry("MixingBowlMixin", Needs.mod(EXTRA_DELIGHT)),
+            Map.entry("MeltingPotMixin", Needs.mod(EXTRA_DELIGHT)),
+            Map.entry("ChillerMixin", Needs.mod(EXTRA_DELIGHT)),
+            Map.entry("EdOvenMixin", Needs.mod(EXTRA_DELIGHT)),
+            Map.entry("EdVatMixin", Needs.mod(EXTRA_DELIGHT)),
+            Map.entry("EdVatRecipeMixin", Needs.mod(EXTRA_DELIGHT)),
+            Map.entry("EdVatBlockMixin", Needs.mod(EXTRA_DELIGHT)),
+            Map.entry("DoughShapingBlockMixin", Needs.mod(EXTRA_DELIGHT)),
             Map.entry("VintageJarMixin", Needs.member(VINTAGE, "consumeIngredient")));
 
     @Override

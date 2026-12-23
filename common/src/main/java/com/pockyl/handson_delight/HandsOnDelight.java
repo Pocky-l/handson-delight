@@ -4,6 +4,8 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 
+import com.pockyl.handson_delight.station.BowlStation;
+import com.pockyl.handson_delight.station.ChillerStation;
 import com.pockyl.handson_delight.station.CookingPotStation;
 import com.pockyl.handson_delight.station.CuttingBoardStation;
 import com.pockyl.handson_delight.station.KegStation;
@@ -11,6 +13,8 @@ import com.pockyl.handson_delight.station.BasinStation;
 import com.pockyl.handson_delight.station.CuisineBoardStation;
 import com.pockyl.handson_delight.station.GrillStation;
 import com.pockyl.handson_delight.station.KettleStation;
+import com.pockyl.handson_delight.station.EdVatStation;
+import com.pockyl.handson_delight.station.MeltingPotStation;
 import com.pockyl.handson_delight.station.MokaStation;
 import com.pockyl.handson_delight.station.OvenStation;
 import com.pockyl.handson_delight.station.SkilletStation;
@@ -77,6 +81,19 @@ public final class HandsOnDelight {
         if (HandsOnConfig.oven()) {
             OvenStation.register();
         }
+        if (HandsOnConfig.mixingBowl()) {
+            BowlStation.register();
+        }
+        if (HandsOnConfig.meltingPot()) {
+            MeltingPotStation.register();
+        }
+        if (HandsOnConfig.chiller()) {
+            ChillerStation.register();
+        }
+        if (HandsOnConfig.edVat()) {
+            EdVatStation.register();
+        }
+        MealMastery.register();
     }
 
     @SuppressWarnings("removal")

@@ -46,8 +46,17 @@ public final class HandsOnConfig {
             "  aging times (faster in the dark).",
             "fermenting_jar: Vintage Delight's fermenting jar as a station, when that mod is there. Off, it keeps its own menu.",
             "  It keeps its own fermenting times.",
-            "oven: Cooking for Blockheads' oven as a station, when that mod is there. Off, it keeps its own menu. It keeps its",
-            "  own baking time (its config's ovenCookTimeMultiplier).",
+            "oven: Cooking for Blockheads' oven, which keeps its own baking time (its config's ovenCookTimeMultiplier), and Extra",
+            "  Delight's oven, which keeps its recipes' times, as stations, when those mods are there. Off, they keep their own menus.",
+            "melting_pot: Extra Delight's melting pot as a station, when that mod is there. Off, it keeps its own menu. It",
+            "  keeps its own melting times.",
+            "chiller: Extra Delight's chiller as a station, when that mod is there. Off, it keeps its own menu. It keeps its",
+            "  own setting times and its ice.",
+            "mixing_bowl: Extra Delight's mixing bowl as a station, when that mod is there. Off, it keeps its own menu.",
+            "ed_vat: Extra Delight's vat as a station, when that mod is there. Off, it keeps its own menu. It keeps its own",
+            "  aging times. On, it also ages with no containers in it and keeps what it made to be drawn into them.",
+            "dough_shaping: Extra Delight's dough shaping board as a station, when that mod is there. Off, it keeps its own",
+            "  menu. Each player's own: read on their client.",
             "youkai_hints: Youkai's Feasts' squares on the right of the screen while one of its blocks is looked at (what it",
             "  takes next, what lies in it and its progress). Off by default.",
             "remove_crafting_recipes: Farmer's Delight's food crafts (sandwiches, salads, rolls, pies, feasts) are made on the",
@@ -85,6 +94,11 @@ public final class HandsOnConfig {
     private static boolean mokaPot = true;
     private static boolean youkaiHints = false;
     private static boolean oven = true;
+    private static boolean meltingPot = true;
+    private static boolean chiller = true;
+    private static boolean mixingBowl = true;
+    private static boolean edVat = true;
+    private static boolean doughShaping = true;
     private static boolean cask = true;
     private static boolean fermentingJar = true;
     private static boolean removeCraftingRecipes = true;
@@ -128,6 +142,11 @@ public final class HandsOnConfig {
         mokaPot = read(values, "moka_pot", mokaPot);
         youkaiHints = read(values, "youkai_hints", youkaiHints);
         oven = read(values, "oven", oven);
+        meltingPot = read(values, "melting_pot", meltingPot);
+        chiller = read(values, "chiller", chiller);
+        mixingBowl = read(values, "mixing_bowl", mixingBowl);
+        edVat = read(values, "ed_vat", edVat);
+        doughShaping = read(values, "dough_shaping", doughShaping);
         cask = read(values, "cask", cask);
         fermentingJar = read(values, "fermenting_jar", fermentingJar);
         removeCraftingRecipes = read(values, "remove_crafting_recipes", removeCraftingRecipes);
@@ -251,6 +270,26 @@ public final class HandsOnConfig {
 
     public static boolean mokaPot() {
         return mokaPot;
+    }
+
+    public static boolean meltingPot() {
+        return meltingPot;
+    }
+
+    public static boolean chiller() {
+        return chiller;
+    }
+
+    public static boolean mixingBowl() {
+        return mixingBowl;
+    }
+
+    public static boolean edVat() {
+        return edVat;
+    }
+
+    public static boolean doughShaping() {
+        return doughShaping;
     }
 
     public static boolean cask() {

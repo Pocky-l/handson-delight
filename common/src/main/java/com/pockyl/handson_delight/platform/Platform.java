@@ -13,6 +13,9 @@ import vectorwing.farmersdelight.common.block.entity.AbstractStoveBlockEntity;
 import vectorwing.farmersdelight.common.block.entity.SkilletBlockEntity;
 import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
 
+import com.pockyl.handson_delight.station.KitchenChiller;
+import com.pockyl.handson_delight.station.KitchenEdVat;
+
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -104,6 +107,16 @@ public interface Platform {
 
     /** Sends {@code AssemblyRecipes.book()} to the player's client, for {@code BoardDishes}. */
     void sendBoardDishes(ServerPlayer player);
+
+    /** What only Extra Delight's own code knows of its vat, or null where it is not: it has a Forge build only. */
+    default KitchenEdVat.Access edVats() {
+        return null;
+    }
+
+    /** What only Extra Delight's own code knows of its chiller, or null where it is not: it has a Forge build only. */
+    default KitchenChiller.Access edChillers() {
+        return null;
+    }
 
     static <T> T load(Class<T> type) {
         return ServiceLoader.load(type, type.getClassLoader()).findFirst()

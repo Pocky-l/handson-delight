@@ -39,7 +39,9 @@ import java.util.stream.Stream;
  * the same way: its opening under the lid is a real one, and its tray is Farmer's Delight's heating tray, where its own model names
  * tray textures Farmer's Delight no longer has. Farmer's Spell's alchemist pot comes the same way: its dark top is a real opening;
  * so does Twilight's Flavor & Delight's fiery cooking pot: its painted mouth is a real one;
- * so does Youkai's Feasts' kettle: its painted hole is a real opening under its lid, which the station lifts. Hearth and Harvest's
+ * so does Youkai's Feasts' kettle: its painted hole is a real opening under its lid, which the station lifts; Extra Delight's
+ * melting pot comes the same way: its upper pot is open on what melts in it; and its chiller, whose three painted doors are real
+ * ones that the station swings open; and its dough shaping board, from the station's own parts. Hearth and Harvest's
  * cask stands shut in the world whether it is sealed or not, so that its block does not change under the cook: the station
  * shows it open while it is worked.
  * <p>
@@ -60,19 +62,22 @@ final class PotPack {
     private static final String FOLDER = "pot_pack";
     /** Each block state file and the station that wants it. */
     @SuppressWarnings("removal")
-    private static final Map<ResourceLocation, BooleanSupplier> STATES = Map.of(
-            new ResourceLocation("farmersdelight", "blockstates/cooking_pot.json"), HandsOnConfig::cookingPot,
-            new ResourceLocation("miners_delight", "blockstates/copper_pot.json"), HandsOnConfig::cookingPot,
-            new ResourceLocation("dungeonsdelight", "blockstates/monster_pot.json"), HandsOnConfig::cookingPot,
-            new ResourceLocation("farmersrespite", "blockstates/kettle.json"), HandsOnConfig::kettle,
-            new ResourceLocation("farmers_spell", "blockstates/alchemist_pot.json"), HandsOnConfig::cookingPot,
-            new ResourceLocation(Youkai.FEASTS, "blockstates/kettle.json"), HandsOnConfig::kettle,
-            new ResourceLocation("hearthandharvest", "blockstates/cask.json"), HandsOnConfig::cask,
-            new ResourceLocation("twilightdelight", "blockstates/fiery_cooking_pot.json"), HandsOnConfig::cookingPot);
+    private static final Map<ResourceLocation, BooleanSupplier> STATES = Map.ofEntries(
+            Map.entry(new ResourceLocation("farmersdelight", "blockstates/cooking_pot.json"), HandsOnConfig::cookingPot),
+            Map.entry(new ResourceLocation("miners_delight", "blockstates/copper_pot.json"), HandsOnConfig::cookingPot),
+            Map.entry(new ResourceLocation("dungeonsdelight", "blockstates/monster_pot.json"), HandsOnConfig::cookingPot),
+            Map.entry(new ResourceLocation("farmersrespite", "blockstates/kettle.json"), HandsOnConfig::kettle),
+            Map.entry(new ResourceLocation("farmers_spell", "blockstates/alchemist_pot.json"), HandsOnConfig::cookingPot),
+            Map.entry(new ResourceLocation(Youkai.FEASTS, "blockstates/kettle.json"), HandsOnConfig::kettle),
+            Map.entry(new ResourceLocation("hearthandharvest", "blockstates/cask.json"), HandsOnConfig::cask),
+            Map.entry(new ResourceLocation("twilightdelight", "blockstates/fiery_cooking_pot.json"), HandsOnConfig::cookingPot),
+            Map.entry(new ResourceLocation("extradelight", "blockstates/melting_pot.json"), HandsOnConfig::meltingPot),
+            Map.entry(new ResourceLocation("extradelight", "blockstates/chiller.json"), HandsOnConfig::chiller),
+            Map.entry(new ResourceLocation("extradelight", "blockstates/dough_shaping.json"), HandsOnConfig::doughShaping));
     private static final String DYED_NAMESPACE = "vanilladelight";
     private static final String DYED_MODELS = "models/block/cooking_pot_";
     private static final Set<String> NAMESPACES = Set.of("farmersdelight", "miners_delight", "dungeonsdelight", "farmersrespite",
-            "farmers_spell", Youkai.FEASTS, DYED_NAMESPACE, "hearthandharvest", "twilightdelight");
+            "farmers_spell", Youkai.FEASTS, DYED_NAMESPACE, "hearthandharvest", "twilightdelight", "extradelight");
     /** This mod's models that name Youkai's Feasts' textures and models. */
     private static final String YOUKAI_MODELS = "models/diegesis/youkai_";
 
@@ -81,8 +86,8 @@ final class PotPack {
 
     static void add(AddPackFindersEvent event) {
         boolean homecoming = Youkai.HOMECOMING.equals(Youkai.MOD_ID) && Youkai.isLoaded();
-        if (event.getPackType() != PackType.CLIENT_RESOURCES || !HandsOnConfig.cookingPot() && !HandsOnConfig.kettle() && !HandsOnConfig.cask()
-                && !homecoming) {
+        if (event.getPackType() != PackType.CLIENT_RESOURCES || !homecoming
+                && STATES.values().stream().noneMatch(BooleanSupplier::getAsBoolean)) {
             return;
         }
         Path jar = ModList.get().getModFileById(HandsOnDelight.MOD_ID).getFile().getSecureJar().getRootPath();

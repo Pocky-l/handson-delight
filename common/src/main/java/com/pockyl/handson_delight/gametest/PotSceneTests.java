@@ -28,7 +28,7 @@ public final class PotSceneTests {
     /** Every scene of the mod: a scene the library cannot read opens no station, and only a client would say so. */
     private static final String[] SCENES = {"alchemist_pot", "basin", "cfb_oven", "cooking_pot", "copper_pot", "cutting_board",
             "fiery_pot", "grill", "hearth_big_keg", "hearth_cask", "hearth_keg", "keg", "kettle", "monster_pot", "skillet",
-            "standing_keg", "stove", "vintage_jar", "youkai_board", "youkai_kettle", "youkai_moka_pot", "youkai_short_pot",
+            "standing_keg", "stove", "ubes_baking_mat", "vintage_jar", "youkai_board", "youkai_kettle", "youkai_moka_pot", "youkai_short_pot",
             "youkai_small_pot", "youkai_steamer", "youkai_stockpot", "youkai_tank"};
 
     private PotSceneTests() {

@@ -105,6 +105,8 @@ dependencies {
     modCompileOnly "maven.modrinth:vintage-delight:${vintage_delight_version}"
     // Extra Delight's oven, mixing bowl, vat, melting pot, chiller and dough shaping board are stations too: compiled against it only.
     modCompileOnly "maven.modrinth:extra-delight-unofficial-port:${extra_delight_version}"
+    // Ube's Delight's baking mat is a station too: compiled against it only.
+    modCompileOnly "maven.modrinth:ubes-delight:${ubes_delight_version}"
     // Quality Food gives the stations' dishes their quality: compiled against it only.
     modCompileOnly "maven.modrinth:quality-food:${quality_food_version}"
     devMods "com.pockyl.diegesis:forge:${diegesis_version}"
@@ -153,7 +155,7 @@ if (providers.gradleProperty('addons').isPresent()) {
         if (providers.gradleProperty('addons').get() == 'wide') {
             [
                     'rustic-delight:z29Gd3ec',        // Rustic Delight 1.7.0
-                    'ubes-delight:FOEkFTgl',          // Ube's Delight forge-1.20.1-0.4.15
+                    "ubes-delight:${ubes_delight_version}", // Ube's Delight forge-1.20.1-0.4.15: its baking mat
                     'crabbers-delight:9NT9IkSs',      // Crabber's Delight 1.2.3
                     'cultural-delights:mO8IB07o',     // Cultural Delights 0.16.7
                     'barbeques-delight-forge:LsvcmS2n', // Barbeque's Delight 1.0.6

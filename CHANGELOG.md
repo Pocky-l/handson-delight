@@ -12,6 +12,7 @@
 - Each of the six can be turned off in `config/handson_delight.properties` and keeps its own menu then.
 - Extra Delight's box grater is rubbed over the food on the cutting board instead of chopping like a knife.
 - The endstone stove of [Ender's Delight](https://modrinth.com/mod/enders-delight) opens the stove station on Forge: lay the food on, turn it and take it off.
+- The baking mat of [Ube's Delight](https://modrinth.com/mod/ubes-delight) is a station on Forge: lay the food on it and roll it with the pin until the dough is ready.
 - The recipe book can hang nearer or farther and lean back, for shaders that blur it (GitHub #71): hold it with the left button by its cover or empty paper and turn the wheel, with Shift to lean it. A right click there puts it back. The numbers are `book.distance` and `book.tilt` in `config/handson_delight-book.properties`.
 - Beer and other fizzy drinks hiss softly as they run from the tap of [Brewin' and Chewin'](https://modrinth.com/mod/brewin-and-chewin)'s keg.
 - Dishes cooked at the stations count for [Meal Mastery](https://modrinth.com/mod/farmers-delight-meal-mastery), and its cooking speed bonus works at them (GitHub #75).

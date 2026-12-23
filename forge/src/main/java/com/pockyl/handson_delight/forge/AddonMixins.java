@@ -78,6 +78,7 @@ public final class AddonMixins implements IMixinConfigPlugin {
             Map.entry("YoukaiTimedAccess", Needs.mod(YOUKAI)),
             Map.entry("YoukaiPotSoupMixin", Needs.mod(YOUKAI)),
             Map.entry("YoukaiHintsMixin", Needs.mod(YOUKAI)),
+            Map.entry("UbesBakingMatMixin", Needs.member(List.of("ubesdelight"), "processItemUsingTool")),
             Map.entry("ChoppersBoardMixin", Needs.member(CHOPPERS, "getMaxStackSize")),
             Map.entry("ChoppersBoardBlockMixin", Needs.mod(CHOPPERS)),
             Map.entry("DecoratedBoardContentMixin", Needs.mod(CHOPPERS)),

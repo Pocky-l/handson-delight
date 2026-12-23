@@ -70,6 +70,7 @@
 <tr><td><img src="docs/compat/sable-trees.png" width="20"> <a href="https://www.curseforge.com/minecraft/mc-mods/sable-trees">Sable Trees</a></td><td><img src="docs/compat/bar-100.png" width="64"> 100%</td><td align="center">-</td><td align="center">✅</td></tr>
 <tr><td><img src="docs/compat/trailtales-delight.png" width="20"> <a href="https://modrinth.com/mod/trailtales-delight">Trail&amp;Tales Delight</a></td><td><img src="docs/compat/bar-50.png" width="64"> 50%</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td><img src="docs/compat/twilight-delight.png" width="20"> <a href="https://modrinth.com/mod/twilight-delight">Twilight's Flavor &amp; Delight</a></td><td><img src="docs/compat/bar-100.png" width="64"> 100%</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td><img src="docs/compat/ubes-delight.png" width="20"> <a href="https://modrinth.com/mod/ubes-delight">Ube's Delight</a></td><td><img src="docs/compat/bar-100.png" width="64"> 100%</td><td align="center">✅</td><td align="center"></td></tr>
 <tr><td><img src="docs/compat/vintage-delight.png" width="20"> <a href="https://modrinth.com/mod/vintage-delight">Vintage Delight</a></td><td><img src="docs/compat/bar-100.png" width="64"> 100%</td><td align="center">✅</td><td align="center">-</td></tr>
 <tr><td><img src="docs/compat/youkaishomecoming.png" width="20"> <a href="https://modrinth.com/mod/youkaishomecoming">Youkai's Homecoming</a></td><td><img src="docs/compat/bar-100.png" width="64"> 100%</td><td align="center">✅</td><td align="center">-</td></tr>
 <tr><th>Planned</th><th></th><th></th><th></th></tr>
@@ -80,7 +81,6 @@
 <tr><td><img src="docs/compat/immortalers-delight.png" width="20"> <a href="https://modrinth.com/mod/immortalers-delight">Immortalers Delight</a></td><td></td><td></td><td></td></tr>
 <tr><td><img src="docs/compat/legendary-delicacies.png" width="20"> <a href="https://www.curseforge.com/minecraft/mc-mods/legendary-delicacies">Legendary Delicacies</a></td><td></td><td></td><td></td></tr>
 <tr><td><img src="docs/compat/survivors-delight.png" width="20"> <a href="https://www.curseforge.com/minecraft/mc-mods/survivors-delight">Survivor's Delight</a></td><td></td><td></td><td></td></tr>
-<tr><td><img src="docs/compat/ubes-delight.png" width="20"> <a href="https://modrinth.com/mod/ubes-delight">Ube's Delight</a></td><td></td><td></td><td></td></tr>
 </tbody>
 </table>
 </details>

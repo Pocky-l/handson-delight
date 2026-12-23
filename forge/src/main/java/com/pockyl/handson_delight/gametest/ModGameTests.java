@@ -7,7 +7,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import com.pockyl.handson_delight.HandsOnDelight;
 
-/** {@link PotTests}, {@link CopperPotTests}, {@link MonsterPotTests}, {@link FieryPotTests}, {@link AlchemistPotTests}, {@link KegTests}, {@link KettleTests}, {@link OvenTests}, {@link YoukaiKettleTests}, {@link MokaTests}, {@link YoukaiBoardTests}, {@link YoukaiPotTests}, {@link YoukaiSteamerTests}, {@link YoukaiTankTests}, {@link HearthKegTests}, {@link HearthCaskTests}, {@link VintageJarTests}, {@link BoardTests}, {@link SkilletTests}, {@link StoveTests} and {@link RecipeAudit} on Forge. */
+/** {@link PotTests}, {@link CopperPotTests}, {@link MonsterPotTests}, {@link FieryPotTests}, {@link AlchemistPotTests}, {@link KegTests}, {@link KettleTests}, {@link OvenTests}, {@link YoukaiKettleTests}, {@link MokaTests}, {@link YoukaiBoardTests}, {@link BakingMatTests}, {@link YoukaiPotTests}, {@link YoukaiSteamerTests}, {@link YoukaiTankTests}, {@link HearthKegTests}, {@link HearthCaskTests}, {@link VintageJarTests}, {@link BoardTests}, {@link SkilletTests}, {@link StoveTests} and {@link RecipeAudit} on Forge. */
 @GameTestHolder(HandsOnDelight.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class ModGameTests {
@@ -927,6 +927,46 @@ public final class ModGameTests {
     @GameTest(template = "empty", timeoutTicks = 160)
     public static void mokaLatteHandsTheBottleBack(GameTestHelper helper) {
         MokaTests.mokaLatteHandsTheBottleBack(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void everyBakingMatRecipeIsMade(GameTestHelper helper) {
+        BakingMatTests.everyBakingMatRecipeIsMade(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void bakingMatTakesOnlyWhatBakes(GameTestHelper helper) {
+        BakingMatTests.bakingMatTakesOnlyWhatBakes(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void bakingMatBookLaysWhatIsMissing(GameTestHelper helper) {
+        BakingMatTests.bakingMatBookLaysWhatIsMissing(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void bakingMatMakesABatch(GameTestHelper helper) {
+        BakingMatTests.bakingMatMakesABatch(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void bakingMatRollsWhatTheCookSaw(GameTestHelper helper) {
+        BakingMatTests.bakingMatRollsWhatTheCookSaw(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void bakingMatIsFedAndRolledByMachines(GameTestHelper helper) {
+        BakingMatTests.bakingMatIsFedAndRolledByMachines(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void bakingMatIsFreedWhenItsDoughIsGone(GameTestHelper helper) {
+        BakingMatTests.bakingMatIsFreedWhenItsDoughIsGone(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void bakingMatOpensForTheCook(GameTestHelper helper) {
+        BakingMatTests.bakingMatOpensForTheCook(helper);
     }
 
     @GameTest(template = "empty")

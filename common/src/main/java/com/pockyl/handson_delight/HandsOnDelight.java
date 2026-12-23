@@ -9,6 +9,7 @@ import com.pockyl.handson_delight.station.ChillerStation;
 import com.pockyl.handson_delight.station.CookingPotStation;
 import com.pockyl.handson_delight.station.CuttingBoardStation;
 import com.pockyl.handson_delight.station.KegStation;
+import com.pockyl.handson_delight.station.BakingMatStation;
 import com.pockyl.handson_delight.station.BasinStation;
 import com.pockyl.handson_delight.station.CuisineBoardStation;
 import com.pockyl.handson_delight.station.GrillStation;
@@ -68,6 +69,9 @@ public final class HandsOnDelight {
         }
         if (HandsOnConfig.cuisineBoard()) {
             CuisineBoardStation.register();
+        }
+        if (HandsOnConfig.bakingMat()) {
+            BakingMatStation.register();
         }
         if (HandsOnConfig.youkaiPots()) {
             YoukaiPotStation.register();

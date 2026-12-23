@@ -17,6 +17,7 @@ import com.pockyl.handson_delight.station.ChillerStation;
 import com.pockyl.handson_delight.station.CookingPotStation;
 import com.pockyl.handson_delight.station.CuttingBoardStation;
 import com.pockyl.handson_delight.station.KegStation;
+import com.pockyl.handson_delight.station.BakingMatStation;
 import com.pockyl.handson_delight.station.BasinStation;
 import com.pockyl.handson_delight.station.CuisineBoardStation;
 import com.pockyl.handson_delight.station.DoughShapingStation;
@@ -73,6 +74,7 @@ public final class HandsOnDelightClient {
         DiegesisClient.registerBehavior(GrillStation.ID, GrillBehavior::new);
         DiegesisClient.registerBehavior(BasinStation.ID, BasinBehavior::new);
         DiegesisClient.registerBehavior(CuisineBoardStation.ID, CuisineBehavior::new);
+        DiegesisClient.registerBehavior(BakingMatStation.ID, BakingMatBehavior::new);
         DiegesisClient.registerLiquid(YoukaiPotBehavior.SOUP_LIQUID, LiquidLook.of(0x96FFFFFF));
         DiegesisClient.registerBehavior(YoukaiPotStation.SMALL_ID, view -> new YoukaiPotBehavior(view, YoukaiPotBehavior.Size.SMALL));
         DiegesisClient.registerBehavior(YoukaiPotStation.SHORT_ID, view -> new YoukaiPotBehavior(view, YoukaiPotBehavior.Size.SHORT));

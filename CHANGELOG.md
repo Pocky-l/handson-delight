@@ -22,6 +22,7 @@
 
 ### Fixed
 - In the recipe book, a long line under a recipe no longer runs over the edge of the page.
+- The game no longer freezes when the cutting board opens with many addons, and no longer stutters every second while it is open, above all with Extra Delight's backport.
 
 ## [1.9.2] - 2026-12-22
 ### Fixed

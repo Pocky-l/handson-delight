@@ -99,6 +99,7 @@ public final class AddonMixins implements IMixinConfigPlugin {
             Map.entry("EdVatRecipeMixin", Needs.mod(EXTRA_DELIGHT)),
             Map.entry("EdVatBlockMixin", Needs.mod(EXTRA_DELIGHT)),
             Map.entry("DoughShapingBlockMixin", Needs.mod(EXTRA_DELIGHT)),
+            Map.entry("IngredientItemsMixin", Needs.mod(EXTRA_DELIGHT)),
             Map.entry("VintageJarMixin", Needs.member(VINTAGE, "consumeIngredient")));
 
     @Override

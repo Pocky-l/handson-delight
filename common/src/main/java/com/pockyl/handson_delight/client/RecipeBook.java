@@ -164,6 +164,7 @@ final class RecipeBook implements NodePainter {
     private static final float TAB_PAPER_U = 8.0F;
     private static final float TAB_PAPER_V = 8.0F;
     private static final float REFRESH_TIME = 1.0F;
+    private static final int STATS_READS = 2;
     /** How small it is closed. */
     private static final float CLOSED_SIZE = 0.62F;
     /** Closed, it shows its cover: the model turned about the spine, the spine moved to the left of the middle. */
@@ -387,6 +388,12 @@ final class RecipeBook implements NodePainter {
      */
     private static final Map<String, Object> PICKED = new HashMap<>();
     private float refresh;
+    /** What the list was last read from: the source's version, what the player had to cook with, the dishes made lately. */
+    private Object readVersion;
+    /** Reads still due whatever changed: the numbers of dishes made come from the server a little after they are asked for. */
+    private int statsReads;
+    private List<ItemStack> readPool = List.of();
+    private List<String> readRecent = List.of();
     private float reach;
     private float time;
     /** The light the book is drawn in: where it hangs, never darker than a lit kitchen, so it stays readable. */
@@ -501,6 +508,14 @@ final class RecipeBook implements NodePainter {
         List<Page> pages(StationView view);
 
         List<ItemStack> inStation(StationView view);
+
+        /**
+         * What {@link #pages} depends on besides the player's things, equal as long as the pages are the same: the book is then read
+         * again only when something changed. Null (the default): not known, read every second.
+         */
+        default Object version(StationView view) {
+            return null;
+        }
 
         /**
          * What a stack the player has counts as for the pages: by default itself; Youkai's Feasts' flask of soy sauce at its board is the
@@ -820,6 +835,7 @@ final class RecipeBook implements NodePainter {
 
     /** What the player has made changed (a serving, a dish): the stars on the page follow once the server tells the new numbers. */
     void statsChanged() {
+        statsReads = STATS_READS;
         long now = Util.getMillis();
         var connection = Minecraft.getInstance().getConnection();
         if (wanted && connection != null && now - statsAsked > 1000L) {
@@ -840,6 +856,9 @@ final class RecipeBook implements NodePainter {
         }
         List<ItemStack> pool = pool(view);
         List<String> recent = recent();
+        readVersion = source.version(view);
+        readPool = pool.stream().map(ItemStack::copy).toList();
+        readRecent = recent;
         boolean filtering = filtering();
         // A recipe whose ingredient no item is (an addon's tag nothing fills) cannot be made: it is not offered.
         List<Page> all = new ArrayList<>();
@@ -925,6 +944,24 @@ final class RecipeBook implements NodePainter {
             switchNodFrom = time;
         }
         emptiedBySwitch = emptied;
+    }
+
+    /** Whether anything the list was made of is different since it was read: the pages, what the player has, what was made lately. */
+    private boolean changed(StationView view) {
+        Object version = source.version(view);
+        if (version == null || !version.equals(readVersion) || !recent().equals(readRecent)) {
+            return true;
+        }
+        List<ItemStack> pool = pool(view);
+        if (pool.size() != readPool.size()) {
+            return true;
+        }
+        for (int i = 0; i < pool.size(); i++) {
+            if (!ItemStack.matches(pool.get(i), readPool.get(i))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -1102,7 +1139,10 @@ final class RecipeBook implements NodePainter {
         refresh -= dt;
         if (refresh <= 0.0F && wanted) {
             refresh = REFRESH_TIME;
-            read(view);
+            if (statsReads > 0 || changed(view)) {
+                statsReads = Math.max(0, statsReads - 1);
+                read(view);
+            }
         }
         Item block = view.level().getBlockState(view.pos()).getBlock().asItem();
         if (filterIcon.getItem() != block) {

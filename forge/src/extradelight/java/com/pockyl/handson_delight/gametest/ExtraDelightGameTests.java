@@ -2,8 +2,13 @@ package com.pockyl.handson_delight.gametest;
 
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+import com.pockyl.handson_delight.station.BowlLogic;
 
 /**
  * Extra Delight's stations, run with {@code -Pextradelight} only: with Extra Delight the other tests that make Farmer's Delight's
@@ -203,5 +208,17 @@ public final class ExtraDelightGameTests {
     @GameTest(template = "empty")
     public static void aUseOpensTheMenuTheVanillaWay(GameTestHelper helper) {
         DoughShapingTests.aUseOpensTheMenuTheVanillaWay(helper);
+    }
+
+    /** Extra Delight sifts an ingredient's items once, not at every look: a book of a thousand dishes froze the game. */
+    @GameTest(template = "empty")
+    public static void anIngredientsItemsAreSiftedOnce(GameTestHelper helper) {
+        Ingredient eggs = Ingredient.of(BowlLogic.EGGS);
+        ItemStack[] first = eggs.getItems();
+        helper.assertTrue(first.length > 0 && first == eggs.getItems(), "the sifted list is kept");
+        helper.assertTrue(eggs.test(new ItemStack(Items.EGG)) && !eggs.test(new ItemStack(Items.STONE)), "an egg is one of the eggs, a stone is not");
+        Ingredient.invalidateAll();
+        helper.assertTrue(eggs.test(new ItemStack(Items.EGG)), "an egg is one of the eggs after the tags are read again");
+        helper.succeed();
     }
 }

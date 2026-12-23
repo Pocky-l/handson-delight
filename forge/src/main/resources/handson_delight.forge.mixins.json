@@ -37,6 +37,7 @@
     "EdVatRecipeMixin",
     "EdVatBlockMixin",
     "DoughShapingBlockMixin",
+    "IngredientItemsMixin",
     "UbesBakingMatMixin",
     "MeltingPotMixin",
     "ChillerMixin",

@@ -219,4 +219,10 @@ public interface KitchenBowl {
      * when it made nothing (no recipe of its own fits what lies in it, or not that utensil).
      */
     boolean handson$mix(Player player, ItemStack utensil);
+
+    /**
+     * The last stir of a set of {@code recipe} whose result is a liquid (whipped cream, mayo): it stays in the bowl as that liquid, as if
+     * served and poured back in, so it needs no container. False, and nothing changed, when the result is no liquid or does not fit.
+     */
+    boolean handson$mixInto(Player player, ItemStack utensil, Mixing recipe);
 }

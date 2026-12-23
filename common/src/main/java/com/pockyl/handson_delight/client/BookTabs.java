@@ -69,7 +69,12 @@ final class BookTabs {
         try {
             Files.createDirectories(path.getParent());
             try (Writer writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
-                values.store(writer, "The recipe book: the tab each station's book opens on, its size and place; written by the game.");
+                values.store(writer, """
+                        The recipe book: the tab each station's book opens on, its size and place; written by the game.
+                        Change it while the game is closed. What is missing is as the book was made:
+                        book.distance: how far off the open book hangs, 0.5 to 2 (1 as made); it looks the same size at any distance.
+                        For shaders that blur what is nearer or farther than the middle of the screen.
+                        book.tilt: how far it leans back, degrees, -40 to 40 (0 as made).""");
             }
         } catch (IOException exception) {
             HandsOnDelight.LOGGER.warn("Could not write {}", path, exception);

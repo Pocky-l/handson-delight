@@ -3,6 +3,7 @@ package com.pockyl.handson_delight.client;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -51,6 +52,10 @@ final class KegDraughts {
     private static final float ARC = 3.0F;
     /** Bubbles a second rising in a drink that fizzes, while it runs in and just after. */
     private static final float RUN_BUBBLES = 9.0F;
+    /** A drink at least this lively (beer, ale, kombucha; not mead) hisses softly as its head rises, this far into the run. */
+    private static final float HISSES = 0.4F;
+    private static final float HISS_AT = 0.15F;
+    private static final float HISS_VOLUME = 0.09F;
     /** A mug the cook brought waits this long for the keg's word; without it, it goes back empty. */
     private static final float ANSWER = 0.8F;
 
@@ -80,6 +85,7 @@ final class KegDraughts {
         private boolean dry;
         private boolean poured;
         private boolean spilled;
+        private boolean hissed;
         private float bubbles;
         private Vector3f from;
 
@@ -267,6 +273,10 @@ final class KegDraughts {
                 mug.poured = true;
                 view.playSound(pace == Pace.QUICK ? POUR_QUICK : POUR, NODE, 0.7F, 0.96F + view.level().random.nextFloat() * 0.08F);
             }
+            if (!mug.hissed && k >= HISS_AT) {
+                mug.hissed = true;
+                hiss(view, mug);
+            }
             // Fast while the mug is empty, slower as the drink nears the rim; the mug is set upright as it fills.
             fraction = FULL * (1.0F - (float) Math.pow(1.0F - k, 1.7F));
             lean = LEAN * (1.0F - KitchenMotions.smooth(k * 1.35F));
@@ -380,6 +390,14 @@ final class KegDraughts {
         float surface = held.y + (1.0F + 5.9F * fraction) * SCALE;
         Vector3f to = new Vector3f(held.x - outward.x() * 0.6F, surface, held.z - outward.z() * 0.6F);
         view.pourStream(STREAM, new Vector3f(spout), to, 0xFF000000 | color, flow * (0.55F + 0.45F * (1.0F - lean / LEAN)), NODE);
+    }
+
+    /** The gas leaving a fizzy drink as it runs in: the livelier it is, the louder, always under the sound of the pouring. */
+    private static void hiss(StationView view, Mug mug) {
+        if (mug.look != null && mug.look.fizz() >= HISSES) {
+            view.playSound(SoundEvents.FIRE_EXTINGUISH, NODE, HISS_VOLUME * Math.min(1.0F, mug.look.fizz()),
+                    (mug.pace == Pace.QUICK ? 1.8F : 1.55F) + view.level().random.nextFloat() * 0.1F);
+        }
     }
 
     /** Bubbles rising in a drink that fizzes. */

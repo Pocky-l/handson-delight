@@ -31,6 +31,8 @@ public final class BowlTests {
     }
 
     private static final String EGG_MIX = "extradelight:mixing/egg_mix";
+    private static final String BUTTER = "extradelight:mixing/butter";
+    private static final ResourceLocation CREAM = new ResourceLocation("extradelight", "whipped_cream_fluid");
     private static final ResourceLocation MILK = new ResourceLocation("minecraft", "milk");
     private static final ResourceLocation WATER = new ResourceLocation("minecraft", "water");
 
@@ -298,6 +300,71 @@ public final class BowlTests {
         helper.assertTrue(other.getInventory().countItem(item("extradelight:egg_yolk")) == 1 && other.getInventory().countItem(Items.EGG) == 1,
                 "its yolk went to the cook");
         helper.succeed();
+    }
+
+    /** Butter picked while the bowl holds milk: the milk whipped stays as cream though the cook has bowls, and is whisked on to butter. */
+    public static void creamGoesOnToTheButterPicked(GameTestHelper helper) {
+        Setup setup = bowl(helper);
+        if (setup == null) {
+            return;
+        }
+        Player player = cook(setup, helper);
+        player.getInventory().setItem(0, new ItemStack(item("farmersdelight:milk_bottle")));
+        player.getInventory().setItem(1, new ItemStack(item("extradelight:whisk")));
+        player.getInventory().setItem(3, new ItemStack(Items.BOWL, 2));
+        put(setup, player, 0, false, false);
+        fill(setup, player, BUTTER, false);
+        helper.assertTrue(amount(setup.bowl, MILK) == KitchenBowl.BOTTLE, "the milk stays to be whipped");
+        stirFor(helper, setup, player, 1);
+        boolean[] creamSeen = {false};
+        helper.onEachTick(() -> creamSeen[0] |= amount(setup.bowl, CREAM) == KitchenBowl.BOTTLE && amount(setup.bowl, MILK) == 0);
+        helper.runAfterDelay(80, () -> {
+            helper.assertTrue(creamSeen[0], "the cream stayed in the bowl");
+            helper.assertTrue(player.getInventory().countItem(item("extradelight:butter")) == 1, "whisked on, it is butter");
+            helper.assertTrue(player.getInventory().countItem(item("extradelight:whipped_cream")) == 0
+                    && player.getInventory().countItem(Items.BOWL) == 2, "no cream was served and no bowl used or made");
+            helper.assertTrue(setup.bowl.handson$liquids().isEmpty() && setup.bowl.handson$item(KitchenBowl.CONTAINER_SLOT).isEmpty(),
+                    "nothing is left in the bowl, got " + setup.bowl.handson$liquids());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Two bottles of milk whipped without a bowl wait for one; frosting picked then, the cream of both stays, and the frosting's
+     * butter, sugar and dye go in from the inventory. Without a pick, cream is served into bowls as always.
+     */
+    public static void waitingCreamGoesOnToTheFrostingPicked(GameTestHelper helper) {
+        Setup setup = bowl(helper);
+        if (setup == null) {
+            return;
+        }
+        Player player = cook(setup, helper);
+        player.getInventory().setItem(0, new ItemStack(item("farmersdelight:milk_bottle"), 2));
+        player.getInventory().setItem(1, new ItemStack(item("extradelight:whisk")));
+        put(setup, player, 0, false, false);
+        stirFor(helper, setup, player, 1);
+        Setup plain = bowlBeside(helper, setup);
+        Player other = cook(plain, helper);
+        other.getInventory().setItem(0, new ItemStack(item("farmersdelight:milk_bottle")));
+        other.getInventory().setItem(1, new ItemStack(item("extradelight:whisk")));
+        other.getInventory().setItem(2, new ItemStack(Items.BOWL));
+        put(plain, other, 0, false, false);
+        stirFor(helper, plain, other, 1);
+        helper.runAfterDelay(80, () -> {
+            helper.assertTrue(other.getInventory().countItem(item("extradelight:whipped_cream")) == 1, "unasked, cream is served");
+            helper.assertTrue(setup.station.state().data().getString(BowlStation.WANTS).equals("minecraft:bowl") && amount(setup.bowl, MILK) == 500,
+                    "the whipped milk waits for bowls");
+            player.getInventory().setItem(4, new ItemStack(item("extradelight:butter"), 2));
+            player.getInventory().setItem(5, new ItemStack(Items.SUGAR, 2));
+            player.getInventory().setItem(6, new ItemStack(Items.RED_DYE, 2));
+            fill(setup, player, "extradelight:mixing/frosting_red", true);
+            helper.assertTrue(amount(setup.bowl, CREAM) == 500 && amount(setup.bowl, MILK) == 0, "both bottles are cream in the bowl, got "
+                    + setup.bowl.handson$liquids());
+            helper.assertTrue(setup.station.state().data().getString(BowlStation.WANTS).isEmpty(), "it asks for no bowl any more");
+            helper.assertTrue(setup.logic.making(helper.getLevel()).map(recipe -> recipe.id().toString().endsWith("frosting_red")).orElse(false)
+                    && player.getInventory().countItem(Items.SUGAR) == 0, "the frosting's food went in, two sets of it");
+            helper.succeed();
+        });
     }
 
     private static Setup bowlBeside(GameTestHelper helper, Setup first) {

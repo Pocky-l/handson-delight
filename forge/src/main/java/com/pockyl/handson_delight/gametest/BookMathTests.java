@@ -4,6 +4,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import org.joml.Vector3f;
 
 import com.pockyl.handson_delight.BookMath;
 import com.pockyl.handson_delight.HandsOnDelight;
@@ -37,6 +38,23 @@ public final class BookMathTests {
         helper.assertTrue(atOneAndAHalf >= 9 && atOneAndAHalf <= 12, "about ten pages in a second and a half: " + atOneAndAHalf);
         helper.assertTrue(BookMath.turnsDue(2.5F) - atOneAndAHalf >= 15, "faster after that");
         helper.assertTrue(BookMath.repeatDue(0.36F, 1) && !BookMath.repeatDue(0.36F, 2), "one turn per page due");
+        helper.succeed();
+    }
+
+    /** Hung farther off and grown as much, every point of the book stays on its line of sight; the kept numbers stay in their range. */
+    @GameTest(template = "empty")
+    public static void bookDistance(GameTestHelper helper) {
+        Vector3f eye = new Vector3f(8.0F, 40.0F, -20.0F);
+        Vector3f middle = new Vector3f(-6.0F, 14.0F, 9.0F);
+        Vector3f corner = new Vector3f(5.0F, 3.0F, -1.0F);
+        for (float times : new float[] {0.5F, 1.0F, 1.3F, 2.0F}) {
+            Vector3f drawn = BookMath.hung(eye, middle, times).add(new Vector3f(corner).mul(times)).sub(eye).normalize();
+            Vector3f before = new Vector3f(middle).add(corner).sub(eye).normalize();
+            helper.assertTrue(drawn.distance(before) < 1.0E-5F, "a corner is seen where it was at " + times);
+        }
+        helper.assertTrue(BookMath.hung(eye, middle, 1.0F).distance(middle) < 1.0E-5F, "at its own distance it hangs where it did");
+        helper.assertTrue(BookMath.distance(0.0F) == 0.5F && BookMath.distance(9.0F) == 2.0F && BookMath.distance(1.0F) == 1.0F, "0.5 to 2");
+        helper.assertTrue(BookMath.tilt(-90.0F) == -40.0F && BookMath.tilt(90.0F) == 40.0F && BookMath.tilt(0.0F) == 0.0F, "40 degrees");
         helper.succeed();
     }
 

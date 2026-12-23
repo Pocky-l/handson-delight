@@ -20,6 +20,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import vectorwing.farmersdelight.common.block.AbstractStoveBlock;
 import vectorwing.farmersdelight.common.block.entity.AbstractStoveBlockEntity;
 
@@ -277,6 +279,49 @@ public final class StoveTests {
             helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3.0)).isEmpty(),
                     "nothing was thrown off the grill");
             helper.assertTrue(top.stove.saveWithoutMetadata().contains("handson_delight:grill"), "the grill is saved with the stove");
+            StoveCooking.handToFarmersDelight(top.stove);
+            helper.assertTrue(top.on(0).isEmpty() && !top.grill().byHand(1), "handed to its own way, the done one comes off");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Ender's Delight's endstone stove has a copy of Farmer's Delight's stove of its own too: pieces laid by hand grill, wait to be
+     * turned and, done, lie back on the grill though its own code cooked them; the grill is loaded back with it, and food put on with
+     * its own right click cooks its way. Passes at once without the addon.
+     */
+    public static void theEndstoneStoveGrillsByHand(GameTestHelper helper) {
+        Block endstone = BuiltInRegistries.BLOCK.get(new ResourceLocation("endersdelight", "endstone_stove"));
+        if (endstone == net.minecraft.world.level.block.Blocks.AIR) {
+            helper.succeed();
+            return;
+        }
+        Top top = stove(helper, endstone);
+        BlockPos pos = top.stove.getBlockPos();
+        helper.assertTrue(StoveStation.opens(top.cook, pos, top.stove.getBlockState()), "it opens as the stove station");
+        top.place(Items.BEEF, 2);
+        helper.assertTrue(top.on(0).is(Items.BEEF) && top.on(1).is(Items.BEEF) && top.grill().byHand(0), "both laid by hand");
+        top.cook.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.PORKCHOP));
+        top.stove.getBlockState().use(helper.getLevel(), top.cook, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        helper.assertTrue(top.on(2).is(Items.PORKCHOP) && !top.grill().byHand(2), "its own right click is its own way");
+        // Nearly through: its own count throws it off the grill within the test.
+        StoveCooking.top(top.stove).handson$times()[2] = 40;
+        helper.runAfterDelay(BEEF_SIDE + 10, () -> {
+            helper.assertTrue(top.grill().waits(0), "the lower side is done, the piece waits");
+            List<ItemEntity> thrown = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3.0));
+            helper.assertTrue(top.on(2).isEmpty() && thrown.size() == 1 && thrown.get(0).getItem().is(Items.COOKED_PORKCHOP),
+                    "the one put on its way was thrown off cooked");
+            thrown.forEach(ItemEntity::discard);
+            top.at(StoveStation.ACTION_TURN, 0);
+        });
+        helper.runAfterDelay(2 * BEEF_SIDE + 25, () -> {
+            helper.assertTrue(top.on(0).is(Items.COOKED_BEEF) && top.grill().ready(0), "turned once, it is done and waits on the grill");
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3.0)).isEmpty(),
+                    "nothing was thrown off the grill");
+            BlockEntity loaded = BlockEntity.loadStatic(pos, top.stove.getBlockState(), top.stove.saveWithFullMetadata());
+            helper.assertTrue(loaded != null && StoveCooking.grill(loaded).ready(0) && StoveCooking.grill(loaded).waits(1)
+                    && StoveCooking.item(loaded, 0).is(Items.COOKED_BEEF), "the grill is saved with the stove and loaded back");
             StoveCooking.handToFarmersDelight(top.stove);
             helper.assertTrue(top.on(0).isEmpty() && !top.grill().byHand(1), "handed to its own way, the done one comes off");
             helper.succeed();

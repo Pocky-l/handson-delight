@@ -39,6 +39,14 @@ public final class AddonMixins implements IMixinConfigPlugin {
     private static final String YOUKAI_STEAMER_CONTENT = "dev.xkmc.youkaishomecoming.content.block.food.ISteamerContentBlock";
 
     /**
+     * "Hands-On Delight: Extra Pots", another author's addon to this mod, has stations of its own. It puts a grill on Ender's Delight's
+     * endstone stove: with it installed ours stays out, so that one block is not two stations.
+     */
+    private static final String EXTRA_POTS = "handson_compat";
+    private static final Set<String> LEFT_TO_EXTRA_POTS =
+            Set.of("EndstoneStoveMixin", "EndstoneStoveBlockMixin", "EndstoneStoveSmokeMixin");
+
+    /**
      * What a mixin needs besides its target: one of the mods, a member of the target (null for none), and another class of the mod
      * (null for none) with a member of its own (null for any).
      */
@@ -103,7 +111,11 @@ public final class AddonMixins implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        Needs needs = NEEDS.get(mixinClassName.substring(PACKAGE.length()));
+        String mixin = mixinClassName.substring(PACKAGE.length());
+        if (LEFT_TO_EXTRA_POTS.contains(mixin) && FMLLoader.getLoadingModList().getModFileById(EXTRA_POTS) != null) {
+            return false;
+        }
+        Needs needs = NEEDS.get(mixin);
         String modId = needs == null ? null : needs.modIds().stream()
                 .filter(id -> FMLLoader.getLoadingModList().getModFileById(id) != null).findFirst().orElse(null);
         if (needs != null && modId == null) {
@@ -115,8 +127,7 @@ public final class AddonMixins implements IMixinConfigPlugin {
         }
         if (needs != null && (needs.member() != null && !declares(target, needs.member()) || needs.otherClass() != null
                 && !has(OptionalMixins.classNode(needs.otherClass()), needs.otherMember()))) {
-            HandsOnDelight.LOGGER.warn("This version of {} is older than its station needs: {} is left out", modId,
-                    mixinClassName.substring(PACKAGE.length()));
+            HandsOnDelight.LOGGER.warn("This version of {} is older than its station needs: {} is left out", modId, mixin);
             return false;
         }
         return true;

@@ -41,7 +41,9 @@
     "ChillerMixin",
     "EdOvenMixin",
     "NetherStoveMixin",
-    "NetherStoveBlockMixin"
+    "NetherStoveBlockMixin",
+    "EndstoneStoveMixin",
+    "EndstoneStoveBlockMixin"
   ],
   "client": [
     "CopperPotQuietMixin",
@@ -54,7 +56,8 @@
     "DecoratedBoardContentMixin",
     "YoukaiPotSoupMixin",
     "YoukaiHintsMixin",
-    "NetherStoveSmokeMixin"
+    "NetherStoveSmokeMixin",
+    "EndstoneStoveSmokeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

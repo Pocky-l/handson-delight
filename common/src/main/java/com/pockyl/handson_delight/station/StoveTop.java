@@ -5,7 +5,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * A stove's top as the station works it: the grill state kept in the stove's block entity (a mixin), its own counts and its slots.
  * Farmer's Delight's stove and the addon stoves built on its class have it by one mixin; an addon stove with a copy of that class of
- * its own (Nether's Delight's blackstone stove) by a mixin of its own.
+ * its own (Nether's Delight's blackstone stove, Ender's Delight's endstone stove) by a mixin of its own.
  */
 public interface StoveTop {
     Grill handson$grill();

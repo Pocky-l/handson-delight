@@ -11,6 +11,7 @@
   - the dough shaping board: roll the dough out with the pin and press the cutter into it.
 - Each of the six can be turned off in `config/handson_delight.properties` and keeps its own menu then.
 - Extra Delight's box grater is rubbed over the food on the cutting board instead of chopping like a knife.
+- The endstone stove of [Ender's Delight](https://modrinth.com/mod/enders-delight) opens the stove station on Forge: lay the food on, turn it and take it off.
 - Dishes cooked at the stations count for [Meal Mastery](https://modrinth.com/mod/farmers-delight-meal-mastery), and its cooking speed bonus works at them (GitHub #75).
 
 ### Changed

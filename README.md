@@ -58,6 +58,7 @@
 <tr><td><img src="docs/compat/cultural-delights.png" width="20"> <a href="https://modrinth.com/mod/cultural-delights">Cultural Delights</a></td><td><img src="docs/compat/bar-100.png" width="64"> 100%</td><td align="center">-</td><td align="center">✅</td></tr>
 <tr><td><img src="docs/compat/dungeons_delight.png" width="20"> <a href="https://modrinth.com/mod/dungeons_delight">Dungeons Delight</a></td><td><img src="docs/compat/bar-100.png" width="64"> 100%</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td><img src="docs/compat/ends-delight.png" width="20"> <a href="https://www.curseforge.com/minecraft/mc-mods/ends-delight">End's Delight</a></td><td><img src="docs/compat/bar-100.png" width="64"> 100%</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td><img src="docs/compat/enders-delight.png" width="20"> <a href="https://modrinth.com/mod/enders-delight">Ender's Delight</a></td><td><img src="docs/compat/bar-100.png" width="64"> 100%</td><td align="center">✅</td><td align="center"></td></tr>
 <tr><td><img src="docs/compat/extradelight.png" width="20"> <a href="https://modrinth.com/mod/extradelight">Extra Delight</a></td><td><img src="docs/compat/bar-100.png" width="64"> 100%</td><td align="center"><a href="https://modrinth.com/mod/extra-delight-unofficial-port">✅</a></td><td align="center">✅</td></tr>
 <tr><td><img src="docs/compat/farmers-respite.png" width="20"> <a href="https://modrinth.com/mod/farmers-respite">Farmer's Respite</a></td><td><img src="docs/compat/bar-100.png" width="64"> 100%</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td><img src="docs/compat/farmers-spell.png" width="20"> <a href="https://modrinth.com/mod/farmers-spell">Farmer's Spell 'n Spell Book</a></td><td><img src="docs/compat/bar-100.png" width="64"> 100%</td><td align="center">✅</td><td align="center">✅</td></tr>
@@ -75,7 +76,6 @@
 <tr><td><img src="docs/compat/berries-and-cherries.png" width="20"> <a href="https://modrinth.com/mod/berries-and-cherries">Berries and Cherries Delight</a></td><td></td><td></td><td></td></tr>
 <tr><td><img src="docs/compat/cuisine-delight.png" width="20"> <a href="https://modrinth.com/mod/cuisine-delight">Cuisine Delight</a></td><td></td><td></td><td></td></tr>
 <tr><td><img src="docs/compat/delightful.png" width="20"> <a href="https://modrinth.com/mod/delightful">Delightful</a></td><td></td><td></td><td></td></tr>
-<tr><td><img src="docs/compat/enders-delight.png" width="20"> <a href="https://modrinth.com/mod/enders-delight">Ender's Delight</a></td><td></td><td></td><td></td></tr>
 <tr><td><img src="docs/compat/farmers-pizzeria.png" width="20"> <a href="https://modrinth.com/mod/farmers-pizzeria">Farmer's Pizzeria</a></td><td></td><td></td><td></td></tr>
 <tr><td><img src="docs/compat/immortalers-delight.png" width="20"> <a href="https://modrinth.com/mod/immortalers-delight">Immortalers Delight</a></td><td></td><td></td><td></td></tr>
 <tr><td><img src="docs/compat/legendary-delicacies.png" width="20"> <a href="https://www.curseforge.com/minecraft/mc-mods/legendary-delicacies">Legendary Delicacies</a></td><td></td><td></td><td></td></tr>

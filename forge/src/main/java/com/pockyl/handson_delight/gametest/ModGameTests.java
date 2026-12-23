@@ -569,6 +569,11 @@ public final class ModGameTests {
         StoveTests.theBlackstoneStoveGrillsByHand(helper);
     }
 
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void theEndstoneStoveGrillsByHand(GameTestHelper helper) {
+        StoveTests.theEndstoneStoveGrillsByHand(helper);
+    }
+
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void choppersDelightsBoardsAreStations(GameTestHelper helper) {
         BoardTests.choppersDelightsBoardsAreStations(helper);

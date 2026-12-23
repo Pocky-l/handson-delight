@@ -77,7 +77,7 @@ public final class StoveStation {
     /**
      * Stoves that open as this station: Farmer's Delight's and addons' built on its class (End's Delight's End stove, My Nether's
      * Delight's Nether stove, Dungeons Delight's dungeon stove, Trail&Tales Delight's mud stove), and Nether's Delight's blackstone
-     * stove, a copy of that class (a mixin of its own gives it the station's top). A pack adds its own only on Farmer's Delight's class.
+     * stove and Ender's Delight's endstone stove, copies of that class (a mixin of its own gives each the station's top). A pack adds its own only on Farmer's Delight's class.
      */
     public static final TagKey<Block> STOVES = TagKey.create(Registries.BLOCK, HandsOnDelight.id("stoves"));
 

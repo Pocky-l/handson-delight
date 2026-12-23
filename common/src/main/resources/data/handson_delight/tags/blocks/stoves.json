@@ -26,6 +26,10 @@
       "required": false
     },
     {
+      "id": "endersdelight:endstone_stove",
+      "required": false
+    },
+    {
       "id": "trailandtales_delight:mud_stove",
       "required": false
     }

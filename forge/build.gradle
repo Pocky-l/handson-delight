@@ -99,6 +99,8 @@ dependencies {
     modCompileOnly "maven.modrinth:hearth-and-harvest:${hearth_and_harvest_version}"
     // Nether's Delight's blackstone stove is a stove station too, on a copy of Farmer's Delight's class: compiled against it only.
     modCompileOnly "maven.modrinth:nethers-delight:${nethers_delight_version}"
+    // Ender's Delight's endstone stove is a stove station too, on a copy of its own as well: compiled against it only.
+    modCompileOnly "maven.modrinth:enders-delight:${enders_delight_version}"
     // Vintage Delight's fermenting jar is a keg station too: compiled against it only.
     modCompileOnly "maven.modrinth:vintage-delight:${vintage_delight_version}"
     // Extra Delight's oven, mixing bowl, vat, melting pot, chiller and dough shaping board are stations too: compiled against it only.
@@ -126,7 +128,7 @@ if (providers.gradleProperty('addons').isPresent()) {
                 'ends-delight:FHVQqUkN',          // End's Delight 2.6.1+forge.1.20.1
                 'oceans-delight:9jLLNENb',        // Ocean's Delight 1.0.2-1.20
                 'chefs-delight:2xW9d8wE',         // Chef's Delight 1.0.5-forge-1.20.1
-                'enders-delight:Jaf9wxnO',        // Ender's Delight 1.1.4
+                "enders-delight:${enders_delight_version}", // Ender's Delight 1.1.4: its endstone stove
                 'my-nethers-delight:pOBasFQT',    // My Nether's Delight 1.20.1-1.10.4-backport.1
                 'more-delight:GrLDJ8lO',          // More Delight 26.05.20-1.20-forge
                 'delight-lib:1lt5savO',           // Delight Lib 26.05.18-1.20-forge, needed by More Delight

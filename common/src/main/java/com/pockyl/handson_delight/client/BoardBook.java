@@ -44,23 +44,51 @@ final class BoardBook implements RecipeBook.Source {
     private static final String KNIFE = "knife";
     /** Cuts made with anything but a knife: an axe, shears, an addon's rolling pin, all under one tab. */
     private static final String TOOLS = "tools";
-    private ListTag readFrom;
-    private List<RecipeBook.Page> dishes = List.of();
+    /** The pages are read once and shared by every board: a pack's thousand dishes read at each opening froze the game. */
+    private static ListTag readFrom;
+    private static List<RecipeBook.Page> dishes = List.of();
     /** What goes into the dishes without a page: Modest Meals' meals of free fillings. */
-    private List<Ingredient> unlisted = List.of();
+    private static List<Ingredient> unlisted = List.of();
     /** Goes up each time the dishes are read anew: what the drawer shows depends on them. */
-    private int version;
+    private static int version;
+    /** The cuts of the board and, apart, of the stump, and the recipes each was read from. */
+    private static final Cuts BOARD = new Cuts();
+    private static final Cuts STUMP = new Cuts();
     private final boolean stump;
 
     BoardBook(boolean stump) {
         this.stump = stump;
     }
 
+    /** The cuts as last read; {@code version} goes up each time they are read anew. */
+    private static final class Cuts {
+        private Object from;
+        private List<RecipeBook.Page> pages = List.of();
+        private int version;
+    }
+
     @Override
     public List<RecipeBook.Page> pages(StationView view) {
-        Level level = view.level();
         List<RecipeBook.Page> pages = new ArrayList<>(dishes(view));
-        for (CuttingBoardRecipe recipe : Cutting.all(level)) {
+        pages.addAll(cuts(view.level()).pages);
+        return pages;
+    }
+
+    @Override
+    public Object version(StationView view) {
+        dishes(view);
+        return List.of(version, cuts(view.level()).version);
+    }
+
+    /** The cuts, read anew when the recipes are. */
+    private Cuts cuts(Level level) {
+        Cuts cuts = stump ? STUMP : BOARD;
+        List<CuttingBoardRecipe> recipes = Cutting.all(level);
+        if (recipes == cuts.from) {
+            return cuts;
+        }
+        List<RecipeBook.Page> pages = new ArrayList<>();
+        for (CuttingBoardRecipe recipe : recipes) {
             List<ItemStack> results = recipe.getResults();
             if (results.isEmpty() || stump && splitHere(level, recipe)) {
                 continue;
@@ -79,7 +107,10 @@ final class BoardBook implements RecipeBook.Source {
                 }
             }
         }
-        return pages;
+        cuts.from = recipes;
+        cuts.pages = pages;
+        cuts.version++;
+        return cuts;
     }
 
     /** Whether the stump splits what {@code recipe} cuts (a log Farmer's Delight strips): the axe splits it there instead. */
@@ -113,24 +144,13 @@ final class BoardBook implements RecipeBook.Source {
         }
         Map<Item, Integer> others = new HashMap<>();
         boolean knife = false;
-        for (CuttingBoardRecipe recipe : Cutting.all(view.level())) {
-            if (stump && splitHere(view.level(), recipe)) {
-                continue;
-            }
-            if (toolKind(recipe).equals(KNIFE)) {
+        for (RecipeBook.Page cut : cuts(view.level()).pages) {
+            if (KNIFE.equals(cut.kind())) {
                 knife = true;
             } else {
-                others.merge(Cutting.tool(recipe).getItems()[0].getItem(), 1, Integer::sum);
-            }
-        }
-        if (stump) {
-            // Every log is split with an axe.
-            int logs = 0;
-            for (Holder<Item> log : BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.LOGS)) {
-                logs += ChoppingBlockStation.splits(view.level(), new ItemStack(log)) ? 1 : 0;
-            }
-            if (logs > 0) {
-                others.merge(Items.IRON_AXE, logs, Integer::sum);
+                // A cut's page lists its food, then its tool; every log is split with an axe.
+                boolean split = cut.key() instanceof ResourceLocation key && key.getPath().startsWith("split/");
+                others.merge(split ? Items.IRON_AXE : cut.ingredients().get(1).getItems()[0].getItem(), 1, Integer::sum);
             }
         }
         if (knife) {
@@ -159,7 +179,10 @@ final class BoardBook implements RecipeBook.Source {
     }
 
     static void received(ListTag book) {
-        received = book;
+        // Sent at every opening: the same recipes keep the pages read from them.
+        if (!book.equals(received)) {
+            received = book;
+        }
     }
 
     private List<RecipeBook.Page> dishes(StationView view) {
@@ -190,7 +213,7 @@ final class BoardBook implements RecipeBook.Source {
     }
 
     /** The dishes as last read, a new number each time they change. */
-    int version(StationView view) {
+    int dishesVersion(StationView view) {
         dishes(view);
         return version;
     }

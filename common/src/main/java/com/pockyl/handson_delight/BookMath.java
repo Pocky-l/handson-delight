@@ -1,5 +1,7 @@
 package com.pockyl.handson_delight;
 
+import org.joml.Vector3f;
+
 import java.util.Locale;
 
 /**
@@ -40,6 +42,28 @@ public final class BookMath {
         float slow = Math.min(seconds, FAST_FROM) - REPEAT_DELAY;
         float fast = Math.max(0.0F, seconds - FAST_FROM);
         return 2 + (int) (slow * REPEAT_RATE) + (int) (fast * FAST_RATE);
+    }
+
+    /** How near and how far the book can hang, against the distance it was made to hang at. */
+    public static final float DISTANCE_LEAST = 0.5F;
+    public static final float DISTANCE_MOST = 2.0F;
+    /** How far the open book can lean back or forth, degrees. */
+    public static final float TILT_MOST = 40.0F;
+
+    public static float distance(float wanted) {
+        return Math.max(DISTANCE_LEAST, Math.min(DISTANCE_MOST, wanted));
+    }
+
+    public static float tilt(float wanted) {
+        return Math.max(-TILT_MOST, Math.min(TILT_MOST, wanted));
+    }
+
+    /**
+     * Where a thing at {@code at} hangs when it is {@code times} as far from {@code eye}: on the same line of sight. Grown as many times
+     * it looks the same, only nearer or farther for what blurs by distance.
+     */
+    public static Vector3f hung(Vector3f eye, Vector3f at, float times) {
+        return new Vector3f(at).sub(eye).mul(times).add(eye);
     }
 
     /** Whether a held arrow that has turned {@code done} pages turns one more now. */

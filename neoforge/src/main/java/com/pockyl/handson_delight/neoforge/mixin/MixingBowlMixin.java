@@ -23,6 +23,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
+import com.pockyl.handson_delight.neoforge.EdTanks;
 import com.pockyl.handson_delight.station.KitchenBowl;
 
 import java.util.ArrayList;
@@ -57,6 +58,16 @@ abstract class MixingBowlMixin implements KitchenBowl {
 
     @Shadow
     public abstract void updateInventory();
+
+    @Shadow
+    private void dropContainers(IItemHandlerModifiable items, Player player) {
+        throw new AssertionError();
+    }
+
+    @Shadow
+    private void clearItems(int containers) {
+        throw new AssertionError();
+    }
 
     @Override
     public BlockEntity handson$blockEntity() {
@@ -205,5 +216,42 @@ abstract class MixingBowlMixin implements KitchenBowl {
         }
         stirs = recipe.getStirs();
         return mix(player, utensil) == InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public boolean handson$mixInto(Player player, ItemStack utensil, Mixing recipe) {
+        ItemStack there = handson$item(CONTAINER_SLOT).copy();
+        // The bowl knows a recipe only with its container in place: these are lent for the check and never given out.
+        handson$setItem(CONTAINER_SLOT, recipe.hasContainer() ? recipe.container().copyWithCount(recipe.containersPer()) : ItemStack.EMPTY);
+        try {
+            updateInventory();
+            MixingBowlRecipe own = curRecipe;
+            if (own == null || player.level().getRecipeManager().byKey(recipe.id()).map(holder -> holder.value() != own).orElse(true)
+                    || !own.getUtensil().test(utensil)) {
+                return false;
+            }
+            ItemStack result = recipe.result().copy();
+            FluidStack bottled = EdTanks.bottled(result.copyWithCount(1));
+            if (bottled.isEmpty()) {
+                return false;
+            }
+            FluidStack made = bottled.copyWithAmount(BOTTLE * result.getCount());
+            FancyTank tank = getFluidTank();
+            List<FluidStack> used = new ArrayList<>();
+            own.getFluids().forEach(need -> used.add(tank.drain(need, IFluidHandler.FluidAction.EXECUTE)));
+            if (tank.fill(made, IFluidHandler.FluidAction.SIMULATE) != made.getAmount()) {
+                used.stream().filter(fluid -> !fluid.isEmpty()).forEach(fluid -> tank.fill(fluid, IFluidHandler.FluidAction.EXECUTE));
+                return false;
+            }
+            result.onCraftedBy(player.level(), player, result.getCount());
+            dropContainers(getItemHandler(), player);
+            clearItems(result.getCount());
+            tank.fill(made, IFluidHandler.FluidAction.EXECUTE);
+            stirs = 0;
+            return true;
+        } finally {
+            handson$setItem(CONTAINER_SLOT, there);
+            updateInventory();
+        }
     }
 }

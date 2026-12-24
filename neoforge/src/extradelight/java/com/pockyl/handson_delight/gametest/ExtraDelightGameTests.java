@@ -55,6 +55,16 @@ public final class ExtraDelightGameTests {
         BowlTests.theBookFillsFoodAndLiquids(helper);
     }
 
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void creamGoesOnToTheButterPicked(GameTestHelper helper) {
+        BowlTests.creamGoesOnToTheButterPicked(helper);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void waitingCreamGoesOnToTheFrostingPicked(GameTestHelper helper) {
+        BowlTests.waitingCreamGoesOnToTheFrostingPicked(helper);
+    }
+
     @GameTest(template = "empty")
     public static void everyEdAgingFromItsFoodDroppedIn(GameTestHelper helper) {
         EdVatTests.everyEdAgingFromItsFoodDroppedIn(helper);

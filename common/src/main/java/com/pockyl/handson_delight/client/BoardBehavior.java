@@ -2545,7 +2545,7 @@ public final class BoardBehavior implements StationBehavior {
 
     @Override
     public void tick(StationView view) {
-        int dishes = pages.version(view);
+        int dishes = pages.dishesVersion(view);
         if (dishes != usableFor) {
             usableFor = dishes;
             usable.clear();

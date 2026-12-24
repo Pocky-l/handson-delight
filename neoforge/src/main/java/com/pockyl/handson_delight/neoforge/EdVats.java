@@ -58,7 +58,7 @@ final class EdVats implements KitchenEdVat.Access {
         if (stack.getItem() instanceof BucketItem bucket) {
             return bucket.content == Fluids.EMPTY ? Optional.empty() : Optional.of(new KitchenEdVat.Liquid(bucket.content, 1000));
         }
-        FluidStack bottled = BottleFluidRegistry.getFluidFromBottle(stack);
+        FluidStack bottled = EdTanks.bottled(stack);
         if (!bottled.isEmpty()) {
             return Optional.of(new KitchenEdVat.Liquid(bottled.getFluid(), bottled.getAmount()));
         }

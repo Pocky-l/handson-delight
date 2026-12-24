@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 import com.pockyl.diegesis.api.state.SlotRef;
@@ -56,6 +57,11 @@ public final class BowlLogic implements StationLogic {
     private boolean arranging;
     /** The recipe the cook last picked in the book: the bowl's choice while its food makes it, until it is empty. */
     private ResourceLocation picked;
+    /**
+     * The recipe picked in the book that wants what the bowl is making as a liquid (butter, while milk is whipped to cream): the cream
+     * then stays in the bowl for it. Null for none; over with the next bowlful made or the next pick.
+     */
+    private KitchenBowl.Mixing next;
     /** Where the spoon's end was round the middle last, radians (NaN: not round the wall), and how far it has gone round since a stir. */
     private float lastAngle = Float.NaN;
     private float turned;
@@ -446,6 +452,9 @@ public final class BowlLogic implements StationLogic {
             return false;
         }
         int sets = KitchenBowl.sets(recipe, placesNow(), bowl.handson$liquids());
+        if (next != null && leadsTo(recipe, next) && goOn(station, player, recipe, utensil, sets)) {
+            return true;
+        }
         int made = 0;
         for (int set = 0; set < sets; set++) {
             if (recipe.hasContainer() && !bringContainers(player, recipe)) {
@@ -470,7 +479,45 @@ public final class BowlLogic implements StationLogic {
         data.putInt(BowlStation.MADE_HOW_MANY, made * recipe.result().getCount());
         station.state().setData(data);
         turned = 0.0F;
+        next = null;
         player.getInventory().setChanged();
+        return true;
+    }
+
+    /** Whether {@code from} makes a liquid that goes into {@code to}: whipped cream into butter, mayo into aioli. */
+    private boolean leadsTo(KitchenBowl.Mixing from, KitchenBowl.Mixing to) {
+        return !from.id().equals(to.id()) && wantedOf(from, to) != null;
+    }
+
+    /** The liquid of {@code to} that {@code from} makes; null for none. */
+    private KitchenBowl.LiquidNeed wantedOf(KitchenBowl.Mixing from, KitchenBowl.Mixing to) {
+        KitchenBowl.Liquid made = bowl.handson$liquidOf(from.result());
+        return made == null ? null : to.liquids().stream().filter(need -> need.takes(made.fluid())).findFirst().orElse(null);
+    }
+
+    /**
+     * The bowlful of {@code sets} stirred through stays in the bowl as its liquid, for the recipe picked next, whose food and other
+     * liquids go in from the cook's inventory now. False when none of it could stay: then it is served as always.
+     */
+    private boolean goOn(StationContext station, Player player, KitchenBowl.Mixing recipe, ItemStack utensil, int sets) {
+        int made = 0;
+        while (made < sets && bowl.handson$mixInto(player, utensil, recipe)) {
+            made++;
+        }
+        if (made == 0) {
+            return false;
+        }
+        KitchenBowl.Mixing then = next;
+        next = null;
+        turned = 0.0F;
+        CompoundTag data = station.state().data();
+        data.remove(BowlStation.WANTS);
+        data.putInt(BowlStation.MADE_COUNT, data.getInt(BowlStation.MADE_COUNT) + 1);
+        // Nothing comes out of the bowl: the clients chime and lift nothing.
+        data.putString(BowlStation.MADE, BuiltInRegistries.ITEM.getKey(Items.AIR).toString());
+        data.putInt(BowlStation.MADE_HOW_MANY, 0);
+        station.state().setData(data);
+        fill(station, player, then, made);
         return true;
     }
 
@@ -560,10 +607,22 @@ public final class BowlLogic implements StationLogic {
     /**
      * A recipe picked in the book: up to {@code sets} sets of its food from the inventory, laid out in its places, and its liquids
      * poured from their containers in the inventory as far as the bowl has less than the sets want; egg white comes from eggs cracked
-     * for it. Food the recipe does not use in the bowl takes nothing.
+     * for it. Food the recipe does not use in the bowl takes nothing. A recipe that wants what the bowl is making now, and the cook has
+     * none of, waits for it ({@link #next}).
      */
     private void fill(StationContext station, Player player, KitchenBowl.Mixing recipe, int sets) {
         picked = recipe.id();
+        next = null;
+        KitchenBowl.Mixing now = making(station.level()).orElse(null);
+        KitchenBowl.LiquidNeed wanted = now == null || now.id().equals(recipe.id()) ? null : wantedOf(now, recipe);
+        if (wanted != null && inBowl(wanted) < wanted.amount() && source(player.getInventory(), wanted) < 0) {
+            next = recipe;
+            if (bowl.handson$stirs() >= stirsFor(now, KitchenBowl.sets(now, placesNow(), bowl.handson$liquids()))) {
+                // Stirred through already, waiting for its containers: it needs none now.
+                finish(station, player, now, utensilFor(player, now));
+            }
+            return;
+        }
         int want = sets;
         if (!recipe.ingredients().isEmpty()) {
             SlotStorage slots = places(true);

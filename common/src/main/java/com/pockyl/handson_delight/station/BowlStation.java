@@ -73,7 +73,7 @@ public final class BowlStation {
      */
     public static final String POURED_COUNT = "poured_n";
     public static final String POURED = "poured";
-    /** In the station's data: a count that goes up whenever the bowl gives what it made, what it was (an item id) and how many. */
+    /** In the station's data: a count that goes up whenever the bowl has made something, what it gave (an item id, air when it stays in the bowl) and how many. */
     public static final String MADE_COUNT = "made_n";
     public static final String MADE = "made";
     public static final String MADE_HOW_MANY = "made_count";

@@ -17,11 +17,10 @@ plugins {
 // Minecraft 1.21.11: EMI and most addon mods have no 1.21.11 builds the code is written for, so what compiles against them is
 // left out of the build (the sources stay). The loader projects leave out the same files. The addon mixins are
 // also left out of handson_delight.mixins.json; the rest of the addon support finds the addons at runtime and stays dormant
-// without them. Chopper's Delight has one: the decorated board's mixins are built against it. Cooking for Blockheads' oven
-// mixins name its classes only by string.
+// without them. Chopper's Delight and Brewin' and Chewin' (as its Fly port) have one: the mixins of the decorated board and of the
+// keg are built against them. Cooking for Blockheads' oven mixins name its classes only by string.
 ext.compatSources = [
         'com/pockyl/handson_delight/compat/emi/**',
-        'com/pockyl/handson_delight/mixin/KegMixin.java',
         'com/pockyl/handson_delight/mixin/OvenMixin.java',
         'com/pockyl/handson_delight/mixin/VatMixin.java',
         'com/pockyl/handson_delight/mixin/VatSparksMixin.java',
@@ -29,10 +28,10 @@ ext.compatSources = [
 ]
 sourceSets.main.java.exclude(compatSources)
 
-// Farmer's Delight Refabricated 1.21.11 and Chopper's Delight 1.21.11 are built with a newer Loom, and this build's Loom (1.14.10,
-// shared by every 1.21.11 Fabric build that playtest-1.21.11-fabric composes: one composite cannot mix Loom versions) refuses
-// such jars. Compiling needs only their classes, so a copy without the Loom entries of the manifest is remapped like any other
-// mod. Prepared at configuration time, since Loom resolves the mod dependencies while it configures the project.
+// Farmer's Delight Refabricated, Chopper's Delight and Brewin' and Chewin' Fly for 1.21.11 are built with a newer Loom, and this
+// build's Loom (1.14.10, shared by every 1.21.11 Fabric build that playtest-1.21.11-fabric composes: one composite cannot mix Loom
+// versions) refuses such jars. Compiling needs only their classes, so a copy without the Loom entries of the manifest is remapped
+// like any other mod. Prepared at configuration time, since Loom resolves the mod dependencies while it configures the project.
 def forCompile = { String notation, File copy ->
     if (copy.isFile()) {
         return copy
@@ -51,8 +50,9 @@ def forCompile = { String notation, File copy ->
                 out.putNextEntry(new ZipEntry(entry.name))
                 if (entry.name == 'fabric.mod.json') {
                     // Refabricated's class tweaker is format v2, which Loom 1.14 cannot read; the widened members are not used here.
+                    // The entry alone is taken out: Brewin' and Chewin' Fly's file is a single line.
                     def text = jar.getInputStream(entry).getText('UTF-8')
-                    out << text.readLines().findAll { !it.contains('"accessWidener"') }.join('\n').getBytes('UTF-8')
+                    out << text.replaceFirst(/"accessWidener"\s*:\s*"[^"]*"\s*,?/, '').getBytes('UTF-8')
                 } else {
                     jar.getInputStream(entry).withCloseable { out << it }
                 }
@@ -67,6 +67,10 @@ ext.refabricatedForCompile = forCompile("maven.modrinth:farmers-delight-refabric
 // Chopper's Delight's decorated board is a board station: its mixins are compiled against its 1.21.11 Fabric build.
 ext.choppersForCompile = forCompile("maven.modrinth:choppers-delight:${choppers_delight_fabric_version}",
         layout.buildDirectory.file("choppers/choppers-delight-${choppers_delight_fabric_version}.jar").get().asFile)
+// Brewin' and Chewin' Fly, the port of Brewin' and Chewin' past 1.21.1: its keg is a station, and the mixin into it is compiled
+// against its 1.21.11 Fabric build.
+ext.brewinForCompile = forCompile("maven.modrinth:brewin-and-chewin-fly:${brewin_and_chewin_fly_version}",
+        layout.buildDirectory.file("brewin/brewin-and-chewin-fly-${brewin_and_chewin_fly_version}.jar").get().asFile)
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
@@ -82,6 +86,7 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     modCompileOnly files(refabricatedForCompile)
     modCompileOnly files(choppersForCompile)
+    modCompileOnly files(brewinForCompile)
     // Refabricated's block entities name Fabric's transfer and menu APIs in their signatures: javac needs them to read them.
     modCompileOnly "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 }

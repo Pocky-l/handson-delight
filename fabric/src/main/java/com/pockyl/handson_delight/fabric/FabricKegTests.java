@@ -20,6 +20,11 @@ public final class FabricKegTests {
     }
 
     @GameTest(maxTicks = 100)
+    public void aBucketOfBeerPoursInAndIsDrawnAgain(GameTestHelper helper) {
+        KegTests.aBucketOfBeerPoursInAndIsDrawnAgain(helper);
+    }
+
+    @GameTest(maxTicks = 100)
     public void aStandingKegIsAStationOfItsOwn(GameTestHelper helper) {
         KegTests.aStandingKegIsAStationOfItsOwn(helper);
     }

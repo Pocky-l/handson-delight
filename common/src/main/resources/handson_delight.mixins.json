@@ -18,6 +18,7 @@
     "StoveBlockEntityMixin",
     "StoveBlockMixin",
     "PlayerListMixin",
+    "KegMixin",
     "DecoratedBoardMixin",
     "CfbOvenTopMixin",
     "ShapedRecipeAccessor",

@@ -2,6 +2,7 @@ package com.pockyl.handson_delight.station;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -25,6 +26,7 @@ import com.pockyl.diegesis.api.state.StationSchema;
 import com.pockyl.diegesis.api.station.StationType;
 import com.pockyl.handson_delight.FarmersDelightContent;
 import com.pockyl.handson_delight.HandsOnDelight;
+import com.pockyl.handson_delight.platform.Platform;
 
 /**
  * The stove's top as a station: six pieces grill on it, each turned by the cook when its lower side is done (as the skillet's food,
@@ -32,6 +34,7 @@ import com.pockyl.handson_delight.HandsOnDelight;
  */
 public final class StoveStation {
     public static final ResourceLocation ID = HandsOnDelight.id("stove");
+    private static final ResourceLocation ENDSTONE_STOVE = ResourceLocation.fromNamespaceAndPath("endersdelight", "endstone_stove");
 
     /** What lies on the grill: Farmer's Delight's six slots, one item each. */
     public static final String GRILL = "grill";
@@ -104,13 +107,21 @@ public final class StoveStation {
     }
 
     /**
+     * "Hands-On Delight: Extra Pots" ({@code handson_compat}), another author's addon to this mod, has a grill of its own on Ender's
+     * Delight's endstone stove: with it installed ours stays out, so that one block is not two stations.
+     */
+    private static boolean isExtraPots(BlockState state) {
+        return BuiltInRegistries.BLOCK.getKey(state.getBlock()).equals(ENDSTONE_STOVE) && Platform.INSTANCE.isLoaded("handson_compat");
+    }
+
+    /**
      * With food, an empty hand or a kitchen thing the stove has no use for: the grill. Sneaking keeps the stove's own use, and so
      * does what it has a use for: a flint and steel lights it, a shovel or a water bucket puts it out, a block (a pot, a skillet) is
      * set on it. A pot or skillet standing on it covers the grill: it is theirs to open.
      */
     public static boolean opens(Player player, BlockPos pos, BlockState state) {
         if (player.isSecondaryUseActive() || !StoveCooking.isStove(player.level().getBlockEntity(pos))
-                || StoveCooking.isCovered(player.level().getBlockEntity(pos))) {
+                || StoveCooking.isCovered(player.level().getBlockEntity(pos)) || isExtraPots(state)) {
             return false;
         }
         ItemStack held = player.getMainHandItem();

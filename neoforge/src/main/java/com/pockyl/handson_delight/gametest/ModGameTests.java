@@ -574,6 +574,11 @@ public final class ModGameTests {
         StoveTests.everyStoveOfTheTagIsAStation(helper);
     }
 
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void theEndstoneStoveGrillsByHand(GameTestHelper helper) {
+        StoveTests.theEndstoneStoveGrillsByHand(helper);
+    }
+
     @GameTest(template = "empty")
     public static void theMazeStoveGrillsTwilightFoodTwiceAsFast(GameTestHelper helper) {
         StoveTests.theMazeStoveGrillsTwilightFoodTwiceAsFast(helper);

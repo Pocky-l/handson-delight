@@ -261,6 +261,30 @@ public final class StoveTests {
         helper.succeed();
     }
 
+    /** Ender's Delight's endstone stove is built on Farmer's Delight's stove: laid by hand, turned, done and waiting. Passes at once without it. */
+    public static void theEndstoneStoveGrillsByHand(GameTestHelper helper) {
+        Block endstone = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("endersdelight", "endstone_stove"));
+        if (endstone == net.minecraft.world.level.block.Blocks.AIR) {
+            helper.succeed();
+            return;
+        }
+        Top top = stove(helper, endstone);
+        BlockPos pos = top.stove.getBlockPos();
+        helper.assertTrue(StoveStation.opens(top.cook, pos, top.stove.getBlockState()), "it opens as the stove station");
+        top.place(Items.BEEF, 2);
+        helper.assertTrue(top.on(0).is(Items.BEEF) && top.on(1).is(Items.BEEF) && top.grill().byHand(0), "both laid by hand");
+        helper.runAfterDelay(BEEF_SIDE + 10, () -> {
+            helper.assertTrue(top.grill().waits(0), "the lower side is done, the piece waits");
+            top.at(StoveStation.ACTION_TURN, 0);
+        });
+        helper.runAfterDelay(2 * BEEF_SIDE + 25, () -> {
+            helper.assertTrue(top.on(0).is(Items.COOKED_BEEF) && top.grill().ready(0), "turned once, it is done and waits on the grill");
+            StoveCooking.handToFarmersDelight(top.stove);
+            helper.assertTrue(top.on(0).isEmpty() && !top.grill().byHand(1), "handed to its own way, the done one comes off");
+            helper.succeed();
+        });
+    }
+
     /**
      * What a cook carries from station to station and the stove has no use for (a knife, a bowl, bread, a carrot, which is a block
      * item too) opens the grill as an empty hand does; what the stove uses (a flint and steel, a shovel, a water bucket) and blocks

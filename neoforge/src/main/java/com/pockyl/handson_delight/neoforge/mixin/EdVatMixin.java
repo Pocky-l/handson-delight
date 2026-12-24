@@ -7,6 +7,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
@@ -26,6 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.pockyl.handson_delight.HandsOnConfig;
 import com.pockyl.handson_delight.neoforge.EdTanks;
+import com.pockyl.handson_delight.station.EdVatLogic;
 import com.pockyl.handson_delight.station.KitchenEdVat;
 
 import java.util.List;
@@ -37,7 +39,7 @@ import java.util.List;
  * the containers when the cook takes it: Extra Delight wants them in its container slot for the whole of the aging, up to two weeks.
  * With the containers in that slot (its own menu, a hopper) it ages its own way; servings waiting in the vat go into containers put
  * there the same way, so a player without this mod still gets them.</li>
- * <li>The lid the station lifts off and holds aside while a cook works is kept in the vat, saved with it and dropped when it breaks.</li>
+ * <li>The lid the station lifts off and sets aside is kept in the vat, saved with it and dropped when it breaks.</li>
  * </ul>
  * The vat already sends what lies in it to the clients near it every tick: both go along in that data.
  */
@@ -161,7 +163,12 @@ abstract class EdVatMixin implements KitchenEdVat {
     @Override
     public void handson$setLidAside(ItemStack lid) {
         handson$lid = lid.copy();
-        handson$self().setChanged();
+        BlockEntity self = handson$self();
+        self.setChanged();
+        if (self.getLevel() != null && !self.getLevel().isClientSide()) {
+            // Told together with the lid's block coming or going: apart, the lid was nowhere for a moment.
+            self.getLevel().sendBlockUpdated(self.getBlockPos(), self.getBlockState(), self.getBlockState(), Block.UPDATE_CLIENTS);
+        }
     }
 
     @Inject(method = "writeNBT", at = @At("TAIL"))
@@ -222,6 +229,7 @@ abstract class EdVatMixin implements KitchenEdVat {
             return;
         }
         EdVatMixin self = (EdVatMixin) (Object) entity;
+        EdVatLogic.keepLid(level, pos, self);
         ItemStack waiting = self.handson$servings;
         if (waiting.isEmpty()) {
             return;

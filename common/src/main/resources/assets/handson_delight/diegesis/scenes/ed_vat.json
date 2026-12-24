@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/Pocky-l/diegesis/main/docs/schema/scene.schema.json",
-  "$comment": "Extra Delight's vat (a crock with handles), worked from the side the cook comes from. The station hides the block, and Extra Delight's lid block on it, while it is used and shows them here: the crock open, walls 1 px round an inside x,z 3..13 over a floor at y 2, its body turned by the code to stand as the block stands; the lid (Extra Delight's own lid model, drawn by the code in the look of the block) on the rim, swung up about the far edge of the rim and leant back, or flown to and from the cook. What is poured in is its tank's liquid; what is dropped in floats round on it or lies on the floor, drawn by the code (the slots are click places that move with what they hold); item_6 is the stage place (salt, yeast). What is made waits in the vat until it is drawn into its containers.",
+  "$comment": "Extra Delight's vat (a crock with handles), worked from the side the cook comes from. The station hides the block, and Extra Delight's lid block on it, while it is used and shows them here: the crock open, walls 1 px round an inside x,z 3..13 over a floor at y 9, its body turned by the code to stand as the block stands; the lid (Extra Delight's own lid model, drawn by the code in the look of the block) on the rim, or laid beside the crock on the cook's left, there in the world too, or brought by the cook. What is poured in is its tank's liquid; what is dropped in floats round on it or lies on the floor, drawn by the code (the slots are click places that move with what they hold); item_6 is the stage place (salt, yeast). What is made waits in the vat until it is drawn into its containers.",
   "work_plane": 12,
   "idle_visible": true,
   "camera": {
@@ -30,18 +30,85 @@
     "slot_color": "#8C1E140C"
   },
   "player": {
-    "$comment": "Extra Delight's lid is taken by its knob as it swings off and on, or goes to the cook and comes back (EdVatBehavior puts it into the hand). What is poured or shaken out over the vat by itself is in the hand, by its lower half, for as long as that lasts; a bottle dipped in, by its upper half.",
+    "$comment": "Extra Delight's lid is taken by its knob as it goes off and on (EdVatBehavior puts it into the hand). What is poured or shaken out over the vat by itself is in the hand, by its lower half, for as long as that lasts; a bottle dipped in, by its upper half.",
     "grips": {
-      "lid": [0, 4.5, 0],
-      "hand_0": {"at": [0, -2, 0], "when": "shown"},
-      "hand_1": {"at": [0, -2, 0], "when": "shown"},
-      "hand_2": {"at": [0, -2, 0], "when": "shown"},
-      "hand_3": {"at": [0, -2, 0], "when": "shown"},
-      "hand_4": {"at": [0, -2, 0], "when": "shown"},
-      "hand_5": {"at": [0, -2, 0], "when": "shown"},
-      "hand_6": {"at": [0, -2, 0], "when": "shown"},
-      "hand_liquid": {"at": [0, -2, 0], "when": "shown"},
-      "dipper": {"at": [0, 2, 0], "when": "shown"}
+      "lid": [
+        0,
+        4.5,
+        0
+      ],
+      "hand_0": {
+        "at": [
+          0,
+          -2,
+          0
+        ],
+        "when": "shown"
+      },
+      "hand_1": {
+        "at": [
+          0,
+          -2,
+          0
+        ],
+        "when": "shown"
+      },
+      "hand_2": {
+        "at": [
+          0,
+          -2,
+          0
+        ],
+        "when": "shown"
+      },
+      "hand_3": {
+        "at": [
+          0,
+          -2,
+          0
+        ],
+        "when": "shown"
+      },
+      "hand_4": {
+        "at": [
+          0,
+          -2,
+          0
+        ],
+        "when": "shown"
+      },
+      "hand_5": {
+        "at": [
+          0,
+          -2,
+          0
+        ],
+        "when": "shown"
+      },
+      "hand_6": {
+        "at": [
+          0,
+          -2,
+          0
+        ],
+        "when": "shown"
+      },
+      "hand_liquid": {
+        "at": [
+          0,
+          -2,
+          0
+        ],
+        "when": "shown"
+      },
+      "dipper": {
+        "at": [
+          0,
+          2,
+          0
+        ],
+        "when": "shown"
+      }
     }
   },
   "nodes": [
@@ -64,36 +131,38 @@
           }
         },
         {
-          "$comment": "The far edge of the rim, at its top: the lid swings up about it and leans back.",
+          "$comment": "The middle of the lid's underside: moved and turned about the up by the code, from the rim to its place beside the crock and back. Its place here is the lid's on the vat.",
           "id": "hinge",
           "pos": [
             0,
             16,
-            6
+            0
           ],
           "pickable": false,
           "children": [
             {
-              "$comment": "Extra Delight's lid, set by the code; a click lifts it off or puts it on.",
-              "id": "lid",
-              "pos": [
-                0,
-                0,
-                -6
-              ],
-              "hidden": true,
-              "collider": {
-                "from": [
-                  -6,
-                  -0.5,
-                  -6
-                ],
-                "to": [
-                  6,
-                  3.5,
-                  6
-                ]
-              }
+              "$comment": "Tips the lid onto its edge.",
+              "id": "tilt",
+              "pickable": false,
+              "children": [
+                {
+                  "$comment": "Extra Delight's lid, set by the code and turned in its own plane as its block lies in the world; a click lifts it off or puts it on.",
+                  "id": "lid",
+                  "hidden": true,
+                  "collider": {
+                    "from": [
+                      -6,
+                      0,
+                      -6
+                    ],
+                    "to": [
+                      6,
+                      5.5,
+                      6
+                    ]
+                  }
+                }
+              ]
             }
           ]
         }
@@ -108,7 +177,7 @@
         "inner": {
           "from": [
             3.05,
-            2,
+            9,
             3.05
           ],
           "to": [
@@ -125,7 +194,7 @@
       "collider": {
         "from": [
           3,
-          2,
+          9,
           3
         ],
         "to": [
@@ -139,7 +208,7 @@
       "id": "item_0",
       "pos": [
         8,
-        2,
+        9,
         8
       ],
       "slot": {
@@ -157,7 +226,7 @@
             0,
             0
           ],
-          "scale": 0.55
+          "scale": 0.45
         }
       ]
     },
@@ -165,7 +234,7 @@
       "id": "item_1",
       "pos": [
         8,
-        2,
+        9,
         8
       ],
       "slot": {
@@ -183,7 +252,7 @@
             0,
             0
           ],
-          "scale": 0.55
+          "scale": 0.45
         }
       ]
     },
@@ -191,7 +260,7 @@
       "id": "item_2",
       "pos": [
         8,
-        2,
+        9,
         8
       ],
       "slot": {
@@ -209,7 +278,7 @@
             0,
             0
           ],
-          "scale": 0.55
+          "scale": 0.45
         }
       ]
     },
@@ -217,7 +286,7 @@
       "id": "item_3",
       "pos": [
         8,
-        2,
+        9,
         8
       ],
       "slot": {
@@ -235,7 +304,7 @@
             0,
             0
           ],
-          "scale": 0.55
+          "scale": 0.45
         }
       ]
     },
@@ -243,7 +312,7 @@
       "id": "item_4",
       "pos": [
         8,
-        2,
+        9,
         8
       ],
       "slot": {
@@ -261,7 +330,7 @@
             0,
             0
           ],
-          "scale": 0.55
+          "scale": 0.45
         }
       ]
     },
@@ -269,7 +338,7 @@
       "id": "item_5",
       "pos": [
         8,
-        2,
+        9,
         8
       ],
       "slot": {
@@ -287,7 +356,7 @@
             0,
             0
           ],
-          "scale": 0.55
+          "scale": 0.45
         }
       ]
     },
@@ -295,7 +364,7 @@
       "id": "item_6",
       "pos": [
         8,
-        2,
+        9,
         8
       ],
       "slot": {
@@ -313,7 +382,7 @@
             0,
             0
           ],
-          "scale": 0.55
+          "scale": 0.45
         }
       ]
     },
@@ -322,7 +391,7 @@
       "id": "served",
       "pos": [
         8,
-        2,
+        9,
         8
       ],
       "hidden": true,
@@ -343,7 +412,7 @@
       "id": "dish",
       "pos": [
         8,
-        2,
+        9,
         8
       ],
       "pickable": false,

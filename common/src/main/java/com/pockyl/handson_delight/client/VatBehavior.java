@@ -148,7 +148,7 @@ public final class VatBehavior implements StationBehavior {
     private final RecipeBook book = new RecipeBook(new VatBook());
     private final UsableCache usable = new UsableCache();
     private List<KitchenVat.Aging> recipes = List.of();
-    private final VatContents contents = new VatContents(SLOTS, FLOOR, RIM, this::surface);
+    private final VatContents contents = new VatContents(SLOTS, FLOOR, RIM, this::surface, false);
     private KitchenMotions.Dip dip;
     private float time;
     /** The turn {@link #turnToWorld} gave the vat's parts last; NaN: none yet. */

@@ -91,6 +91,16 @@ public final class ExtraDelightGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void aLidComesOnlyWhenTheCookBringsIt(GameTestHelper helper) {
+        EdVatTests.aLidComesOnlyWhenTheCookBringsIt(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void aLidSetAsideDropsWhenItsPlaceIsTaken(GameTestHelper helper) {
+        EdVatTests.aLidSetAsideDropsWhenItsPlaceIsTaken(helper);
+    }
+
+    @GameTest(template = "empty")
     public static void edContainersInTheirSlotWorkAsBefore(GameTestHelper helper) {
         EdVatTests.edContainersInTheirSlotWorkAsBefore(helper);
     }

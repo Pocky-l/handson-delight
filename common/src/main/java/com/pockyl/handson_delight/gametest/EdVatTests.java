@@ -155,8 +155,8 @@ public final class EdVatTests {
 
     /**
      * Sauerkraut picked in the book: water, two cabbages and salt go in from the inventory, no bowls. The lid that was on the vat came
-     * off for the cook; the first stage ages open to the air, so the lid goes to the cook when they leave. The salt is used up at the
-     * end of it; the next stage wants the lid, which the station puts on from the cook's inventory as they leave. Done, the sauerkraut
+     * off for the cook; the first stage ages open to the air, so the lid stays set aside when they leave. The salt is used up at the
+     * end of it; the next stage wants the lid, which waits for the next cook and goes back on as they leave. Done, the sauerkraut
      * waits in the vat, nothing in the output, and is drawn into the bowls the cook brings.
      */
     public static void sauerkrautAgesInItsStagesAndIsDrawnIntoBowls(GameTestHelper helper) {
@@ -176,8 +176,8 @@ public final class EdVatTests {
         helper.assertTrue(setup.vat.handson$item(KitchenEdVat.CONTAINER_SLOT).isEmpty(), "no bowls went in");
         leave(setup, player);
         helper.assertFalse(lidOn(helper, setup), "the salting stage ages open: the lid stays off");
-        helper.assertTrue(setup.vat.handson$lidAside().isEmpty() && player.getInventory().countItem(extra("lid")) == 1,
-                "the lid went to the cook");
+        helper.assertTrue(!setup.vat.handson$lidAside().isEmpty() && player.getInventory().countItem(extra("lid")) == 0,
+                "the lid stays set aside at the vat");
         helper.runAfterDelay(5, () -> {
             helper.assertTrue(setup.vat.handson$time() > 0, "the first stage ages without bowls, got " + setup.vat.handson$time());
             agedTo(helper, setup, 999);
@@ -185,11 +185,12 @@ public final class EdVatTests {
         helper.runAfterDelay(10, () -> {
             helper.assertTrue(setup.vat.handson$stage() == 1 && setup.vat.handson$item(KitchenEdVat.STAGE_SLOT).isEmpty(),
                     "the salting stage is done and its salt used, stage " + setup.vat.handson$stage());
+            helper.assertTrue(!lidOn(helper, setup) && !setup.vat.handson$lidAside().isEmpty(), "nobody there: the lid stays where it is");
             Player back = cook(setup, helper);
             back.getInventory().setItem(0, new ItemStack(extra("lid")));
             leave(setup, back);
-            helper.assertTrue(lidOn(helper, setup) && back.getInventory().countItem(extra("lid")) == 0,
-                    "the station put the cook's lid on for the stage that wants it");
+            helper.assertTrue(lidOn(helper, setup) && setup.vat.handson$lidAside().isEmpty()
+                    && back.getInventory().countItem(extra("lid")) == 1, "the vat's own lid went back on, not the cook's");
         });
         helper.runAfterDelay(15, () -> {
             helper.assertTrue(setup.vat.handson$time() > 0, "it ages under the lid");
@@ -241,6 +242,61 @@ public final class EdVatTests {
         leave(setup, player);
         helper.assertTrue(lidOn(helper, setup) && setup.vat.handson$lidAside().isEmpty(), "nothing ages: it goes back on as it was");
         helper.succeed();
+    }
+
+    /**
+     * A lid in the cook's inventory stays there while they come, work and leave, also when the stage under way wants one: it goes to
+     * the vat only as they bring it, or with a recipe picked in the book.
+     */
+    public static void aLidComesOnlyWhenTheCookBringsIt(GameTestHelper helper) {
+        Setup setup = vat(helper);
+        if (setup == null) {
+            return;
+        }
+        Item cabbage = BuiltInRegistries.ITEM.get(ResourceLocation.parse("farmersdelight:cabbage"));
+        setup.vat.handson$pour(new ItemStack(Items.WATER_BUCKET));
+        setup.vat.handson$setItem(0, new ItemStack(cabbage));
+        setup.vat.handson$setItem(1, new ItemStack(cabbage));
+        CompoundTag tag = setup.vat.handson$entity().saveWithoutMetadata(helper.getLevel().registryAccess());
+        tag.putInt("stage", 1);
+        setup.vat.handson$entity().loadWithComponents(tag, helper.getLevel().registryAccess());
+        helper.assertTrue(Boolean.TRUE.equals(setup.logic.wantsLid(helper.getLevel())), "the second stage wants the lid");
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.getInventory().setItem(0, new ItemStack(extra("lid"), 2));
+        setup.station.users.add(player);
+        setup.logic.onOpen(setup.station, player);
+        helper.assertTrue(EdVatLogic.lid(helper.getLevel(), setup.pos, setup.vat) == EdVatStation.LID_NONE, "no lid as the cook comes");
+        leave(setup, player);
+        helper.assertTrue(EdVatLogic.lid(helper.getLevel(), setup.pos, setup.vat) == EdVatStation.LID_NONE
+                && player.getInventory().countItem(extra("lid")) == 2, "nor as they leave");
+        setup.station.users.add(player);
+        action(setup, player, EdVatStation.ACTION_PUT, 0, false);
+        action(setup, player, EdVatStation.ACTION_PUT, 0, false);
+        helper.assertTrue(lidOn(helper, setup) && player.getInventory().countItem(extra("lid")) == 1, "brought, one goes on and stays on");
+        setup.logic.onCustomAction(setup.station, player, EdVatStation.ACTION_LID, new CompoundTag());
+        setup.vat.handson$setLidAside(ItemStack.EMPTY);
+        fill(setup, player, SAUERKRAUT);
+        helper.assertTrue(!setup.vat.handson$lidAside().isEmpty() && player.getInventory().countItem(extra("lid")) == 0,
+                "a recipe that ages under the lid, picked in the book, brings it to the vat");
+        helper.succeed();
+    }
+
+    /** A lid set aside is never lost out of sight: with something put on the vat it drops as an item. */
+    public static void aLidSetAsideDropsWhenItsPlaceIsTaken(GameTestHelper helper) {
+        Setup setup = vat(helper);
+        if (setup == null) {
+            return;
+        }
+        setup.vat.handson$setLidAside(new ItemStack(extra("lid")));
+        helper.runAfterDelay(3, () -> {
+            helper.assertFalse(setup.vat.handson$lidAside().isEmpty(), "it stays while its place is free");
+            helper.setBlock(new BlockPos(1, 3, 1), Blocks.STONE);
+        });
+        helper.runAfterDelay(6, () -> {
+            helper.assertTrue(setup.vat.handson$lidAside().isEmpty(), "its place taken, it is no longer set aside");
+            helper.assertItemEntityPresent(extra("lid"), new BlockPos(1, 3, 1), 2.0);
+            helper.succeed();
+        });
     }
 
     /**

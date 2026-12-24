@@ -6,7 +6,7 @@
 - The recipe book can hang nearer or farther and lean back, for shaders that blur it (GitHub #71): hold it with the left button by its cover or empty paper and turn the wheel, with Shift to lean it. A right click there puts it back. The numbers are `book.distance` and `book.tilt` in `config/handson_delight-book.properties`.
 
 ### Changed
-- Not in this version: the new stations of 1.10.0 for Extra Delight, Ender's Delight and Ube's Delight, which have no build for Minecraft 1.21.11, and the support of Meal Mastery.
+- Not in this version: the new stations of 1.10.0 for Extra Delight and Ender's Delight, which have no build for Minecraft 1.21.11, the baking mat of Ube's Delight, and the support of Meal Mastery, whose version 1.1.2 does not start on Minecraft 1.21.11.
 
 ### Fixed
 - In the recipe book, a long line under a recipe no longer runs over the edge of the page.

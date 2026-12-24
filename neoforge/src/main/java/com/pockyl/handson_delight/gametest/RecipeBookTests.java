@@ -82,6 +82,12 @@ public final class RecipeBookTests {
      * Brewin' and Chewin' (-Paddons) sends a packet of its own to every player whose recipe book is sent or learns, which a connection
      * without a channel cannot carry: the books of such players are tested without it.
      */
+    @GameTest(template = "empty")
+    public static void aDishTakenAtAStationIsMastered(GameTestHelper helper) {
+        MealMasteryTests.aDishTakenAtAStationIsMastered(helper,
+                FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "cook")));
+    }
+
     private static boolean booksTellOtherMods() {
         return Platform.INSTANCE.isLoaded("brewinandchewin");
     }

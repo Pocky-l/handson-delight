@@ -158,7 +158,7 @@ Built on [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis).
   like the cooking pot. An [Iron's Spells 'n Spellbooks](https://modrinth.com/mod/irons-spells-n-spellbooks) scroll
   clicked on it hangs over its rim and its school shows on the pot: a fire scroll burns under it and heats it. Dishes
   that need a school wait for their scroll, which blinks on the badge and stands with them in the book.
-- **Baking mat** of [Ube's Delight](https://modrinth.com/mod/ubes-delight) (NeoForge). Lay the food on it and roll it with the rolling pin,
+- **Baking mat** of [Ube's Delight](https://modrinth.com/mod/ubes-delight). Lay the food on it and roll it with the rolling pin,
   stage after stage, until the dough is ready.
 - **Mixing bowl** of [Extra Delight](https://modrinth.com/mod/extradelight). Drop the food in, pour liquids from their
   bottles and buckets, crack eggs over the rim (a right click cracks one for its white and gives you the yolk). Your

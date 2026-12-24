@@ -101,6 +101,7 @@ public final class HandsOnDelight {
         if (HandsOnConfig.edVat()) {
             EdVatStation.register();
         }
+        MealMastery.register();
     }
 
     @SuppressWarnings("removal")

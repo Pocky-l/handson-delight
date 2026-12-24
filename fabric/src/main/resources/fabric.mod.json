@@ -22,9 +22,10 @@
       "com.pockyl.handson_delight.fabric.FabricSkilletTests",
       "com.pockyl.handson_delight.fabric.FabricStoveTests", "com.pockyl.handson_delight.fabric.FabricKegTests",
       "com.pockyl.handson_delight.fabric.FabricOvenTests",
-      "com.pockyl.handson_delight.fabric.FabricVatTests", "com.pockyl.handson_delight.fabric.FabricRecipeEditTests"]
+      "com.pockyl.handson_delight.fabric.FabricVatTests", "com.pockyl.handson_delight.fabric.FabricRecipeEditTests",
+      "com.pockyl.handson_delight.fabric.FabricBakingMatTests", "com.pockyl.handson_delight.fabric.FabricMealMasteryTests"]
   },
-  "mixins": ["handson_delight.mixins.json"],
+  "mixins": ["handson_delight.mixins.json", "handson_delight.fabric.mixins.json"],
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
     "fabric-api": ">=${fabric_api_version}",

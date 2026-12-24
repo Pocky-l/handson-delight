@@ -1,3 +1,6 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
 import java.util.jar.JarFile
 import java.util.jar.JarOutputStream
 import java.util.jar.Manifest
@@ -53,32 +56,36 @@ artifacts {
     commonResources sourceSets.main.resources.sourceDirectories.singleFile
 }
 
-// Farmer's Delight Refabricated 3.3 is built with a newer Loom, and the Fabric project's Loom (1.14.10, shared by every 1.21.1
-// Fabric build that playtest-1.21.1-fabric composes: one composite cannot mix Loom versions) refuses such jars. Compiling
-// needs only its classes, so fabric remaps a copy without the Loom entries of the manifest like any other mod.
+// Farmer's Delight Refabricated 3.3 and Ube's Delight are built with a newer Loom, and the Fabric project's Loom (1.14.10, shared by
+// every 1.21.1 Fabric build that playtest-1.21.1-fabric composes: one composite cannot mix Loom versions) refuses such jars. Compiling
+// needs only their classes, so fabric remaps copies without the Loom entries of the manifest like any other mod.
 // Prepared here at configuration time, since Loom resolves the mod dependencies while it configures fabric: resolving in
 // fabric would use its repositories before Loom has added its own, and resolving this project's configurations from
 // fabric is refused under parallel builds.
-ext.refabricatedForCompile = layout.buildDirectory
-        .file("refabricated/farmers-delight-refabricated-${farmers_delight_refabricated_version}.jar").get().asFile
-if (!refabricatedForCompile.isFile()) {
-    def release = configurations.detachedConfiguration(
-            dependencies.create("maven.modrinth:farmers-delight-refabricated:${farmers_delight_refabricated_version}"))
+def forCompile = { String notation, String name ->
+    def copy = layout.buildDirectory.file("refabricated/${name}.jar").get().asFile
+    if (copy.isFile()) {
+        return copy
+    }
+    def release = configurations.detachedConfiguration(dependencies.create(notation))
     release.transitive = false
-    refabricatedForCompile.parentFile.mkdirs()
+    copy.parentFile.mkdirs()
     new JarFile(release.singleFile).withCloseable { jar ->
         def manifest = new Manifest(jar.manifest)
         manifest.mainAttributes.keySet().removeIf { it.toString().startsWith('Fabric-Loom-') }
-        new JarOutputStream(new FileOutputStream(refabricatedForCompile), manifest).withCloseable { out ->
+        new JarOutputStream(new FileOutputStream(copy), manifest).withCloseable { out ->
             jar.entries().each { entry ->
-                if (entry.name == JarFile.MANIFEST_NAME || entry.name.endsWith('.classtweaker')) {
+                // The nested jars are not compiled against.
+                if (entry.name == JarFile.MANIFEST_NAME || entry.name.endsWith('.classtweaker') || entry.name.startsWith('META-INF/jars/')) {
                     return
                 }
                 out.putNextEntry(new ZipEntry(entry.name))
                 if (entry.name == 'fabric.mod.json') {
-                    // Its class tweaker is format v2, which Loom 1.14 cannot read; the widened members are not used here.
-                    def text = jar.getInputStream(entry).getText('UTF-8')
-                    out << text.readLines().findAll { !it.contains('"accessWidener"') }.join('\n').getBytes('UTF-8')
+                    // A class tweaker of format v2 is nothing Loom 1.14 can read; the widened members are not used here.
+                    def mod = new JsonSlurper().parse(jar.getInputStream(entry), 'UTF-8') as Map
+                    mod.remove('accessWidener')
+                    mod.remove('jars')
+                    out << JsonOutput.toJson(mod).getBytes('UTF-8')
                 } else {
                     jar.getInputStream(entry).withCloseable { out << it }
                 }
@@ -86,4 +93,9 @@ if (!refabricatedForCompile.isFile()) {
             }
         }
     }
+    return copy
 }
+ext.refabricatedForCompile = forCompile("maven.modrinth:farmers-delight-refabricated:${farmers_delight_refabricated_version}",
+        "farmers-delight-refabricated-${farmers_delight_refabricated_version}")
+ext.ubesDelightForCompile = forCompile("maven.modrinth:ubes-delight:${ubes_delight_fabric_version}",
+        "ubes-delight-${ubes_delight_fabric_version}")

@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.pockyl.handson_delight.fabric.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.pockyl.handson_delight.compat.OptionalMixins",
+  "mixins": [
+    "UbesBakingMatMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

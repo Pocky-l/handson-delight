@@ -1,16 +1,17 @@
 # Changelog
 
-## [1.11.0+1.21.1] - 2026-12-24
+## [1.11.0+1.21.1] - 2026-12-25
 ### Added
-- The baking mat of [Ube's Delight](https://modrinth.com/mod/ubes-delight) is a station on NeoForge: lay the food on it and roll it with the pin until the dough is ready.
+- The baking mat of [Ube's Delight](https://modrinth.com/mod/ubes-delight) is a station: lay the food on it and roll it with the pin until the dough is ready.
 - The endstone stove of [Ender's Delight](https://modrinth.com/mod/enders-delight) opens the stove station on NeoForge: lay the food on, turn it and take it off.
-- The recipe book can hang nearer or farther and lean back, for shaders that blur it (GitHub #71): hold it with the left button by its cover or empty paper and turn the wheel, with Shift to lean it. A right click there puts it back. The numbers are `book.distance` and `book.tilt` in `config/handson_delight-book.properties`.
+- The recipe book can hang nearer or farther and lean back, for shaders that blur it (GitHub #71).
+- Dishes cooked at the stations count for [Meal Mastery](https://modrinth.com/mod/farmers-delight-meal-mastery), and its cooking speed bonus works at them (GitHub #75).
 - Beer and other fizzy drinks hiss softly as they run from the tap of [Brewin' and Chewin'](https://modrinth.com/mod/brewin-and-chewin)'s keg.
 
 ### Changed
 - [Extra Delight](https://modrinth.com/mod/extradelight)'s vat looks the same in the world and at its station: an open crock with what is in it, its lid on the ground beside it until you put it on.
 - Extra Delight's mixing bowl goes on to the recipe you picked in the book: pick butter while milk is in it, and the whipped cream stays in the bowl to become butter.
-- Not in this version: the support of Meal Mastery. The baking mat and the endstone stove are stations on NeoForge only.
+- Not in this version: the endstone stove on Fabric. It is a station on NeoForge only.
 
 ### Fixed
 - Extra Delight's vat and chiller no longer take any potion as water: only a water bottle pours in.

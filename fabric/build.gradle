@@ -6,10 +6,11 @@ plugins {
 // Patrons in the in-game description.
 apply from: rootProject.file('gradle/supporters.gradle')
 
-// Farmer's Delight Refabricated to compile against, prepared by common (see common/build.gradle). Clients play the
+// Farmer's Delight Refabricated and Ube's Delight to compile against, prepared by common (see common/build.gradle). Clients play the
 // release jar.
 evaluationDependsOn(':common')
 def refabricatedForCompile = project(':common').refabricatedForCompile
+def ubesDelightForCompile = project(':common').ubesDelightForCompile
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
@@ -20,6 +21,8 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     modCompileOnly files(refabricatedForCompile)
+    // Ube's Delight's baking mat is a station: compiled against it only.
+    modCompileOnly files(ubesDelightForCompile)
     // The API is in Diegesis' common jar, in Mojang names like this project; the Fabric jar of the library plays in
     // the playtest client (playtest-1.21.1-fabric).
     compileOnly "com.pockyl.diegesis:common:${diegesis_version}"
@@ -84,6 +87,11 @@ dependencies {
         gameTestMods "maven.modrinth:brewin-and-chewin:${brewin_and_chewin_fabric_version}"
         gameTestMods 'maven.modrinth:choppers-delight:aEhSntF1' // Chopper's Delight 1.2.3: cutting boards of every wood
         gameTestMods 'maven.modrinth:cultural-delights:gXrTmFt0' // Cultural Delights 0.19.8 (Refabricated build): its oven
+        gameTestMods "maven.modrinth:ubes-delight:${ubes_delight_fabric_version}" // Ube's Delight 0.4.15: its baking mat
+    }
+    // -Pmealmastery: Farmer's Delight Meal Mastery, for which what is taken at a station counts as cooked.
+    if (providers.gradleProperty('mealmastery').isPresent()) {
+        gameTestMods "maven.modrinth:farmers-delight-meal-mastery:${meal_mastery_fabric_version}"
     }
 }
 

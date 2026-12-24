@@ -1,12 +1,13 @@
 # Changelog
 
-## [1.10.0+26.2] - 2026-12-24
+## [1.10.0+26.2] - 2026-12-25
 ### Added
 - The keg of [Brewin' and Chewin' Fly](https://modrinth.com/mod/brewin-and-chewin-fly) is a station, lying or standing: ferment drinks under its lid and draw them at the tap, the fizzy ones with a hiss (GitHub #77).
-- The recipe book can hang nearer or farther and lean back, for shaders that blur it (GitHub #71): hold it with the left button by its cover or empty paper and turn the wheel, with Shift to lean it. A right click there puts it back. The numbers are `book.distance` and `book.tilt` in `config/handson_delight-book.properties`.
+- The baking mat of [Ube's Delight](https://modrinth.com/mod/ubes-delight) is a station: lay the food on it and roll it with the pin until the dough is ready.
+- The recipe book can hang nearer or farther and lean back, for shaders that blur it (GitHub #71).
 
 ### Changed
-- Not in this version: the new stations of 1.10.0 for Extra Delight and Ender's Delight and the support of Meal Mastery, as those mods have no build for Minecraft 26.2, and the baking mat of Ube's Delight.
+- Not in this version: the new stations of 1.10.0 for Extra Delight and Ender's Delight and the support of Meal Mastery, as those mods have no build for Minecraft 26.2.
 
 ### Fixed
 - In the recipe book, a long line under a recipe no longer runs over the edge of the page.

@@ -13,6 +13,7 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     compileOnly("maven.modrinth:farmers-delight-refabricated:${farmers_delight_refabricated_version}") { transitive = false }
+    compileOnly("maven.modrinth:ubes-delight:${ubes_delight_version}") { transitive = false }
     compileOnly("maven.modrinth:cultural-delights:${cultural_delights_fabric_version}") { transitive = false }
     compileOnly("maven.modrinth:choppers-delight:${choppers_delight_fabric_version}") { transitive = false }
     compileOnly("maven.modrinth:brewin-and-chewin-fly:${brewin_and_chewin_fly_version}") { transitive = false }
@@ -67,12 +68,14 @@ dependencies {
     gameTestMods "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     // Not in the fabric-api jar: the module that runs the tests (the version fabric-api's POM names).
     gameTestMods 'net.fabricmc.fabric-api:fabric-gametest-api-v1:4.0.22+4a7fa0819e'
-    // -Paddons: the addons with a 26.2 Fabric build whose stations open: Cultural Delights' oven and vat, Chopper's Delight's
+    // -Paddons: the addons with a 26.2 Fabric build whose stations open: Cultural Delights' oven and vat, Ube's Delight's
+    // baking mat, Chopper's Delight's
     // boards, Brewin' and Chewin' Fly's keg, Cooking for Blockheads' oven (with Balm).
     if (providers.gradleProperty('addons').isPresent()) {
         gameTestMods "maven.modrinth:cultural-delights:${cultural_delights_fabric_version}"
         gameTestMods "maven.modrinth:choppers-delight:${choppers_delight_fabric_version}"
         gameTestMods "maven.modrinth:brewin-and-chewin-fly:${brewin_and_chewin_fly_version}"
+        gameTestMods "maven.modrinth:ubes-delight:${ubes_delight_version}" // Ube's Delight 0.4.15: its baking mat
         gameTestMods 'maven.modrinth:cooking-for-blockheads:5BNOzfAU' // Cooking for Blockheads 26.2.0.6
         gameTestMods 'maven.modrinth:balm:qLWYe5p7'                   // Balm 26.2.0.9, which it needs
     }

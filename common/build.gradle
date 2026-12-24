@@ -35,6 +35,8 @@ dependencies {
     compileOnly("net.fabricmc.fabric-api:fabric-api-base:${fabric_api_base_version}") { transitive = false }
     // Its cooking pot is an extended menu provider of Fabric's menu API, which the game tests read it as.
     compileOnly("net.fabricmc.fabric-api:fabric-menu-api-v1:${fabric_menu_api_version}") { transitive = false }
+    // Ube's Delight's baking mat is a station: the mixin into it is compiled against its Fabric build for this Minecraft.
+    compileOnly("maven.modrinth:ubes-delight:${ubes_delight_version}") { transitive = false }
     // Cultural Delights' oven and vat are stations: their block entities send their content to clients through mixins compiled
     // against its 26.2 Fabric build.
     compileOnly("maven.modrinth:cultural-delights:${cultural_delights_fabric_version}") { transitive = false }

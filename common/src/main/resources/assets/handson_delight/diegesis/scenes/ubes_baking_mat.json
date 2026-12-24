@@ -1,0 +1,34 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Pocky-l/diegesis/main/docs/schema/scene.schema.json",
+  "$comment": "Ube's Delight's baking mat is the block itself, x and z 1..15, 1 px high. What lies on it is drawn by code (BakingMatBehavior) and the mat's own renderer is stopped meanwhile: food_N is the food at the mat's nine places (pile_N a second one on it while a batch is asked for), dough the stage being rolled. pin is the rolling pin of the cook, its box lying across the mat; it takes strokes: held down it is pushed to and fro. pin_turn turns it about its length as it rolls, pin_wood lays the item's model across (by code, from its shape). hand_N and spill_N stand at the scene's origin: what is poured, shaken or cracked over place N.",
+  "work_plane": 2,
+  "idle_visible": true,
+  "camera": {"position": [8, 37, -21], "target": [8, 2, 8], "fov": 30},
+  "interface": {"hide_player": true, "inventory_panel": false, "hover_outline": false},
+  "inventory_drawer": {"side": "bottom", "style": "minimal", "always_open": true, "compact": true, "background": "#00000000", "slot_color": "#8C1E140C"},
+  "player": {
+    "$comment": "As at the dough shaping board: the pin is rolled with both hands on its handles, bent over the mat.",
+    "grips": {"pin": {"at": [-6, 0, 0], "other": [6, 0, 0]}},
+    "gestures": {"roll": {"hold": true, "pose": "lean"}},
+    "on": {"stroke@pin": "roll"}
+  },
+  "nodes": [
+    {"id": "mouth", "drop_zone": "hand", "collider": {"from": [1, 0, 1], "to": [15, 2, 15]}},
+    {"id": "surface", "collider": {"from": [1, 0, 1], "to": [15, 2, 15]}},
+    {"id": "food", "pos": [8, 1, 8], "repeat": {"count": [1, 9, 1], "step": [0, 0, 0]}, "pickable": false, "hidden": true},
+    {"id": "pile", "pos": [8, 1, 8], "repeat": {"count": [1, 9, 1], "step": [0, 0, 0]}, "pickable": false, "hidden": true},
+    {"id": "preview", "pos": [8, 1, 8], "pickable": false, "hidden": true},
+    {"id": "refused", "pos": [8, 1, 8], "pickable": false, "hidden": true},
+    {"id": "dough", "pos": [8, 1, 8], "pickable": false, "hidden": true},
+    {"id": "fly", "pos": [8, 1, 8], "repeat": {"count": [1, 6, 1], "step": [0, 0, 0]}, "pickable": false, "hidden": true},
+    {"id": "hand", "pos": [0, 0, 0], "repeat": {"count": [1, 9, 1], "step": [0, 0, 0]}, "pickable": false, "hidden": true},
+    {"id": "spill", "pos": [0, 0, 0], "repeat": {"count": [1, 9, 1], "step": [0, 0, 0]}, "pickable": false, "hidden": true},
+    {"id": "pin", "pos": [8, 0, 8], "strokes": true, "shift_strokes": true, "hidden": true, "collider": {"from": [-7, -1.5, -1.5], "to": [7, 1.5, 1.5]},
+      "children": [
+        {"id": "pin_turn", "pickable": false, "children": [
+          {"id": "pin_wood", "pickable": false}
+        ]}
+      ]},
+    {"id": "book_open", "pos": [15.83, 16.72, -4], "rotation": [-50, 0, 0], "scale": 0.69, "hidden": true, "collider": {"from": [-5.3, -0.4, -3.9], "to": [5.3, 1.4, 3.9]}}
+  ]
+}

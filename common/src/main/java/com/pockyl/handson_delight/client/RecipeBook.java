@@ -1283,6 +1283,7 @@ final class RecipeBook implements NodePainter {
         // Tracked hands read and work the book from where they are, by pointing at it; it hangs beside the station for them.
         node.setPointedAt(true);
         pointerHeld = view.isPointerHeld();
+        shiftHeld = view.isShiftDown();
         pointer = view.pointerOn("book_open", 0.0F).orElse(null);
         Bar ingredients = bar;
         if (gripHeld >= 0.0F) {
@@ -1395,6 +1396,8 @@ final class RecipeBook implements NodePainter {
      */
     /** Whether what points at the book is held down: the left mouse button, or the grip of a tracked hand pointing at it. */
     private boolean pointerHeld;
+    /** Whether Shift is held, as the station tells it. */
+    private boolean shiftHeld;
 
     private boolean leftHeld() {
         return pointerHeld;
@@ -1604,7 +1607,7 @@ final class RecipeBook implements NodePainter {
             // In the hand, it is pushed away and pulled near by the wheel, or leaned with Shift.
             float[] place = kept();
             float notch = amount > 0.0 ? 1.0F : -1.0F;
-            if (Screen.hasShiftDown()) {
+            if (shiftHeld || Screen.hasShiftDown()) {
                 place[4] = BookMath.tilt(place[4] + notch * TILT_NOTCH);
             } else {
                 place[3] = BookMath.distance(place[3] + notch * DISTANCE_NOTCH);

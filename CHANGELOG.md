@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.11.0+1.21.1] - 2026-12-24
+### Added
+- The baking mat of [Ube's Delight](https://modrinth.com/mod/ubes-delight) is a station on NeoForge: lay the food on it and roll it with the pin until the dough is ready.
+- The endstone stove of [Ender's Delight](https://modrinth.com/mod/enders-delight) opens the stove station on NeoForge: lay the food on, turn it and take it off.
+- The recipe book can hang nearer or farther and lean back, for shaders that blur it (GitHub #71): hold it with the left button by its cover or empty paper and turn the wheel, with Shift to lean it. A right click there puts it back. The numbers are `book.distance` and `book.tilt` in `config/handson_delight-book.properties`.
+- Beer and other fizzy drinks hiss softly as they run from the tap of [Brewin' and Chewin'](https://modrinth.com/mod/brewin-and-chewin)'s keg.
+
+### Changed
+- [Extra Delight](https://modrinth.com/mod/extradelight)'s vat looks the same in the world and at its station: an open crock with what is in it, its lid on the ground beside it until you put it on.
+- Extra Delight's mixing bowl goes on to the recipe you picked in the book: pick butter while milk is in it, and the whipped cream stays in the bowl to become butter.
+
+### Fixed
+- Extra Delight's vat and chiller no longer take any potion as water: only a water bottle pours in.
+- In the recipe book, a long line under a recipe no longer runs over the edge of the page.
+- The cutting board opens faster with many addons and no longer stutters while it is open.
+
 ## [1.10.2+1.21.1] - 2026-12-22
 ### Fixed
 - With [Jacaranda](https://modrinth.com/mod/jacaranda) a rare or enchanted item in the recipe book no longer covers the whole book in purple.

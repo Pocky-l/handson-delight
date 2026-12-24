@@ -11,6 +11,7 @@ import com.pockyl.diegesis.api.client.ParticleStyle;
 import com.pockyl.handson_delight.HandsOnConfig;
 import com.pockyl.handson_delight.HandsOnDelight;
 import com.pockyl.handson_delight.assembly.BoardDishes;
+import com.pockyl.handson_delight.station.BakingMatStation;
 import com.pockyl.handson_delight.station.BasinStation;
 import com.pockyl.handson_delight.station.BowlStation;
 import com.pockyl.handson_delight.station.CookingPotStation;
@@ -101,6 +102,7 @@ public final class HandsOnDelightClient {
         // What is mixed in the bowl: thick, nearly opaque; its colour is set by the scene.
         DiegesisClient.registerLiquid(BowlStation.BATTER_LIQUID, LiquidLook.of(0xF0E8D8B8).thick(0.8F));
         DiegesisClient.registerBehavior(CuttingBoardStation.ID, BoardBehavior::new);
+        DiegesisClient.registerBehavior(BakingMatStation.ID, BakingMatBehavior::new);
         DiegesisClient.registerBehavior(ChoppingBlockStation.ID, view -> new BoardBehavior(view, true));
         DiegesisClient.registerBehavior(SkilletStation.ID, SkilletBehavior::new);
         DiegesisClient.registerBehavior(StoveStation.ID, StoveBehavior::new);

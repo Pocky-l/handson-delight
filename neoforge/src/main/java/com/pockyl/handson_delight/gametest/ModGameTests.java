@@ -574,6 +574,46 @@ public final class ModGameTests {
         StoveTests.everyStoveOfTheTagIsAStation(helper);
     }
 
+    @GameTest(template = "empty")
+    public static void everyBakingMatRecipeIsMade(GameTestHelper helper) {
+        BakingMatTests.everyBakingMatRecipeIsMade(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void bakingMatTakesOnlyWhatBakes(GameTestHelper helper) {
+        BakingMatTests.bakingMatTakesOnlyWhatBakes(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void bakingMatBookLaysWhatIsMissing(GameTestHelper helper) {
+        BakingMatTests.bakingMatBookLaysWhatIsMissing(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void bakingMatMakesABatch(GameTestHelper helper) {
+        BakingMatTests.bakingMatMakesABatch(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void bakingMatRollsWhatTheCookSaw(GameTestHelper helper) {
+        BakingMatTests.bakingMatRollsWhatTheCookSaw(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void bakingMatIsFedAndRolledByMachines(GameTestHelper helper) {
+        BakingMatTests.bakingMatIsFedAndRolledByMachines(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void bakingMatIsFreedWhenItsDoughIsGone(GameTestHelper helper) {
+        BakingMatTests.bakingMatIsFreedWhenItsDoughIsGone(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void bakingMatOpensForTheCook(GameTestHelper helper) {
+        BakingMatTests.bakingMatOpensForTheCook(helper);
+    }
+
     @GameTest(template = "empty", timeoutTicks = 600)
     public static void theEndstoneStoveGrillsByHand(GameTestHelper helper) {
         StoveTests.theEndstoneStoveGrillsByHand(helper);

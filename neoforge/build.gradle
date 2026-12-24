@@ -94,6 +94,7 @@ dependencies {
     // by name, as their classes build on the L2 libraries nested in its jar).
     compileOnly "maven.modrinth:gensokyo-delight-youkais-feasts:${youkais_feasts_version}"
     // Extra Delight's mixing bowl, vat, melting pot, oven and chiller are stations too: compiled against it only.
+    compileOnly "maven.modrinth:ubes-delight:${ubes_delight_version}"
     compileOnly "maven.modrinth:extradelight:${extra_delight_version}"
     // Hearth and Harvest's keg and cask are stations too: compiled against it only.
     compileOnly "maven.modrinth:hearth-and-harvest:${hearth_and_harvest_version}"
@@ -191,7 +192,7 @@ if (providers.gradleProperty('addons').isPresent()) {
         if (providers.gradleProperty('addons').get() == 'wide') {
             [
                     'rustic-delight:sAaG4pSA',        // Rustic Delight 1.7.1
-                    'ubes-delight:hxl0dMZ3',          // Ube's Delight neoforge-1.21.1-0.4.15
+                    "ubes-delight:${ubes_delight_version}", // Ube's Delight neoforge-1.21.1-0.4.15: its baking mat
                     'crabbers-delight:j5Nzh8kh',      // Crabber's Delight 1.3.1
                     "cultural-delights:${cultural_delights_version}", // Cultural Delights 0.19.8-1.21.1
                     'barbeques-delight-forge:rvUhMw6d', // Barbeque's Delight 1.3.0

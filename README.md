@@ -78,11 +78,12 @@ Built on [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis).
 - **Stove.** Up to six pieces grill on its top. Each one smokes when its lower side is done: click it to turn it over.
   Once both sides are done it waits on the grill until you take it. Eggs would run through the grill: fry them in a
   skillet.
-- **Keg** of [Brewin' and Chewin'](https://modrinth.com/mod/brewin-and-chewin). Its lid opens on the
-  liquid: pour a bucket or a bottle in at the opening, drop the ingredients in and they float while it ferments, the
-  colour turning to the drink's. A thermometer on its badge shows how warm the keg is and how warm the recipe wants it.
-  Click the tap with a tankard or a bottle to draw a drink and watch it run in and rise under its head of foam; with an
-  empty hand one is offered from your inventory, and Shift draws as many as there are.
+- **Keg** of [Brewin' and Chewin'](https://modrinth.com/mod/brewin-and-chewin), on Minecraft 26.3 of its port [Brewin'
+  and Chewin' Fly](https://modrinth.com/mod/brewin-and-chewin-fly). Its lid opens on the liquid: pour a bucket or a
+  bottle in at the opening, drop the ingredients in and they float while it ferments, the colour turning to the drink's.
+  A thermometer on its badge shows how warm the keg is and how warm the recipe wants it. Click the tap with a tankard or
+  a bottle to draw a drink and watch it run in and rise under its head of foam; with an empty hand one is offered from
+  your inventory, and Shift draws as many as there are. The large keg keeps its own screen.
 - **Oven** of [Cultural Delights](https://modrinth.com/mod/cultural-delights). A brick oven with a hearth inside and a
   grated door. Its door opens like a pair of gates and the baking tray slides out: lay what you bake on it, a pie's
   filling on its crust. Shut the door and it bakes over the stove or fire under it. Through the grate you see it brown
@@ -206,7 +207,7 @@ How much of each mod's kitchen opens as stations right in the world. A dash mean
 |---|---|:---:|:---:|
 | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/farmers-delight.png" width="20" height="20" align="top"> [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-100.png" width="64" height="8"> 100% | ✅ | ✅ |
 | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/barbeques-delight-forge.png" width="20" height="20" align="top"> [Barbeque's Delight](https://modrinth.com/mod/barbeques-delight-forge) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-100.png" width="64" height="8"> 100% | ✅ | ✅ |
-| <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/brewin-and-chewin.png" width="20" height="20" align="top"> [Brewin' and Chewin'](https://modrinth.com/mod/brewin-and-chewin) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-100.png" width="64" height="8"> 100% | ✅ | ✅ |
+| <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/brewin-and-chewin.png" width="20" height="20" align="top"> [Brewin' and Chewin'](https://modrinth.com/mod/brewin-and-chewin), on 26.3 its port [Fly](https://modrinth.com/mod/brewin-and-chewin-fly) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-100.png" width="64" height="8"> 100% | ✅ | ✅ |
 | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/choppers-delight.png" width="20" height="20" align="top"> [Chopper's Delight](https://modrinth.com/mod/choppers-delight) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-100.png" width="64" height="8"> 100% | ✅ | ✅ |
 | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/cooking-for-blockheads.png" width="20" height="20" align="top"> [Cooking for Blockheads](https://modrinth.com/mod/cooking-for-blockheads) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-100.png" width="64" height="8"> 100% | ✅ | ✅ |
 | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/cultural-delights.png" width="20" height="20" align="top"> [Cultural Delights](https://modrinth.com/mod/cultural-delights) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-100.png" width="64" height="8"> 100% | - | ✅ |

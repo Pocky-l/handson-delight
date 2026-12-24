@@ -119,6 +119,7 @@ public final class KegTests {
             helper.assertTrue(player.getInventory().countItem(bnc("beer")) == 1, "one beer into the inventory");
             helper.assertTrue(player.inventoryMenu.getCarried().getCount() == 1, "one tankard left in the hand");
             helper.assertTrue(setup.keg.handson$amount() == 750, "a quarter of the keg drawn, got " + setup.keg.handson$amount());
+            tappedInto(helper, setup.station, "tankard", 1);
             player.getAbilities().instabuild = true;
             player.inventoryMenu.setCarried(new ItemStack(bnc("tankard"), 2));
             setup.logic.onCustomAction(setup.station, player, KegStation.ACTION_USE, at(KegStation.TAP, false));
@@ -132,8 +133,41 @@ public final class KegTests {
             setup.logic.onCustomAction(setup.station, player, KegStation.ACTION_USE, offered);
             helper.assertTrue(setup.keg.handson$amount() == 0, "an empty hand with shift draws the rest, got " + setup.keg.handson$amount());
             helper.assertTrue(player.getInventory().countItem(bnc("beer")) == 4, "four beers in all");
+            tappedInto(helper, setup.station, "tankard", 2);
             helper.succeed();
         });
+    }
+
+    /** Brewin' and Chewin' Fly has a bucket of every drink: one pours in at the opening, and an empty one takes the drink at the tap. */
+    public static void aBucketOfBeerPoursInAndIsDrawnAgain(GameTestHelper helper) {
+        Setup setup = keg(helper);
+        if (setup == null) {
+            return;
+        }
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        player.getAbilities().instabuild = false;
+        lid(setup.station, setup.logic, player, true);
+        helper.assertFalse(setup.keg.handson$canTap(new ItemStack(Items.BUCKET)), "an empty keg fills no bucket");
+        player.inventoryMenu.setCarried(new ItemStack(bnc("beer_bucket")));
+        setup.logic.onCustomAction(setup.station, player, KegStation.ACTION_USE, at(KegStation.MOUTH, false));
+        helper.assertTrue(setup.keg.handson$amount() == 1000 && player.inventoryMenu.getCarried().is(Items.BUCKET),
+                "a bucket of beer poured in, got " + setup.keg.handson$amount() + " and " + player.inventoryMenu.getCarried());
+        helper.assertTrue(setup.keg.handson$drinkOf(setup.keg.handson$fluid()).is(bnc("beer")), "it is beer to the badge");
+        setup.logic.onCustomAction(setup.station, player, KegStation.ACTION_USE, at(KegStation.TAP, false));
+        helper.assertTrue(setup.keg.handson$amount() == 0 && player.inventoryMenu.getCarried().is(bnc("beer_bucket")),
+                "the bucket takes the beer again, got " + setup.keg.handson$amount() + " and " + player.inventoryMenu.getCarried());
+        helper.succeed();
+    }
+
+    /**
+     * The clients are told what ran from the tap and into what, read before the drinks were handed out and the keg emptied: without
+     * it the tankard waits at the tap for nothing and no beer runs.
+     */
+    private static void tappedInto(GameTestHelper helper, PotTests.TestStation station, String vessel, int count) {
+        CompoundTag tapped = station.effects.get(KegStation.EFFECT_TAPPED);
+        helper.assertTrue(tapped != null && tapped.getStringOr(KegStation.FLUID, "").endsWith(":beer")
+                && tapped.getStringOr(KegStation.VESSEL, "").equals(BuiltInRegistries.ITEM.getKey(bnc(vessel)).toString()) && tapped.getIntOr(KegStation.COUNT, 0) == count,
+                "everybody near sees " + count + " " + vessel + " of beer drawn, got " + tapped);
     }
 
     /**
@@ -234,14 +268,21 @@ public final class KegTests {
     private static int warmTo(GameTestHelper helper, Setup setup, Block source) {
         int wanted = setup.keg.handson$wantedTemperature();
         for (int i = 0; i < AROUND.length; i++) {
-            setup.keg.handson$feelTemperature();
+            settle(setup);
             if (KegLogic.fitsWarmth(setup.keg.handson$data().get(2), wanted)) {
                 return i;
             }
             helper.setBlock(AROUND[i], source);
         }
-        setup.keg.handson$feelTemperature();
+        settle(setup);
         return AROUND.length;
+    }
+
+    /** Brewin' and Chewin' Fly's keg takes on the warmth round it slowly, a degree in eight looks: enough of them to get there. */
+    private static void settle(Setup setup) {
+        for (int i = 0; i < 40; i++) {
+            setup.keg.handson$feelTemperature();
+        }
     }
 
     /** The keg is told it has fermented all but the last two ticks of its recipe, which it then finishes by itself. */

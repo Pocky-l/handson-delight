@@ -15,6 +15,7 @@ dependencies {
     compileOnly("maven.modrinth:farmers-delight-refabricated:${farmers_delight_refabricated_version}") { transitive = false }
     compileOnly("maven.modrinth:cultural-delights:${cultural_delights_fabric_version}") { transitive = false }
     compileOnly("maven.modrinth:choppers-delight:${choppers_delight_fabric_version}") { transitive = false }
+    compileOnly("maven.modrinth:brewin-and-chewin-fly:${brewin_and_chewin_fly_version}") { transitive = false }
     // The API is in Diegesis' common jar; the Fabric jar of the library plays in the game.
     compileOnly "com.pockyl.diegesis:common:${diegesis_version}"
     // The recipe viewers, compile only: the mod loads without them.
@@ -67,9 +68,15 @@ dependencies {
     // Not in the fabric-api jar: the module that runs the tests (the version fabric-api's POM names).
     gameTestMods 'net.fabricmc.fabric-api:fabric-gametest-api-v1:4.0.36+3434d6d95d'
     // -Paddons: the addons with a 26.3 Fabric build whose stations open: Cultural Delights' oven and vat, Chopper's Delight's
-    // boards, Cooking for Blockheads' oven (with Balm).
+    // boards, Cooking for Blockheads' oven (with Balm). -Paddons=keg: Brewin' and Chewin' Fly's keg in place of Cultural Delights.
+    // The two do not load a world together on 26.3: Cultural Delights 0.19.8.4 has a pizza recipe for Brewin' and Chewin' that names
+    // farmersdelight:dough, which Refabricated does not have, and 26.3 stops at a recipe it cannot read.
     if (providers.gradleProperty('addons').isPresent()) {
-        gameTestMods "maven.modrinth:cultural-delights:${cultural_delights_fabric_version}"
+        if (providers.gradleProperty('addons').get() == 'keg') {
+            gameTestMods "maven.modrinth:brewin-and-chewin-fly:${brewin_and_chewin_fly_version}"
+        } else {
+            gameTestMods "maven.modrinth:cultural-delights:${cultural_delights_fabric_version}"
+        }
         gameTestMods "maven.modrinth:choppers-delight:${choppers_delight_fabric_version}"
         gameTestMods 'maven.modrinth:cooking-for-blockheads:5A3qIEwT' // Cooking for Blockheads 26.3.0.3
         gameTestMods 'maven.modrinth:balm:MYj31XNG'                   // Balm 26.3.0.3, which it needs

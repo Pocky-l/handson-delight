@@ -10,6 +10,7 @@
 ### Changed
 - [Extra Delight](https://modrinth.com/mod/extradelight)'s vat looks the same in the world and at its station: an open crock with what is in it, its lid on the ground beside it until you put it on.
 - Extra Delight's mixing bowl goes on to the recipe you picked in the book: pick butter while milk is in it, and the whipped cream stays in the bowl to become butter.
+- Not in this version: the support of Meal Mastery. The baking mat and the endstone stove are stations on NeoForge only.
 
 ### Fixed
 - Extra Delight's vat and chiller no longer take any potion as water: only a water bottle pours in.

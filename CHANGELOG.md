@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.10.0+1.21.11] - 2026-12-24
+### Added
+- The recipe book can hang nearer or farther and lean back, for shaders that blur it (GitHub #71): hold it with the left button by its cover or empty paper and turn the wheel, with Shift to lean it. A right click there puts it back. The numbers are `book.distance` and `book.tilt` in `config/handson_delight-book.properties`.
+
+### Changed
+- Not in this version: the new stations of 1.10.0 for Extra Delight, Ender's Delight and Ube's Delight, which have no build for Minecraft 1.21.11, and the support of Meal Mastery.
+
+### Fixed
+- In the recipe book, a long line under a recipe no longer runs over the edge of the page.
+- The cutting board opens faster with many addons and no longer stutters while it is open.
+
 ## [1.9.1+1.21.11] - 2026-12-18
 ### Changed
 - The mod's description in the in-game mod list (Mod Menu on Fabric) now thanks the supporters on Patreon.

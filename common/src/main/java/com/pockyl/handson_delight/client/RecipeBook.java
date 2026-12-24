@@ -164,6 +164,7 @@ final class RecipeBook implements NodePainter {
     private static final float TAB_PAPER_U = 8.0F;
     private static final float TAB_PAPER_V = 8.0F;
     private static final float REFRESH_TIME = 1.0F;
+    private static final int STATS_READS = 2;
     /** How small it is closed. */
     private static final float CLOSED_SIZE = 0.62F;
     /** Closed, it shows its cover: the model turned about the spine, the spine moved to the left of the middle. */
@@ -229,6 +230,8 @@ final class RecipeBook implements NodePainter {
     /** Small things at the foot of a page: how big, how far apart; the dish at the head of its page. */
     private static final float FOOT_SIZE = 12.0F;
     private static final float FOOT_PITCH = 15.0F;
+    /** The widest the row at the foot may be: the right page clear of the fold, with a little paper either side. */
+    private static final float FOOT_ROOM = UNITS_WIDE - FOLD_WIDTH - 6.0F;
     private static final float DISH_SIZE = 20.0F;
     private static final float DISH_Y = 3.0F;
     /** The least light the book is drawn in, block and sky: a torch-lit kitchen. */
@@ -264,7 +267,15 @@ final class RecipeBook implements NodePainter {
     private static final float PAGE_FOOT = UNITS_HIGH - 3.0F;
     /** The keys of the book's size and place in its file: the size, then the place along its width and height, node units. */
     private static final String[] PLACE_KEYS = {"book.size", "book.x", "book.y"};
-    /** The size and place the player gave the book, the same at every station; read from the file at first use. */
+    /** The keys of how far off the open book hangs (against its own distance) and how far it leans back, degrees. */
+    private static final String[] HANG_KEYS = {"book.distance", "book.tilt"};
+    /** A notch of the wheel with the book in the hand: this much nearer or farther, or with Shift this many degrees. */
+    private static final float DISTANCE_NOTCH = 0.05F;
+    private static final float TILT_NOTCH = 2.5F;
+    /**
+     * The size and place the player gave the book, then its distance and tilt, the same at every station; read from the file at first
+     * use.
+     */
     private static float[] kept;
 
     private RecipeBookModel model;
@@ -272,6 +283,10 @@ final class RecipeBook implements NodePainter {
     private float shownSize;
     private float shownX;
     private float shownY;
+    private float shownDistance;
+    private float shownTilt;
+    /** How much farther off the book is drawn this frame, and bigger by as much: it looks the same size at any distance. */
+    private float grown = 1.0F;
     /** Where the cursor is on the book's own plane, node units (x across, z up the page); null: not over it. */
     private Vector3f pointer;
     /** The book in the player's hand, by a corner to size it or by the rest to move it; null when nobody holds it. */
@@ -373,6 +388,12 @@ final class RecipeBook implements NodePainter {
      */
     private static final Map<String, Object> PICKED = new HashMap<>();
     private float refresh;
+    /** What the list was last read from: the source's version, what the player had to cook with, the dishes made lately. */
+    private Object readVersion;
+    /** Reads still due whatever changed: the numbers of dishes made come from the server a little after they are asked for. */
+    private int statsReads;
+    private List<ItemStack> readPool = List.of();
+    private List<String> readRecent = List.of();
     private float reach;
     private float time;
     /** The light the book is drawn in: where it hangs, never darker than a lit kitchen, so it stays readable. */
@@ -454,6 +475,8 @@ final class RecipeBook implements NodePainter {
         shownSize = place[0];
         shownX = place[1];
         shownY = place[2];
+        shownDistance = place[3];
+        shownTilt = place[4];
     }
 
     private static float[] kept() {
@@ -461,18 +484,23 @@ final class RecipeBook implements NodePainter {
             kept = new float[] {
                     Mth.clamp(BookTabs.number(PLACE_KEYS[0], 1.0F), SIZE_LEAST, SIZE_MOST),
                     BookTabs.number(PLACE_KEYS[1], 0.0F),
-                    BookTabs.number(PLACE_KEYS[2], 0.0F)};
+                    BookTabs.number(PLACE_KEYS[2], 0.0F),
+                    BookMath.distance(BookTabs.number(HANG_KEYS[0], 1.0F)),
+                    BookMath.tilt(BookTabs.number(HANG_KEYS[1], 0.0F))};
         }
         return kept;
     }
 
-    private static void keep(float size, float x, float y) {
+    private static void keep(float size, float x, float y, float distance, float tilt) {
         float[] place = kept();
         place[0] = size;
         place[1] = x;
         place[2] = y;
+        place[3] = distance;
+        place[4] = tilt;
         boolean usual = Math.abs(size - 1.0F) < 0.005F && Math.abs(x) < 0.005F && Math.abs(y) < 0.005F;
         BookTabs.putNumbers(PLACE_KEYS, usual ? new Float[3] : new Float[] {size, x, y});
+        BookTabs.putNumbers(HANG_KEYS, new Float[] {Math.abs(distance - 1.0F) < 0.005F ? null : distance, Math.abs(tilt) < 0.05F ? null : tilt});
     }
 
     /** What a station's book lists: its recipes, and what lies in the station already, which counts as the player's. */
@@ -480,6 +508,14 @@ final class RecipeBook implements NodePainter {
         List<Page> pages(StationView view);
 
         List<ItemStack> inStation(StationView view);
+
+        /**
+         * What {@link #pages} depends on besides the player's things, equal as long as the pages are the same: the book is then read
+         * again only when something changed. Null (the default): not known, read every second.
+         */
+        default Object version(StationView view) {
+            return null;
+        }
 
         /**
          * What a stack the player has counts as for the pages: by default itself; Youkai's Feasts' flask of soy sauce at its board is the
@@ -799,6 +835,7 @@ final class RecipeBook implements NodePainter {
 
     /** What the player has made changed (a serving, a dish): the stars on the page follow once the server tells the new numbers. */
     void statsChanged() {
+        statsReads = STATS_READS;
         long now = Util.getMillis();
         var connection = Minecraft.getInstance().getConnection();
         if (wanted && connection != null && now - statsAsked > 1000L) {
@@ -819,6 +856,9 @@ final class RecipeBook implements NodePainter {
         }
         List<ItemStack> pool = pool(view);
         List<String> recent = recent();
+        readVersion = source.version(view);
+        readPool = pool.stream().map(ItemStack::copy).toList();
+        readRecent = recent;
         boolean filtering = filtering();
         // A recipe whose ingredient no item is (an addon's tag nothing fills) cannot be made: it is not offered.
         List<Page> all = new ArrayList<>();
@@ -904,6 +944,24 @@ final class RecipeBook implements NodePainter {
             switchNodFrom = time;
         }
         emptiedBySwitch = emptied;
+    }
+
+    /** Whether anything the list was made of is different since it was read: the pages, what the player has, what was made lately. */
+    private boolean changed(StationView view) {
+        Object version = source.version(view);
+        if (version == null || !version.equals(readVersion) || !recent().equals(readRecent)) {
+            return true;
+        }
+        List<ItemStack> pool = pool(view);
+        if (pool.size() != readPool.size()) {
+            return true;
+        }
+        for (int i = 0; i < pool.size(); i++) {
+            if (!ItemStack.matches(pool.get(i), readPool.get(i))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -1054,10 +1112,15 @@ final class RecipeBook implements NodePainter {
         float eased = eased();
         reach = Mth.lerp(Math.min(1.0F, dt * 12.0F), reach, node.isHovered() && !wanted ? 1.0F : 0.0F);
         place(view, node, dt, appear >= 1.0F && arrivingFrom == null);
-        node.scaleTo(Mth.lerp(eased, CLOSED_SIZE * (1.0F + 0.08F * reach), 1.0F) * appear * drawnSize(), 0.0F);
         float bob = Mth.sin(time * 1.3F) * 0.14F;
         Vector3f shift = onScene(node, shownX, shownY);
         Quaternionf turn = facing(view, node, shift);
+        hang(view, node, shift);
+        node.scaleTo(Mth.lerp(eased, CLOSED_SIZE * (1.0F + 0.08F * reach), 1.0F) * appear * drawnSize() * grown, 0.0F);
+        if (shownTilt != 0.0F) {
+            // Leaning back, the head of the pages goes away from the player; shut, it hangs as always.
+            turn.rotateX(shownTilt * eased * Mth.DEG_TO_RAD);
+        }
         if (arrivingFrom != null) {
             // With the camera, on the same easing: the book keeps its place on the screen while the kitchen moves under it.
             float left = arrivingHeld ? 1.0F : 1.0F - flight;
@@ -1076,7 +1139,10 @@ final class RecipeBook implements NodePainter {
         refresh -= dt;
         if (refresh <= 0.0F && wanted) {
             refresh = REFRESH_TIME;
-            read(view);
+            if (statsReads > 0 || changed(view)) {
+                statsReads = Math.max(0, statsReads - 1);
+                read(view);
+            }
         }
         Item block = view.level().getBlockState(view.pos()).getBlock().asItem();
         if (filterIcon.getItem() != block) {
@@ -1253,6 +1319,9 @@ final class RecipeBook implements NodePainter {
         shownSize = Mth.lerp(ease, shownSize, size);
         shownX = Mth.lerp(ease, shownX, x);
         shownY = Mth.lerp(ease, shownY, y);
+        float settle = Math.min(1.0F, dt * 12.0F);
+        shownDistance = settled(shownDistance, place[3], settle, 0.001F);
+        shownTilt = settled(shownTilt, place[4], settle, 0.01F);
         float step = Math.min(1.0F, dt * 14.0F);
         held = Mth.lerp(step, held, hold != null ? 1.0F : 0.0F);
         int[] corner = hold != null ? (hold.bySize() ? new int[] {hold.cornerX(), hold.cornerY()} : null)
@@ -1265,6 +1334,30 @@ final class RecipeBook implements NodePainter {
         }
     }
 
+    /** {@code shown} eased to {@code wanted}, and exactly there once it is {@code near}. */
+    private static float settled(float shown, float wanted, float ease, float near) {
+        float next = Mth.lerp(ease, shown, wanted);
+        return Math.abs(next - wanted) < near ? wanted : next;
+    }
+
+    /**
+     * Puts the book as much farther off or nearer as the player keeps it: {@code shift}, its move from its own place, goes along the
+     * line of sight, and the book grows by as much. At its own distance, or while the camera cannot tell where the eye is, nothing.
+     */
+    private void hang(StationView view, NodeView node, Vector3f shift) {
+        grown = 1.0F;
+        if (shownDistance == 1.0F) {
+            return;
+        }
+        Vector3f home = home(node);
+        Vector3f eye = eye(view, home.y);
+        if (eye == null) {
+            return;
+        }
+        grown = shownDistance;
+        shift.set(BookMath.hung(eye, new Vector3f(home).add(shift), grown).sub(home));
+    }
+
     /** The book in the hand goes after it: sized from the corner across, or moved, then kept as far as the limits and the screen allow. */
     private void follow(Hold taken, float[] screen) {
         float size;
@@ -1274,7 +1367,7 @@ final class RecipeBook implements NodePainter {
             // The corner across stays; the size follows the hand along the line from that corner to where the book was taken. The
             // hand is on the plane the book hangs in at its own place and size: the node's units grow with the book.
             float handX = shownX + pointer.x * drawnSize();
-            float handY = shownY + pointer.z * drawnSize();
+            float handY = shownY + handUp() * drawnSize();
             float stayX = taken.x() - taken.cornerX() * HALF_WIDE * taken.size();
             float stayY = taken.y() - taken.cornerY() * HALF_HIGH * taken.size();
             float fromX = taken.x() + taken.grabX() * taken.size() - stayX;
@@ -1287,7 +1380,7 @@ final class RecipeBook implements NodePainter {
             size = taken.size();
             // The point taken stays under the hand.
             x = shownX + (pointer.x - taken.grabX()) * drawnSize();
-            y = shownY + (pointer.z - taken.grabY()) * drawnSize();
+            y = shownY + (handUp() - taken.grabY()) * drawnSize();
         }
         float[] fitted = screen == null ? limited(size, x, y) : fit(screen, size, x, y, taken.bySize() ? taken.cornerX() : 0,
                 taken.bySize() ? taken.cornerY() : 0);
@@ -1305,6 +1398,11 @@ final class RecipeBook implements NodePainter {
 
     private boolean leftHeld() {
         return pointerHeld;
+    }
+
+    /** How far up the plane the book hangs in the hand is, node units: a leaning page is lower than it is long. */
+    private float handUp() {
+        return pointer.z * Mth.cos(shownTilt * Mth.DEG_TO_RAD);
     }
 
     /** The size the book is drawn at, against its own: as given, and a little bigger while it is held. */
@@ -1494,13 +1592,24 @@ final class RecipeBook implements NodePainter {
     }
 
     /**
-     * The mouse wheel over the book: over the ingredients that take more rows than the page has it goes down and up them, anywhere
+     * The mouse wheel over the book: held, it goes farther and nearer, or with Shift leans back and forth. Else over the ingredients that take more rows than the page has it goes down and up them, anywhere
      * else it turns the list's pages, a page a notch, and stops at the ends. True when the wheel was over the book, so that nothing
      * behind it turns.
      */
     boolean scroll(double amount) {
         if (!wanted || open < 1.0F || amount == 0.0) {
             return wanted;
+        }
+        if (hold != null) {
+            // In the hand, it is pushed away and pulled near by the wheel, or leaned with Shift.
+            float[] place = kept();
+            float notch = amount > 0.0 ? 1.0F : -1.0F;
+            if (Minecraft.getInstance().hasShiftDown()) {
+                place[4] = BookMath.tilt(place[4] + notch * TILT_NOTCH);
+            } else {
+                place[3] = BookMath.distance(place[3] + notch * DISTANCE_NOTCH);
+            }
+            return true;
         }
         int way = amount > 0.0 ? -1 : 1;
         if (cursorX >= UNITS_WIDE && cursorY >= 0.0F && bar != null) {
@@ -1532,7 +1641,7 @@ final class RecipeBook implements NodePainter {
 
     /**
      * A press on the open book where nothing of the recipes is: the left button takes it (a corner to size it, the rest to move it), the
-     * right one puts it back to its own size and place.
+     * right one puts it back to its own size, place, distance and tilt.
      */
     private void take(int button) {
         if (open < 1.0F || flip < 1.0F || pointer == null) {
@@ -1540,8 +1649,8 @@ final class RecipeBook implements NodePainter {
         }
         float[] place = kept();
         if (button == 1) {
-            if (place[0] != 1.0F || place[1] != 0.0F || place[2] != 0.0F) {
-                keep(1.0F, 0.0F, 0.0F);
+            if (place[0] != 1.0F || place[1] != 0.0F || place[2] != 0.0F || place[3] != 1.0F || place[4] != 0.0F) {
+                keep(1.0F, 0.0F, 0.0F, 1.0F, 0.0F);
                 Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PUT, 1.1F, 0.4F));
             }
             return;
@@ -1551,7 +1660,7 @@ final class RecipeBook implements NodePainter {
         }
         // Taken as it is drawn, which a small window may have moved in from the kept place.
         int[] corner = corner(CORNER_IN * 0.6F);
-        hold = new Hold(corner == null ? 0 : corner[0], corner == null ? 0 : corner[1], pointer.x, pointer.z, shownSize, shownX, shownY);
+        hold = new Hold(corner == null ? 0 : corner[0], corner == null ? 0 : corner[1], pointer.x, handUp(), shownSize, shownX, shownY);
         place[0] = shownSize;
         place[1] = shownX;
         place[2] = shownY;
@@ -1562,7 +1671,7 @@ final class RecipeBook implements NodePainter {
     private void letGo() {
         hold = null;
         float[] place = kept();
-        keep(place[0], place[1], place[2]);
+        keep(place[0], place[1], place[2], place[3], place[4]);
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PUT, 1.25F, 0.3F));
     }
 
@@ -2300,15 +2409,19 @@ final class RecipeBook implements NodePainter {
             // The note stands close after the last thing, as a time after its clock.
             float noteWide = note == null ? 0.0F : font.width(note) + 1.0F;
             float wide = foot.isEmpty() ? noteWide : (foot.size() - 1) * FOOT_PITCH + FOOT_SIZE + noteWide;
-            float x = middle - wide / 2.0F;
+            // A row wider than the page (the vat's salt, lid and "14 days") is drawn smaller as a whole.
+            float fit = Math.min(1.0F, FOOT_ROOM / wide);
+            float size = FOOT_SIZE * fit;
+            float footY = footMiddle - size / 2.0F;
+            float x = middle - wide * fit / 2.0F;
             for (ItemStack small : foot) {
-                canvas.item(small, x, bottom, FOOT_SIZE);
-                laid.add(new Drawn(x, bottom, FOOT_SIZE, small, -1));
-                x += FOOT_PITCH;
+                canvas.item(small, x, footY, size);
+                laid.add(new Drawn(x, footY, size, small, -1));
+                x += FOOT_PITCH * fit;
             }
             if (note != null) {
-                float noteX = foot.isEmpty() ? x : x - FOOT_PITCH + FOOT_SIZE + 1.0F;
-                canvas.text(note, noteX, footMiddle - font.lineHeight / 2.0F + 1.0F);
+                float noteX = foot.isEmpty() ? x : x + (FOOT_SIZE - FOOT_PITCH + 1.0F) * fit;
+                canvas.text(note, noteX, footMiddle - (font.lineHeight / 2.0F - 1.0F) * fit, fit);
             }
         }
         if (live) {
@@ -2568,6 +2681,13 @@ final class RecipeBook implements NodePainter {
             at.last().pose().set(poseStack.last().pose()).translate(x, y, ITEM_LIFT).scale(scale, scale, 1.0F);
             buffers.submits().submitText(at, 0.0F, 0.0F, Component.literal(text).getVisualOrderText(), false, Font.DisplayMode.NORMAL,
                     shade, INK, 0, 0);
+        }
+
+        /** The same, of text laid out already. */
+        void text(FormattedCharSequence text, float x, float y, float scale) {
+            PoseStack at = new PoseStack();
+            at.last().pose().set(poseStack.last().pose()).translate(x, y, ITEM_LIFT).scale(scale, scale, 1.0F);
+            buffers.submits().submitText(at, 0.0F, 0.0F, text, false, Font.DisplayMode.NORMAL, shade, INK, 0, 0);
         }
 
         void text(FormattedCharSequence text, float x, float y) {

@@ -27,7 +27,8 @@ public final class FabricGameTests implements ModInitializer {
 
     /** The classes holding the tests. */
     private static final List<Class<?>> TESTS = List.of(FabricPotTests.class, FabricBoardTests.class, FabricSkilletTests.class,
-            FabricStoveTests.class, FabricKegTests.class, FabricOvenTests.class, FabricVatTests.class, FabricRecipeEditTests.class);
+            FabricStoveTests.class, FabricKegTests.class, FabricOvenTests.class, FabricVatTests.class, FabricRecipeEditTests.class,
+            FabricBakingMatTests.class);
 
     @Override
     public void onInitialize() {

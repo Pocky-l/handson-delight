@@ -22,7 +22,7 @@ public final class OptionalMixins implements IMixinConfigPlugin {
     private static final Set<String> OPTIONAL = Set.of(PACKAGE + "AddonStoveSmokeMixin", PACKAGE + "KegMixin", PACKAGE + "OvenMixin",
             PACKAGE + "VatMixin", PACKAGE + "VatUprightMixin", PACKAGE + "VatSparksMixin", PACKAGE + "GrillSmokeMixin",
             PACKAGE + "GrillSizzleMixin", PACKAGE + "DecoratedBoardMixin", PACKAGE + "DecoratedBoardContentMixin",
-            PACKAGE + "CfbOvenToolsMixin", PACKAGE + "CfbOvenTopMixin");
+            PACKAGE + "CfbOvenToolsMixin", PACKAGE + "CfbOvenTopMixin", PACKAGE + "UbesBakingMatMixin");
     private static final String CHOPPERS_BOARD = PACKAGE + "DecoratedBoardMixin";
     /**
      * {@code preRemoveSideEffects} of Chopper's board, where its station drops a dish being put together, as the jar names it:

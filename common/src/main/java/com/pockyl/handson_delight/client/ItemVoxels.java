@@ -28,6 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.IntBinaryOperator;
 
 /**
  * An item lying flat, built from its icon's pixels as one pixel thick voxels, so that a knife can cut it where it came down: the
@@ -537,6 +538,58 @@ final class ItemVoxels {
                 .corner(west, pixel, far, u1, vFar, 0, 1, 0)
                 .corner(east, pixel, far, u0, vFar, 0, 1, 0)
                 .corner(east, pixel, near, u0, vNear, 0, 1, 0);
+    }
+
+    /**
+     * The icon {@code size} pixels across at its longest side, lying flat as a slab {@code thick} pixels high: dough rolled out, a
+     * piece cut from it. Pixels for which {@code cut} says true are left out (a hole where a piece was cut), with walls round them.
+     */
+    static MeshShape slab(Icon icon, float size, float thick, IntBinaryOperator cut) {
+        int width = icon.width();
+        int height = icon.height();
+        float pixel = icon.pixel(size);
+        MeshShape.Builder shape = MeshShape.builder();
+        for (int row = 0; row < height; row++) {
+            for (int column = 0; column < width; column++) {
+                if (!kept(icon, cut, column, row)) {
+                    continue;
+                }
+                float left = (width / 2.0F - column) * pixel;
+                float right = left - pixel;
+                float far = (height / 2.0F - row) * pixel;
+                float near = far - pixel;
+                float u0 = (float) column / width;
+                float u1 = (float) (column + 1) / width;
+                float vFar = (float) row / height;
+                float vNear = (float) (row + 1) / height;
+                shape.corner(right, thick, near, u1, vNear, 0, 1, 0).corner(right, thick, far, u1, vFar, 0, 1, 0)
+                        .corner(left, thick, far, u0, vFar, 0, 1, 0).corner(left, thick, near, u0, vNear, 0, 1, 0);
+                float u = (column + 0.5F) / width;
+                float v = (row + 0.5F) / height;
+                if (!kept(icon, cut, column - 1, row)) {
+                    side(shape, new Vector3f(left, 0, near), new Vector3f(left, thick, near), new Vector3f(left, thick, far),
+                            new Vector3f(left, 0, far), 1, 0, 0, u, v);
+                }
+                if (!kept(icon, cut, column + 1, row)) {
+                    side(shape, new Vector3f(right, 0, near), new Vector3f(right, thick, near), new Vector3f(right, thick, far),
+                            new Vector3f(right, 0, far), -1, 0, 0, u, v);
+                }
+                if (!kept(icon, cut, column, row - 1)) {
+                    side(shape, new Vector3f(left, 0, far), new Vector3f(left, thick, far), new Vector3f(right, thick, far),
+                            new Vector3f(right, 0, far), 0, 0, 1, u, v);
+                }
+                if (!kept(icon, cut, column, row + 1)) {
+                    side(shape, new Vector3f(left, 0, near), new Vector3f(left, thick, near), new Vector3f(right, thick, near),
+                            new Vector3f(right, 0, near), 0, 0, -1, u, v);
+                }
+            }
+        }
+        return shape.build();
+    }
+
+    /** A pixel of a slab that is drawn: solid in the icon and not cut out ({@code cut} gives non-zero for a cut one). */
+    private static boolean kept(Icon icon, IntBinaryOperator cut, int column, int row) {
+        return icon.solid(column, row) && (cut == null || cut.applyAsInt(column, row) == 0);
     }
 
     /** A side face in one pixel's colour, turned to face out along its normal whichever way the corners were given. */

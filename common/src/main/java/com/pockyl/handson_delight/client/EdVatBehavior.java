@@ -3,6 +3,7 @@ package com.pockyl.handson_delight.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -38,10 +39,11 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * What Extra Delight's vat shows while somebody works at it: the crock open, its lid lifted off and leant back on the far rim, the
+ * What Extra Delight's vat shows: its lid lifted off and laid down beside the crock, on the cook's left, the
  * liquid poured into it in its colour, what was dropped in floating round on it (lying on the floor while it is dry), the thing of a
  * stage shaken in. As it ages the liquid turns towards what it makes; done, that waits in the vat until it is drawn into its
- * containers. Its lid goes on and comes off as a motion: swung down onto the rim and up again, flown from the cook and back to them.
+ * containers. All that shows in the world too while nobody works there; the crock is the block itself then, and the lid its own block
+ * while it is on. The lid goes off and on in one motion: up, over and down.
  * The badge shows what it makes, a pip for each stage, the thing and the lid the stage under way wants, the bar and the time left.
  */
 public final class EdVatBehavior implements StationBehavior {
@@ -58,25 +60,35 @@ public final class EdVatBehavior implements StationBehavior {
             "black_terracotta", "brown_terracotta", "red_terracotta", "orange_terracotta", "yellow_terracotta", "lime_terracotta",
             "green_terracotta", "cyan_terracotta", "light_blue_terracotta", "blue_terracotta", "magenta_terracotta", "pink_terracotta",
             "purple_terracotta"};
-    /** The lid swings up about the far edge of the rim this far, degrees, in this many seconds, and settles with a little bounce. */
-    private static final float LID_UP = 104.0F;
-    private static final float LID_TIME = 0.45F;
-    private static final float LID_BOUNCE = 4.0F;
-    /** A lid flying from the cook or back to them: seconds, and the height of its arc. */
-    private static final float LID_FLIGHT = 0.5F;
-    private static final float LID_ARC = 6.0F;
+    /**
+     * Where a lid lifted off is laid flat, the middle of its underside in scene pixels, the first of these that is free: on the ground
+     * at the crock's foot, left of the cook, else right; on the block beside the crock, right of the cook (the book hangs on the left),
+     * else left.
+     */
+    private static final Vector3f[] LID_BESIDE = {new Vector3f(24.0F, 0.0F, 7.0F), new Vector3f(-8.0F, 0.0F, 7.0F),
+            new Vector3f(-8.0F, 16.0F, 7.0F), new Vector3f(24.0F, 16.0F, 7.0F)};
+    /**
+     * With no room beside the crock the lid leans on the far rim, its knob towards the cook: this far turned from lying flat, degrees, and where the
+     * middle of its underside is then, scene pixels. Its lower edge is let 2.5 px into the mouth, between the side rims, and its
+     * underside lies on the inner edge of the far rim (y 16, z 13): held, not balanced. Its top reaches z 15.5: never into the block
+     * behind, whatever stands there, and it hides neither the floor nor the liquid from the cook's camera.
+     */
+    private static final float LID_LEANS = -75.0F;
+    private static final Vector3f LID_ASIDE_AT = new Vector3f(8.0F, 19.381F, 13.906F);
+    /** Where the lid lies on the vat: the middle of its underside, on the rim; the scene's place of the {@code hinge} node. */
+    private static final Vector3f LID_ON_AT = new Vector3f(8.0F, 16.0F, 8.0F);
+    /** The lid's way: up, over, down, in this many seconds, this high over the higher end; the parts of the time each takes. */
+    private static final float LID_TIME = 1.0F;
+    private static final float LID_RISE = 2.5F;
+    private static final float LID_UP_BY = 0.45F;
+    private static final float LID_DOWN_FROM = 0.6F;
+    private static final float LID_OVER_FROM = 0.25F;
+    private static final float LID_OVER_TIME = 0.5F;
     /** Seconds the cook's model keeps its hand on the lid after it has come to rest: a hand is slower than the lid. */
     private static final float LID_IN_HAND = 0.35F;
-    /**
-     * Where the lid lies on the vat, scene pixels: the scene's place of the {@code lid} node, under its {@code hinge} at the far
-     * edge. A flight moves it by its offset from there ({@code moveTo} moves a node from its own place).
-     */
-    private static final Vector3f LID_REST = new Vector3f(8.0F, 16.0F, 8.0F);
-    /** A lid the cook could put on, offered over the vat, see-through. */
-    private static final int OFFERED = 0x70FFFFFF;
     /** The inside: its floor, how deep it is to the rim, the rim, pixels (the scene's tank box). */
-    private static final float FLOOR = 2.0F;
-    private static final float DEPTH = 14.0F;
+    private static final float FLOOR = 9.0F;
+    private static final float DEPTH = 7.0F;
     private static final float RIM = 16.0F;
     private static final float CURRENT = 0.22F;
     /** A container drawing what waits in the vat, or the liquid back out, this high; dipped in on the right of the middle. */
@@ -132,16 +144,17 @@ public final class EdVatBehavior implements StationBehavior {
     private final VatContents contents = new VatContents(SLOTS, FLOOR, RIM, this::surface);
     private List<KitchenEdVat.Aging> recipes = List.of();
     private float time;
-    /** The lid as shown: how far up on its hinge (0 on the rim, 1 leant back), where it was last told to be. */
-    private float lidUp;
+    /** Where the station's lid was last told to be, -1 before the first look at it, and where it is shown now. */
     private int lidShown = -1;
+    private Pose lidAt = new Pose(LID_ON_AT, 0.0F, 0.0F, 0.0F);
+    /** The way it is on (none while {@code lidTo} is null) and how far along, 0 to 1. */
+    private Pose lidFrom;
+    private Pose lidTo;
+    private float lidGone;
+    /** The side the scene was turned to in the last frame. */
+    private Direction turnedTo;
     /** The lid in the hand of the cook's model while it goes off or on. */
     private final ModelHand hand = new ModelHand();
-    private boolean wasLifting;
-    /** A lid flying from the cook ({@code 1}) or to them ({@code -1}), how far along, 0 to 1; 0 when none flies. */
-    private int lidFlight;
-    private float lidFlown;
-    private Vector3f lidFrom = new Vector3f();
     private BlockState lidLook;
     private String bodyModel = "";
     private float level;
@@ -174,6 +187,38 @@ public final class EdVatBehavior implements StationBehavior {
     public EdVatBehavior(StationView view) {
     }
 
+    /**
+     * How the lid is held: the middle of its underside in scene pixels, turned about the up by {@code turn}, tipped by {@code tip}
+     * (0 lying flat), and turned in its own plane by {@code spin}, degrees.
+     */
+    private record Pose(Vector3f at, float turn, float tip, float spin) {
+        /** The same place in the world once the scene has been turned by {@code degrees}. */
+        Pose sceneTurned(float degrees) {
+            Vector3f from = new Vector3f(at).sub(8.0F, 0.0F, 8.0F).rotateY(degrees * Mth.DEG_TO_RAD).add(8.0F, 0.0F, 8.0F);
+            // Lying flat, the turn is one about its own middle.
+            return tip == 0.0F ? new Pose(from, turn, tip, Mth.wrapDegrees(spin + degrees))
+                    : new Pose(from, Mth.wrapDegrees(turn + degrees), tip, spin);
+        }
+
+        /** Whether the lid rests in the same place: how it is turned in its own plane does not matter. */
+        boolean sameAs(Pose other) {
+            return at.distance(other.at) < 0.05F && Math.abs(Mth.wrapDegrees(turn - other.turn)) < 0.5F
+                    && Math.abs(tip - other.tip) < 0.5F;
+        }
+
+        /** On the way to {@code to}, {@code k} of the time gone: up, over, down. */
+        Pose towards(Pose to, float k) {
+            float over = KitchenMotions.smooth((k - LID_OVER_FROM) / LID_OVER_TIME);
+            // Never lower than over the rim: the way leads past the crock or across it.
+            float top = Math.max(LID_ON_AT.y, Math.max(at.y, to.at.y)) + LID_RISE;
+            Vector3f there = new Vector3f(at).lerp(to.at, over);
+            there.y = k < LID_DOWN_FROM ? Mth.lerp(KitchenMotions.smooth(k / LID_UP_BY), at.y, top)
+                    : Mth.lerp(KitchenMotions.smooth((k - LID_DOWN_FROM) / (1.0F - LID_DOWN_FROM)), top, to.at.y);
+            return new Pose(there, turn + Mth.wrapDegrees(to.turn - turn) * over, Mth.lerp(over, tip, to.tip),
+                    spin + Mth.wrapDegrees(to.spin - spin) * over);
+        }
+    }
+
     @Override
     public void onSceneReady(StationView view) {
         drawnDial = "";
@@ -188,6 +233,7 @@ public final class EdVatBehavior implements StationBehavior {
         lidLook = null;
         contents.sceneReady();
         recipes = KitchenEdVat.recipes(view.level());
+        turnedTo = null;
         view.node("dial").ifPresent(dial -> dial.setTint(DIAL_COLOR));
         view.node("dial_track").ifPresent(track -> track.setTint(TRACK_COLOR));
         view.node("thermo").ifPresent(track -> track.setTint(TRACK_COLOR));
@@ -244,7 +290,11 @@ public final class EdVatBehavior implements StationBehavior {
         ItemStack held = player == null ? ItemStack.EMPTY : player.getMainHandItem();
         boolean drainsBatch = isEmptyContainer(held) && !KitchenEdVat.draws(recipes, waiting(view), held)
                 && Arrays.stream(view.state().getItems(EdVatStation.INGREDIENTS)).anyMatch(stack -> !stack.isEmpty());
-        if (player != null && view.openedByUse() && player.inventoryMenu.getCarried().isEmpty() && usable(held) && !drainsBatch) {
+        // Nor does a second lid move the one that is there.
+        boolean spareLid = KitchenEdVat.isLid(held)
+                && Math.round(view.state().getControl(EdVatStation.LID)) != EdVatStation.LID_NONE;
+        if (player != null && view.openedByUse() && player.inventoryMenu.getCarried().isEmpty() && usable(held) && !drainsBatch
+                && !spareLid) {
             use(view, player.getInventory().selected, held, false);
         }
         refresh(view);
@@ -261,10 +311,11 @@ public final class EdVatBehavior implements StationBehavior {
         refresh(view);
     }
 
-    /** The lid is still swinging or flying after the last one left: the scene stands in for the blocks until it is done. */
+    /** The lid is still on its way back onto the vat after the last one left: the scene stands in for the blocks until it is there. */
     @Override
     public boolean holdsBlock(StationView view) {
-        return !view.isInUse() && (lidFlight != 0 || lidShown == EdVatStation.LID_ON && lidUp > 0.0F);
+        return !view.isInUse() && KitchenEdVat.lidOn(view.level(), view.pos())
+                && (lidShown == EdVatStation.LID_ASIDE || lidShown == EdVatStation.LID_ON && lidTo != null);
     }
 
     // What the cook uses.
@@ -320,7 +371,8 @@ public final class EdVatBehavior implements StationBehavior {
         how.putInt(EdVatStation.FROM, slot);
         how.putBoolean(EdVatStation.ALL, all);
         if (KitchenEdVat.isLid(stack)) {
-            view.sendAction(EdVatStation.ACTION_LID, how);
+            // Brought to the vat it goes on; it never lifts the one that is there.
+            view.sendAction(EdVatStation.ACTION_PUT, how);
             takeLid(view);
         } else if (KitchenEdVat.draws(recipes, waiting(view), stack)) {
             draw(view, all, slot);
@@ -363,23 +415,24 @@ public final class EdVatBehavior implements StationBehavior {
             book.click(view, button);
             return true;
         }
-        if ("mouth".equals(node) || "served".equals(node) || "lid".equals(node) || node.startsWith("item_")) {
+        if ("mouth".equals(node) || "served".equals(node) || "lid".equals(node) || "want_lid".equals(node)
+                || node.startsWith("item_")) {
             use(view, -1, stack, button == 0 || shift);
             return true;
         }
         return false;
     }
 
-    /** The lid goes off or on in the cook's hand, swung aside or carried: a hand is slower than the lid. */
+    /** The lid goes off or on in the cook's hand: a hand is slower than the lid. */
     private void takeLid(StationView view) {
-        hand.take(view, "lid", Math.max(LID_TIME, LID_FLIGHT) + LID_IN_HAND);
+        hand.take(view, "lid", LID_TIME + LID_IN_HAND);
     }
 
     private boolean clicked(StationView view, String node) {
         switch (node) {
-            case "lid" -> {
+            case "lid", "want_lid" -> {
                 CompoundTag data = new CompoundTag();
-                // An empty hand puts on a lid from the inventory when none is there.
+                // A click on the badge's lid with none at the vat puts on one from the inventory.
                 data.putInt(EdVatStation.FROM, -2);
                 view.sendAction(EdVatStation.ACTION_LID, data);
                 takeLid(view);
@@ -472,6 +525,8 @@ public final class EdVatBehavior implements StationBehavior {
 
     private void refresh(StationView view) {
         StationState state = view.state();
+        // They may come after the scene of a vat nobody has worked at yet.
+        recipes = KitchenEdVat.recipes(view.level());
         ItemStack waitingNow = waiting(view);
         if (!ItemStack.isSameItem(waitingNow, lastWaiting)) {
             usable.clear();
@@ -528,7 +583,6 @@ public final class EdVatBehavior implements StationBehavior {
                 node.setVisible(item != null);
                 if (item != null) {
                     node.setVisual(Visual.ofItem(item).withAnchor(ICON_MIDDLE));
-                    node.rotateTo(-90.0F, 0.0F, 0.0F, 0.0F);
                     node.scaleTo(DISH_ITEM / ITEM_PIXELS, 0.0F);
                 }
             });
@@ -592,15 +646,17 @@ public final class EdVatBehavior implements StationBehavior {
         hand.frame(view, dt);
         boolean inUse = view.isInUse();
         boolean whole = view.isBlockHidden();
+        sceneTurned(view);
         body(view, whole);
         lid(view, dt, whole);
-        boolean inside = whole;
+        // The crock in the world is open as the scene's is: what is in it shows at any time, but under the lid's own block.
+        boolean inside = whole || lidShown != EdVatStation.LID_ON || lidTo != null;
         boolean wet = view.state().getTank(EdVatStation.BREW).amount() > 0;
         liquid(view, dt, inside, wet);
         turned += dt * (wet ? CURRENT : 0.0F);
         view.node("brew").ifPresent(brew -> brew.setCurrent(wet ? CURRENT : 0.0F));
-        boolean reachable = inUse && lidShown != EdVatStation.LID_ON && lidUp >= 1.0F || inUse && lidShown == EdVatStation.LID_NONE;
-        contents.frame(view, dt, time, turned, level, shownColor, inside, wet, inside && wet, reachable);
+        boolean reachable = inUse && (lidShown == EdVatStation.LID_NONE || lidShown == EdVatStation.LID_ASIDE && lidTo == null);
+        contents.frame(view, dt, time, turned, level, shownColor, inside, wet, whole && wet, reachable);
         if (pour != null && !pour.frame(view, dt)) {
             pour = null;
         }
@@ -609,7 +665,10 @@ public final class EdVatBehavior implements StationBehavior {
         }
         view.node("dish").ifPresent(node -> {
             node.setVisible(inside && drawnDish != null);
-            node.moveTo(0.0F, surface() - FLOOR + 0.15F, VatContents.PILE_BACK, 0.0F);
+            float swing = contents.swing();
+            Vector3f back = new Vector3f(0.0F, 0.0F, VatContents.PILE_BACK).rotateY(swing * Mth.DEG_TO_RAD);
+            node.moveTo(back.x, surface() - FLOOR + 0.15F, back.z, 0.0F);
+            node.rotateTo(-90.0F, swing, 0.0F, 0.0F);
         });
         view.node("served").ifPresent(node -> node.setEnabled(reachable));
         view.node("mouth").ifPresent(node -> node.setEnabled(inUse));
@@ -644,13 +703,78 @@ public final class EdVatBehavior implements StationBehavior {
         });
     }
 
+    /** The scene was turned to a cook at another side: the lid and what is in the vat stay where they are in the world. */
+    private void sceneTurned(StationView view) {
+        Direction facing = view.facing();
+        if (turnedTo != null && turnedTo != facing) {
+            float by = Mth.wrapDegrees(lidTurn(facing) - lidTurn(turnedTo));
+            contents.sceneTurned(by);
+            lidAt = lidAt.sceneTurned(by);
+            if (lidTo != null) {
+                lidFrom = lidFrom.sceneTurned(by);
+                lidTo = lidTo.sceneTurned(by);
+            }
+        }
+        turnedTo = facing;
+    }
+
+    /** Where the lid rests when it is {@code where}: on the vat as its block stands, or beside it for a cook at the scene's front. */
+    private static Pose lidRest(StationView view, int where) {
+        return where == EdVatStation.LID_ASIDE ? lidBeside(view, 0.0F) : new Pose(LID_ON_AT, 0.0F, 0.0F, lidTurn(view.facing()));
+    }
+
+    /** Where a lid set aside lies for a cook at the side {@code turned} degrees from the scene's front. */
+    private static Pose lidBeside(StationView view, float turned) {
+        float spin = Mth.wrapDegrees(lidTurn(view.facing()) - turned);
+        for (Vector3f place : LID_BESIDE) {
+            Pose lying = new Pose(place, 0.0F, 0.0F, spin).sceneTurned(turned);
+            if (hasRoom(view, lying.at)) {
+                return lying;
+            }
+        }
+        return new Pose(LID_ASIDE_AT, 0.0F, LID_LEANS, spin).sceneTurned(turned);
+    }
+
+    /** Whether the lid can lie at {@code at}: nothing in the way there, and something firm under it. */
+    private static boolean hasRoom(StationView view, Vector3f at) {
+        BlockPos there = BlockPos.containing(view.toWorld(at.x, at.y + 4.0F, at.z));
+        BlockState in = view.level().getBlockState(there);
+        return in.getCollisionShape(view.level(), there).isEmpty() && in.getFluidState().isEmpty()
+                && view.level().getBlockState(there.below()).isFaceSturdy(view.level(), there.below(), Direction.UP);
+    }
+
+    /** Where a lid set aside lies before anybody has worked here in sight of this client: as for a cook at the block's front. */
+    private static Pose lidAsFound(StationView view) {
+        BlockState block = view.level().getBlockState(view.pos());
+        Direction front = block.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+                ? block.getValue(BlockStateProperties.HORIZONTAL_FACING) : view.facing();
+        return lidBeside(view, Mth.wrapDegrees(lidTurn(view.facing()) - lidTurn(front)));
+    }
+
+    /** Where a lid from the cook's inventory comes from, and one that goes to it goes. */
+    private static Pose lidAtTheCook(StationView view) {
+        return new Pose(FromPlayer.point(view, RIM + VatContents.ARRIVE_FROM, 0, 1).orElse(new Vector3f(8.0F, RIM + 10.0F, -4.0F)), 0.0F,
+                0.0F, lidTurn(view.facing()));
+    }
+
+    private void moveLid(StationView view, Pose to) {
+        lidFrom = lidAt;
+        lidTo = to;
+        lidGone = 0.0F;
+        view.playSound(SoundEvents.COPPER_STEP, "lid", 0.5F, 1.2F);
+    }
+
     /**
-     * The lid: on the rim, leant back on its far edge, or nowhere, as the station says. Between on and leant back it swings about the
-     * far edge; to and from nowhere it flies from the cook and back. A lid the stage wants and the cook carries is offered over the
-     * vat, see-through: a click puts it on.
+     * The lid, exactly where the station has it: on the rim, laid beside the crock, or nowhere. It goes from one to the other,
+     * and from and to the cook, up, over and down. Set aside it lies there in the world too, while nobody works here; on the vat it
+     * is its own block then. A cook at another side has it put on their left; where something
+     * was built in its place it goes to the next free one.
      */
     private void lid(StationView view, float dt, boolean whole) {
-        int now = Math.round(view.state().getControl(EdVatStation.LID));
+        boolean inUse = view.isInUse();
+        // Nobody here: as the world has it at this moment, so that the lid is never there twice or not at all.
+        int now = inUse ? Math.round(view.state().getControl(EdVatStation.LID))
+                : EdVatLogic.lid(view.level(), view.pos(), KitchenEdVat.of(view.level().getBlockEntity(view.pos())));
         Optional<NodeView> node = view.node("lid");
         if (node.isEmpty()) {
             return;
@@ -662,46 +786,46 @@ public final class EdVatBehavior implements StationBehavior {
             // The badge's lid is the lid of this vat, in its look.
             view.node("want_lid").ifPresent(icon -> icon.setVisual(Visual.ofBlock(look).withAnchor(LID_MIDDLE)));
         }
-        if (lidShown < 0) {
-            lidShown = now;
-            lidUp = now == EdVatStation.LID_ASIDE ? 1.0F : 0.0F;
+        Pose rest = lidRest(view, now);
+        boolean none = now == EdVatStation.LID_NONE;
+        if (lidShown < 0 || !inUse && now != lidShown && (none || lidShown == EdVatStation.LID_NONE)) {
+            // As it is found; or a lid put on or taken by hand in the world, where nothing flies.
+            lidAt = now == EdVatStation.LID_ASIDE && !inUse ? lidAsFound(view) : rest;
+            lidTo = null;
+        } else if (now != lidShown) {
+            if (lidShown == EdVatStation.LID_NONE && lidTo == null) {
+                lidAt = lidAtTheCook(view);
+            }
+            moveLid(view, none ? lidAtTheCook(view) : rest);
+        } else if (lidTo == null && now == EdVatStation.LID_ON) {
+            lidAt = rest;
+        } else if (lidTo == null && inUse && !none && !lidAt.sameAs(rest)) {
+            moveLid(view, rest);
+        } else if (lidTo == null && !inUse && now == EdVatStation.LID_ASIDE && (lidAt.tip == 0.0F ? !hasRoom(view, lidAt.at)
+                : lidAsFound(view).tip == 0.0F)) {
+            moveLid(view, lidAsFound(view));
         }
-        if (now != lidShown) {
-            if (now == EdVatStation.LID_NONE || lidShown == EdVatStation.LID_NONE) {
-                // Off to the cook, or from them onto the rim.
-                lidFlight = now == EdVatStation.LID_NONE ? -1 : 1;
-                lidFlown = 0.0F;
-                lidFrom = FromPlayer.point(view, RIM + VatContents.ARRIVE_FROM, 0, 1).orElse(new Vector3f(8.0F, RIM + 10.0F, -4.0F));
-                if (lidFlight > 0) {
-                    lidUp = 0.0F;
+        lidShown = now;
+        if (lidTo != null) {
+            lidGone = Math.min(1.0F, lidGone + dt / LID_TIME);
+            lidAt = lidFrom.towards(lidTo, lidGone);
+            if (lidGone >= 1.0F) {
+                lidAt = lidTo;
+                lidTo = null;
+                if (!none) {
+                    view.playSound(now == EdVatStation.LID_ON ? SoundEvents.COPPER_PLACE : SoundEvents.COPPER_HIT, "lid", 0.45F, 1.1F);
                 }
             }
-            lidShown = now;
         }
-        float hinge = swing(view, dt, lidShown == EdVatStation.LID_ASIDE);
-        Vector3f at = new Vector3f();
-        if (lidFlight != 0) {
-            lidFlown = Math.min(1.0F, lidFlown + dt / LID_FLIGHT);
-            float k = KitchenMotions.smooth(lidFlown);
-            Vector3f from = lidFlight > 0 ? new Vector3f(lidFrom) : new Vector3f(LID_REST);
-            Vector3f to = lidFlight > 0 ? new Vector3f(LID_REST) : new Vector3f(lidFrom);
-            Vector3f path = from.lerp(to, k).add(0.0F, LID_ARC * Mth.sin(Mth.PI * k), 0.0F);
-            at = path.sub(LID_REST);
-            if (lidFlown >= 1.0F) {
-                if (lidFlight > 0) {
-                    view.playSound(SoundEvents.COPPER_PLACE, "lid", 0.5F, 1.15F);
-                }
-                lidFlight = 0;
-            }
-        }
-        node.get().moveTo(at.x, at.y, at.z, 0.0F);
-        Optional<NodeView> hingeNode = view.node("hinge");
-        hingeNode.ifPresent(h -> h.rotateTo(lidFlight != 0 ? 0.0F : hinge, 0.0F, 0.0F, 0.0F));
-        boolean offered = view.isInUse() && lidShown == EdVatStation.LID_NONE && lidFlight == 0 && wantsLid(view) && carriesLid();
-        boolean seen = lidFlight != 0 || whole && lidShown != EdVatStation.LID_NONE || offered;
-        node.get().setVisible(seen);
-        node.get().setTint(offered ? OFFERED : 0xFFFFFFFF);
-        node.get().setEnabled(view.isInUse() && (lidShown != EdVatStation.LID_NONE || offered) && lidFlight == 0);
+        view.node("hinge").ifPresent(hinge -> {
+            // A flight moves the node by its offset from its own place (moveTo).
+            hinge.moveTo(lidAt.at.x - LID_ON_AT.x, lidAt.at.y - LID_ON_AT.y, lidAt.at.z - LID_ON_AT.z, 0.0F);
+            hinge.rotateTo(0.0F, lidAt.turn, 0.0F, 0.0F);
+        });
+        view.node("tilt").ifPresent(tilt -> tilt.rotateTo(lidAt.tip, 0.0F, 0.0F, 0.0F));
+        node.get().rotateTo(0.0F, lidAt.spin, 0.0F, 0.0F);
+        node.get().setVisible(lidTo != null || now == EdVatStation.LID_ASIDE || whole && now == EdVatStation.LID_ON);
+        node.get().setEnabled(inUse && !none && lidTo == null);
     }
 
     /** The look of the lid: the block on the vat, the one set aside as its item says, or Extra Delight's first look. */
@@ -722,36 +846,6 @@ public final class EdVatBehavior implements StationBehavior {
             }
         }
         return lidLook != null ? lidLook : KitchenEdVat.lid().defaultBlockState();
-    }
-
-    private static boolean carriesLid() {
-        LocalPlayer player = Minecraft.getInstance().player;
-        return player != null && (EdVatLogic.lidSlot(player.getInventory()) >= 0 || KitchenEdVat.isLid(player.inventoryMenu.getCarried()));
-    }
-
-    /** Whether the stage under way wants the lid on. */
-    private boolean wantsLid(StationView view) {
-        int stage = view.state().data().getInt(EdVatStation.STAGE_NOW);
-        return making.flatMap(recipe -> recipe.stage(stage)).map(KitchenEdVat.Stage::lid).orElse(false);
-    }
-
-    /** The lid swings up about the far edge, comes to rest leant back with a little bounce; going down, it lands with a knock. */
-    private float swing(StationView view, float dt, boolean up) {
-        float before = lidUp;
-        lidUp = up ? Math.min(1.0F, lidUp + dt / LID_TIME) : Math.max(0.0F, lidUp - dt / LID_TIME);
-        if (up && !wasLifting && before < 1.0F) {
-            view.playSound(SoundEvents.COPPER_STEP, "lid", 0.5F, 1.2F);
-        }
-        if (before > 0.0F && lidUp <= 0.0F) {
-            view.playSound(SoundEvents.COPPER_PLACE, "lid", 0.5F, 1.1F);
-        }
-        if (before < 1.0F && lidUp >= 1.0F) {
-            view.playSound(SoundEvents.COPPER_HIT, "lid", 0.35F, 1.0F);
-        }
-        wasLifting = up;
-        float k = up ? KitchenMotions.out(lidUp) : lidUp * lidUp;
-        float bounce = up && lidUp > 0.75F ? LID_BOUNCE * Mth.sin((lidUp - 0.75F) / 0.25F * Mth.PI) : 0.0F;
-        return LID_UP * k + bounce;
     }
 
     /**
@@ -781,7 +875,7 @@ public final class EdVatBehavior implements StationBehavior {
         }
         node.setVisible(inside);
         node.setMottle(wet ? 0.02F : 0.0F);
-        if (inside && wet && aging && progress > 0.0F) {
+        if (view.isBlockHidden() && wet && aging && progress > 0.0F) {
             bubbles += dt * AGING_BUBBLES;
             if (bubbles >= 1.0F) {
                 view.spawnInLiquid(DiegesisParticles.BUBBLE, "brew", (int) bubbles, BUBBLE_COLOR, RISE);

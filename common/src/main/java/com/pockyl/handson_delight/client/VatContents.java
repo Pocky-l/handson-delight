@@ -31,18 +31,26 @@ final class VatContents {
     private static final float PILE_TURN = 38.0F;
     private static final float[][][] PILES = {
             {{0.0F, 0.0F}},
-            {{2.6F, 0.0F}, {-2.6F, 0.0F}},
-            {{2.8F, 1.6F}, {-2.8F, 1.6F}, {0.0F, -2.6F}},
-            {{2.6F, 2.4F}, {-2.6F, 2.4F}, {2.6F, -2.4F}, {-2.6F, -2.4F}},
-            {{3.2F, 2.8F}, {-3.2F, 2.8F}, {3.2F, -2.6F}, {-3.2F, -2.6F}, {0.0F, 0.1F}},
-            {{3.4F, 2.8F}, {0.0F, 3.2F}, {-3.4F, 2.8F}, {3.4F, -2.6F}, {0.0F, -2.9F}, {-3.4F, -2.6F}}};
+            {{1.6F, 0.0F}, {-1.6F, 0.0F}},
+            {{1.6F, 1.0F}, {-1.6F, 1.0F}, {0.0F, -1.5F}},
+            {{1.6F, 1.4F}, {-1.6F, 1.4F}, {1.6F, -1.4F}, {-1.6F, -1.4F}},
+            {{1.8F, 1.5F}, {-1.8F, 1.5F}, {1.8F, -1.5F}, {-1.8F, -1.5F}, {0.0F, 0.1F}},
+            {{1.8F, 1.4F}, {0.0F, 1.6F}, {-1.8F, 1.4F}, {1.8F, -1.5F}, {0.0F, -1.6F}, {-1.8F, -1.5F}}};
     /** The piles lie a little towards the back, clear of the near wall in the camera's view. */
-    static final float PILE_BACK = 1.6F;
-    /** Afloat, each kind goes round a circle about the middle, pixels from it, bobbing; settling, how fast a thing goes to its place. */
-    private static final float FLOAT_RADIUS = 3.0F;
+    static final float PILE_BACK = 0.5F;
+    /** Things lie close enough to overlap: each kind this much above the one before, never in one plane. */
+    private static final float KIND_STEP = 0.1F;
+    /**
+     * Afloat, each kind goes round a circle about the middle, pixels from it, bobbing; settling, how fast a thing goes to its place.
+     * What is drawn is 7.2 px wide, the inside 10 and the neck 12: further out it would show through the wall from outside.
+     */
+    private static final float FLOAT_RADIUS = 1.6F;
     private static final float FLOAT_BOB = 0.15F;
     private static final float SETTLE = 6.0F;
     private static final float WAKE_EVERY = 0.12F;
+    /** How fast the contents go round to a cook at another side, a second, and how few degrees count as there. */
+    private static final float SWING_BACK = 4.0F;
+    private static final float SWUNG = 0.1F;
     /** Things coming in: how far above the vat they set off from the player, the arc of their hop, seconds in the air, between them. */
     static final float ARRIVE_FROM = 10.0F;
     private static final float ARRIVE_ARC = 3.0F;
@@ -78,6 +86,8 @@ final class VatContents {
     private final Vector3f[] arriveFrom;
     private final KitchenMotions.Motion[] going;
     private float wakeClock;
+    /** Degrees the contents are still turned from where they go: the scene was turned to a cook at another side of the vat. */
+    private float swing;
 
     VatContents(int slots, float floor, float rim, DoubleSupplier surface) {
         this.slots = slots;
@@ -113,6 +123,22 @@ final class VatContents {
     /** The scene's models are new: every food node is drawn again. */
     void sceneReady() {
         Arrays.fill(drawnFood, null);
+    }
+
+    /**
+     * The scene was turned {@code degrees} to another side of the vat: what lies in it stays where it lay in the world, then goes
+     * round to where this cook sees it best.
+     */
+    void sceneTurned(float degrees) {
+        swing = Mth.wrapDegrees(swing + degrees);
+        for (Vector3f thing : at) {
+            thing.rotateY(degrees * Mth.DEG_TO_RAD);
+        }
+    }
+
+    /** How far the contents are still turned from where they go, degrees. */
+    float swing() {
+        return swing;
     }
 
     ItemStack shown(int index) {
@@ -196,7 +222,7 @@ final class VatContents {
             int layer = layers[kind]++;
             kindOf[i] = kind;
             layerOf[i] = layer;
-            laidAt[i].set(place[0], PILE_STEP * layer, place[1] + PILE_BACK);
+            laidAt[i].set(place[0], PILE_STEP * layer + KIND_STEP * kind, place[1] + PILE_BACK);
             laidTurn[i] = PILE_TURN * layer + 25.0F * kind;
         }
     }
@@ -207,6 +233,7 @@ final class VatContents {
      */
     void frame(StationView view, float dt, float time, float turned, float level, int liquidColor, boolean inside, boolean wet,
             boolean moving, boolean reachable) {
+        swing = Math.abs(swing) < SWUNG ? 0.0F : swing * Math.max(0.0F, 1.0F - dt * SWING_BACK);
         for (int i = 0; i < slots; i++) {
             food(view, i);
             arrive(view, i, dt, level, liquidColor);
@@ -302,7 +329,7 @@ final class VatContents {
         float angle = turned + share[kindOf[index]];
         float radius = kinds == 1 ? FLOAT_RADIUS * 0.7F : FLOAT_RADIUS;
         float bob = FLOAT_BOB * Mth.sin(time * 2.1F + index * 1.7F);
-        return new Vector3f(Mth.cos(angle) * radius, top - floor + 0.1F + PILE_STEP * layerOf[index] + bob,
+        return new Vector3f(Mth.cos(angle) * radius, top - floor + 0.1F + PILE_STEP * layerOf[index] + KIND_STEP * kindOf[index] + bob,
                 Mth.sin(angle) * radius + PILE_BACK);
     }
 
@@ -315,7 +342,7 @@ final class VatContents {
         if (node.isEmpty() || !Float.isNaN(arriveIn[index])) {
             return;
         }
-        Vector3f to = home(index, wet && level > 0.02F, time, turned);
+        Vector3f to = home(index, wet && level > 0.02F, time, turned).rotateY(swing * Mth.DEG_TO_RAD);
         if (!Float.isNaN(flying[index])) {
             float k = Math.min(1.0F, flying[index] / ARRIVE_TIME);
             Vector3f from = new Vector3f(arriveFrom[index]).sub(8.0F, floor, 8.0F);
@@ -326,7 +353,7 @@ final class VatContents {
         node.get().moveTo(at[index].x, at[index].y, at[index].z, 0.0F);
         // Afloat, a thing turns slowly with the current it rides on.
         float spin = wet && kindOf[index] >= 0 ? turned * Mth.RAD_TO_DEG * 0.6F : 0.0F;
-        node.get().rotateTo(0.0F, laidTurn[index] + spin, 0.0F, 0.0F);
+        node.get().rotateTo(0.0F, laidTurn[index] + spin + swing, 0.0F, 0.0F);
         boolean coming = going[index] != null;
         node.get().setVisible(inside && !coming || !Float.isNaN(flying[index]));
     }

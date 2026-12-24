@@ -158,6 +158,7 @@ public final class KettleBehavior implements StationBehavior {
     private static final int TEXT_TOP = 13;
     private static final String[] COLON = {".", "#", ".", "#", "."};
     private static final String[] TIMES = {"...", "#.#", ".#.", "#.#", "..."};
+    private static final String[] DAYS = {"..#", "..#", "###", "#.#", "###"};
     private static final float DONE_SWELL = 0.35F;
     private static final float DONE_TIME = 0.6F;
     private static final float READY_BREATH = 0.04F;
@@ -1079,7 +1080,7 @@ public final class KettleBehavior implements StationBehavior {
         return boil < 1.0F ? boiling * boil : boiling + (1.0F - boiling) * progress;
     }
 
-    /** A line of digits, colons and "x" centred under the bar, a pixel between characters. */
+    /** A line of digits, colons, "x" and "d" (days) centred under the bar, a pixel between characters. */
     static void text(MeshShape.Builder shape, String text) {
         int width = -1;
         for (char c : text.toCharArray()) {
@@ -1087,7 +1088,7 @@ public final class KettleBehavior implements StationBehavior {
         }
         int x = -width / 2 - width % 2;
         for (char c : text.toCharArray()) {
-            String[] glyph = c == ':' ? COLON : c == 'x' ? TIMES : PotBehavior.DIGITS[c - '0'];
+            String[] glyph = c == ':' ? COLON : c == 'x' ? TIMES : c == 'd' ? DAYS : PotBehavior.DIGITS[c - '0'];
             glyph(shape, glyph, x, TEXT_TOP);
             x += glyph[0].length() + 1;
         }

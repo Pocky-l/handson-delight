@@ -41,7 +41,8 @@ import java.util.stream.Stream;
  * so does Twilight's Flavor & Delight's fiery cooking pot: its painted mouth is a real one;
  * so does Youkai's Feasts' kettle: its painted hole is a real opening under its lid, which the station lifts; Extra Delight's
  * melting pot comes the same way: its upper pot is open on what melts in it; and its chiller, whose three painted doors are real
- * ones that the station swings open; and its dough shaping board, from the station's own parts. Hearth and Harvest's
+ * ones that the station swings open; and its dough shaping board, from the station's own parts; and its vat, whose painted inside
+ * is a real one. Hearth and Harvest's
  * cask stands shut in the world whether it is sealed or not, so that its block does not change under the cook: the station
  * shows it open while it is worked.
  * <p>
@@ -73,7 +74,8 @@ final class PotPack {
             Map.entry(new ResourceLocation("twilightdelight", "blockstates/fiery_cooking_pot.json"), HandsOnConfig::cookingPot),
             Map.entry(new ResourceLocation("extradelight", "blockstates/melting_pot.json"), HandsOnConfig::meltingPot),
             Map.entry(new ResourceLocation("extradelight", "blockstates/chiller.json"), HandsOnConfig::chiller),
-            Map.entry(new ResourceLocation("extradelight", "blockstates/dough_shaping.json"), HandsOnConfig::doughShaping));
+            Map.entry(new ResourceLocation("extradelight", "blockstates/dough_shaping.json"), HandsOnConfig::doughShaping),
+            Map.entry(new ResourceLocation("extradelight", "blockstates/vat.json"), HandsOnConfig::edVat));
     private static final String DYED_NAMESPACE = "vanilladelight";
     private static final String DYED_MODELS = "models/block/cooking_pot_";
     private static final Set<String> NAMESPACES = Set.of("farmersdelight", "miners_delight", "dungeonsdelight", "farmersrespite",

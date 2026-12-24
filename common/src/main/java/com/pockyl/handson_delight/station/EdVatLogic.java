@@ -22,15 +22,17 @@ import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.diegesis.api.state.TankContents;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
+import com.pockyl.handson_delight.HandsOnConfig;
 
 import java.util.List;
 import java.util.Optional;
 
 /**
  * Extra Delight's vat by hand: the slots and the tank are the vat's own, aging is left to the vat. The lid is Extra Delight's lid block
- * on top of it: lifted off and set aside while the cook works (kept in the vat, not in the world), and put where the stage under way
- * wants it when the last cook leaves: back on, or into the cook's hands for a stage that ages open to the air; a stage that wants it
- * on while there is none takes the one the cook carries. It also runs on the clients near a vat nobody works at; there it only reads.
+ * on top of it: lifted off and set aside while the cook works (kept in the vat; the scene shows it beside the crock), and put back on when
+ * the last cook leaves, unless the stage under way ages open to the air: then it stays set aside. A lid out of the cook's inventory
+ * goes to the vat only when they bring it, or with a recipe picked in the book. It also runs on the clients near a vat nobody works
+ * at; there it only reads.
  */
 public final class EdVatLogic implements StationLogic {
     /** The most sets of ingredients one pick in the book puts in. */
@@ -233,28 +235,44 @@ public final class EdVatLogic implements StationLogic {
     }
 
     /**
-     * The last cook goes: the lid goes where the stage under way wants it. Set aside, it goes back on, or to the cook for a stage that
-     * ages open; on, it comes off for such a stage; wanted on and nowhere, the cook's own goes on. Nothing ageing, a lid set aside
-     * goes back on, as the vat was found.
+     * The last cook goes: a lid set aside goes back on, unless the stage under way ages open; then it stays set aside, and one that is
+     * on comes off for it. Never one out of the cook's inventory: a lid comes from there only when they bring it.
      */
     private void settle(StationContext station, Player player) {
         Boolean wanted = wantsLid(station.level());
         int lid = lid(station);
-        if (wanted == null && lid == EdVatStation.LID_ASIDE || Boolean.TRUE.equals(wanted) && lid != EdVatStation.LID_ON) {
+        if (lid == EdVatStation.LID_ASIDE && !Boolean.FALSE.equals(wanted)) {
             cover(station, player, -2);
-        } else if (Boolean.FALSE.equals(wanted) && lid == EdVatStation.LID_ON) {
+        } else if (lid == EdVatStation.LID_ON && Boolean.FALSE.equals(wanted)) {
             lift(station, player);
         }
-        // What must stay off, or could not go back on (something stands on the vat), goes to the cook, or onto the vat's top
-        // where nobody is left to take it.
+    }
+
+    /**
+     * Every tick of a vat on the server: a lid set aside waits for its place on the rim. Where something was put on the vat meanwhile, or the
+     * station was turned off, it drops as an item, so that it is never lost out of sight.
+     */
+    public static void keepLid(Level level, BlockPos pos, KitchenEdVat vat) {
         ItemStack aside = vat.handson$lidAside();
-        if (!aside.isEmpty()) {
-            vat.handson$setLidAside(ItemStack.EMPTY);
-            if (player != null) {
-                give(player, aside);
-            } else {
-                Block.popResource(station.level(), station.pos().above(), aside);
-            }
+        BlockPos above = pos.above();
+        if (aside.isEmpty() || HandsOnConfig.edVat() && level.getBlockState(above).canBeReplaced()) {
+            return;
+        }
+        vat.handson$setLidAside(ItemStack.EMPTY);
+        Block.popResource(level, above, aside);
+    }
+
+    /** A recipe picked in the book that ages under the lid brings the cook's own, set aside, when the vat has none. */
+    private void bringLid(StationContext station, Player player, KitchenEdVat.Aging recipe) {
+        if (lid(station) != EdVatStation.LID_NONE || recipe.stages().stream().noneMatch(KitchenEdVat.Stage::lid)
+                || current(station.level()).filter(making -> making.id().equals(recipe.id())).isEmpty()
+                || !station.level().getBlockState(station.pos().above()).canBeReplaced()) {
+            return;
+        }
+        int slot = lidSlot(player.getInventory());
+        if (slot >= 0) {
+            vat.handson$setLidAside(player.getInventory().getItem(slot).split(1));
+            player.getInventory().setChanged();
         }
     }
 
@@ -284,10 +302,6 @@ public final class EdVatLogic implements StationLogic {
     public void tick(StationContext station) {
         if (vat == null) {
             return;
-        }
-        if (!station.level().isClientSide() && station.users().isEmpty() && !vat.handson$lidAside().isEmpty()) {
-            // Nobody left to take the lid: it goes as the vat wants it.
-            settle(station, null);
         }
         refresh(station);
     }
@@ -341,6 +355,7 @@ public final class EdVatLogic implements StationLogic {
                     // A recipe picked in the book takes the lid off for its things to go in.
                     lift(station, player);
                     fill(station, player, recipe, data.getBoolean(EdVatStation.ALL) ? FILL_MOST : 1);
+                    bringLid(station, player, recipe);
                     giveBackContainers(station.level(), player);
                 });
             }

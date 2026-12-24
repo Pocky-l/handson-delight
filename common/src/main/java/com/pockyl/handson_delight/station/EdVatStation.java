@@ -91,7 +91,8 @@ public final class EdVatStation {
 
     /**
      * The vat's block is hidden while somebody works at it, and the lid block on it with it: the scene shows the open vat and moves
-     * the lid. While nobody does, both are the blocks themselves; Extra Delight sends the vat's content to the clients near it, and
+     * the lid. While nobody does, both are the blocks themselves (the vat's in this mod's open model, {@code PotPack}), and the
+     * scene draws only what is in the vat and a lid set aside; Extra Delight sends the vat's content to the clients near it, and
      * each of them reads it with its own copy of the logic for what the scene shows of it.
      */
     public static final StationType TYPE = Diegesis.station(ID)

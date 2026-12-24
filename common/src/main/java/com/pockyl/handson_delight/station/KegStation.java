@@ -20,6 +20,7 @@ import com.pockyl.diegesis.api.state.StationSchema;
 import com.pockyl.diegesis.api.state.TankSpec;
 import com.pockyl.diegesis.api.station.StationType;
 import com.pockyl.handson_delight.HandsOnDelight;
+import com.pockyl.handson_delight.KitchenRecipes;
 import com.pockyl.handson_delight.platform.Platform;
 
 import java.util.List;
@@ -162,6 +163,9 @@ public final class KegStation {
         if (Platform.INSTANCE.isLoaded(MOD_ID)) {
             Diegesis.register(TYPE);
             Diegesis.register(STANDING_TYPE);
+            // The badge, the book and what may be poured or tapped are read on the client too.
+            KitchenRecipes.sync(() -> BuiltInRegistries.RECIPE_TYPE.getValue(Identifier.fromNamespaceAndPath(MOD_ID, "fermenting")));
+            KitchenRecipes.sync(() -> BuiltInRegistries.RECIPE_TYPE.getValue(Identifier.fromNamespaceAndPath(MOD_ID, "keg_pouring")));
         }
         if (Platform.INSTANCE.isLoaded(HEARTH_MOD_ID)) {
             Diegesis.register(HEARTH_TYPE);

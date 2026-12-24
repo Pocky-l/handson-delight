@@ -13,11 +13,10 @@ neoForge {
 // Minecraft 26.1.2: EMI and most addon mods have no 26.1.2 Fabric builds yet, so what compiles against them is left out of the
 // build (the sources stay). The loader projects leave out the same files. The addon mixins are also left out
 // of handson_delight.mixins.json; the rest of the addon support finds the addons at runtime and stays dormant without them.
-// Cultural Delights and Chopper's Delight have one: the mixins of the oven and vat and of the decorated board are built against
-// them. Cooking for Blockheads' oven mixins name its classes only by string.
+// Cultural Delights, Chopper's Delight and Brewin' and Chewin' (as its Fly port) have one: the mixins of the oven and vat, of the
+// decorated board and of the keg are built against them. Cooking for Blockheads' oven mixins name its classes only by string.
 ext.compatSources = [
         'com/pockyl/handson_delight/compat/emi/**',
-        'com/pockyl/handson_delight/mixin/KegMixin.java',
 ]
 sourceSets.main.java.exclude(compatSources)
 
@@ -41,6 +40,9 @@ dependencies {
     compileOnly("maven.modrinth:cultural-delights:${cultural_delights_fabric_version}") { transitive = false }
     // Chopper's Delight's decorated board is a board station: its mixins are compiled against its 26.1.2 Fabric build.
     compileOnly("maven.modrinth:choppers-delight:${choppers_delight_fabric_version}") { transitive = false }
+    // Brewin' and Chewin' Fly, the port of Brewin' and Chewin' past 1.21.1: its keg is a station, the mixin into it is compiled against
+    // its 26.1.2 Fabric build.
+    compileOnly("maven.modrinth:brewin-and-chewin-fly:${brewin_and_chewin_fly_version}") { transitive = false }
 }
 
 repositories {

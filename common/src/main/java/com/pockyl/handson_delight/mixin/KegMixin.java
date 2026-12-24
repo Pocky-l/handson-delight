@@ -1,5 +1,6 @@
 package com.pockyl.handson_delight.mixin;
 
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.RecipeCraftingHolder;
@@ -30,17 +31,22 @@ import com.pockyl.handson_delight.KitchenRecipes;
 import com.pockyl.handson_delight.station.KitchenKeg;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * Brewin' and Chewin's keg as a {@link KitchenKeg}: it ferments as it always does, the station only reads it and uses it by hand. The
- * keg's code is the same on both loaders and counts liquids in the loader's unit (droplets on Fabric): the station gets millibuckets.
+ * Brewin' and Chewin's keg as a {@link KitchenKeg}: it ferments as it always does, the station only reads it and uses it by hand. On
+ * this Minecraft it is the keg of Brewin' and Chewin' Fly, the Fabric port under the same id and class names. It counts liquids in the
+ * loader's unit (droplets on Fabric): the station gets millibuckets.
  * Members the keg inherits from Minecraft are called through Minecraft's own types, so that the Fabric jar names them as Fabric does.
  */
 @Pseudo
 @Mixin(value = KegBlockEntity.class, remap = false)
 abstract class KegMixin implements KitchenKeg {
+    /** A bucketful, in millibuckets. */
+    @Unique
+    private static final int BUCKET = 1000;
     @Shadow
     @Final
     private AbstractedItemHandler inventory;
@@ -111,10 +117,17 @@ abstract class KegMixin implements KitchenKeg {
 
     @Override
     public boolean handson$canTap(ItemStack stack) {
+        if (stack.isEmpty() || fluidTank.isEmpty()) {
+            return false;
+        }
+        AbstractedFluidStack inside = fluidTank.getAbstractedFluid();
+        if (stack.is(Items.BUCKET)) {
+            // The port has a bucket of every drink: an empty one is filled with whatever the keg holds a bucketful of.
+            return handson$millibuckets(inside.amount()) >= BUCKET && !handson$self().getBucketForFluid(inside).isEmpty();
+        }
         Optional<KegPouringRecipe> recipe = handson$recipeFor(stack);
-        return recipe.isPresent() && ItemStack.isSameItem(stack, recipe.get().getContainer()) && !fluidTank.isEmpty()
-                && fluidTank.getAbstractedFluid().fluid() == recipe.get().getRawFluid().fluid()
-                && fluidTank.getAbstractedFluid().amount() >= recipe.get().getLoaderAmount();
+        return recipe.isPresent() && ItemStack.isSameItem(stack, recipe.get().getContainer()) && recipe.get().matchesFluid(stack, inside)
+                && inside.amount() >= recipe.get().getLoaderAmount();
     }
 
     @Override
@@ -127,7 +140,7 @@ abstract class KegMixin implements KitchenKeg {
             // A drink poured back: the same liquid, with room for it.
             KegPouringRecipe pouring = recipe.get();
             return pouring.canFill() && !ItemStack.isSameItem(stack, pouring.getContainer())
-                    && (fluidTank.isEmpty() || fluidTank.getAbstractedFluid().fluid() == pouring.getRawFluid().fluid())
+                    && (fluidTank.isEmpty() || pouring.matchesFluid(stack, fluidTank.getAbstractedFluid()))
                     && handson$loaderAmount() + pouring.getLoaderAmount() <= fluidTank.getFluidCapacity();
         }
         AbstractedFluidTank item = BrewinAndChewin.getHelper().getFluidContainerFromItem(stack.copyWithCount(1));
@@ -138,7 +151,8 @@ abstract class KegMixin implements KitchenKeg {
         if (!fluidTank.isEmpty() && fluidTank.getAbstractedFluid().fluid() != inside.fluid()) {
             return false;
         }
-        if (fluidTank.isEmpty() && handson$pouring().stream().noneMatch(pouring -> pouring.getFluid(stack).fluid() == inside.fluid())) {
+        if (fluidTank.isEmpty() && !KegBlockEntity.isDirectKegFluidContainer(stack)
+                && handson$pouring().stream().noneMatch(pouring -> pouring.matchesFluid(stack, inside))) {
             // The keg takes only liquids it knows a drink of, as its own use does.
             return false;
         }
@@ -162,8 +176,9 @@ abstract class KegMixin implements KitchenKeg {
         if (fluid == Fluids.EMPTY || handson$level() == null) {
             return ItemStack.EMPTY;
         }
+        AbstractedFluidStack drawn = new AbstractedFluidStack(fluid, BUCKET, DataComponentMap.EMPTY, FluidUnit.MILLIBUCKET, null);
         for (KegPouringRecipe pouring : handson$pouring()) {
-            if (pouring.getRawFluid().fluid() == fluid && !pouring.getOutput().isEmpty()) {
+            if (pouring.matchesFluid(ItemStack.EMPTY, drawn) && !pouring.getOutput().isEmpty()) {
                 return pouring.getOutput().copy();
             }
         }
@@ -185,7 +200,7 @@ abstract class KegMixin implements KitchenKeg {
             int baseAmount = baseFluid == Fluids.EMPTY ? 0 : handson$millibuckets(base.get().loaderAmount());
             Fluid resultFluid = recipe.getResult().left().map(AbstractedFluidStack::fluid).orElse(Fluids.EMPTY);
             ItemStack resultItem = recipe.getResult().right().map(ItemStack::copy).orElse(ItemStack.EMPTY);
-            recipes.add(new Fermenting(holder.id(), List.copyOf(recipe.getIngredients()), baseFluid, baseAmount, resultFluid, resultItem,
+            recipes.add(new Fermenting(holder.id().identifier(), List.copyOf(recipe.getIngredients()), baseFluid, baseAmount, resultFluid, resultItem,
                     recipe.getFermentTime(), recipe.getTemperature()));
         }
         return recipes;
@@ -220,7 +235,18 @@ abstract class KegMixin implements KitchenKeg {
 
     @Unique
     private Optional<KegPouringRecipe> handson$recipeFor(ItemStack stack) {
-        return handson$level() == null || stack.isEmpty() ? Optional.empty() : handson$self().getPouringRecipe(stack);
+        if (stack.isEmpty()) {
+            return Optional.empty();
+        }
+        // The keg's own look-up, over the recipes the station sends to clients: the keg asks only the server's.
+        return handson$pouring().stream().sorted(Comparator.comparing(pouring -> !pouring.isStrict()))
+                .filter(pouring -> handson$is(pouring, stack, pouring.getContainer()) || pouring.canFill() && handson$is(pouring, stack, pouring.getOutput()))
+                .filter(pouring -> fluidTank.isEmpty() || pouring.matchesFluid(stack, fluidTank.getAbstractedFluid())).findFirst();
+    }
+
+    @Unique
+    private static boolean handson$is(KegPouringRecipe pouring, ItemStack stack, ItemStack other) {
+        return pouring.isStrict() ? ItemStack.isSameItemSameComponents(stack, other) : ItemStack.isSameItem(stack, other);
     }
 
     @Unique

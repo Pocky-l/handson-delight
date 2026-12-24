@@ -2,6 +2,7 @@
 
 ## [1.10.0+26.1.2] - 2026-12-24
 ### Added
+- The keg of [Brewin' and Chewin' Fly](https://modrinth.com/mod/brewin-and-chewin-fly) is a station, lying or standing: ferment drinks under its lid and draw them at the tap, the fizzy ones with a hiss (GitHub #77).
 - The recipe book can hang nearer or farther and lean back, for shaders that blur it (GitHub #71): hold it with the left button by its cover or empty paper and turn the wheel, with Shift to lean it. A right click there puts it back. The numbers are `book.distance` and `book.tilt` in `config/handson_delight-book.properties`.
 
 ### Changed

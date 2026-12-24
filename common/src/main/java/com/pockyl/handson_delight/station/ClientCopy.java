@@ -4,6 +4,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
@@ -26,5 +27,13 @@ public final class ClientCopy {
         if (packet != null) {
             server.connection.send(packet);
         }
+    }
+
+    /** Sends {@code entity} as the server has it to every client that sees it; nothing on a client. */
+    public static void broadcast(BlockEntity entity) {
+        if (entity == null || entity.getLevel() == null || entity.getLevel().isClientSide()) {
+            return;
+        }
+        entity.getLevel().sendBlockUpdated(entity.getBlockPos(), entity.getBlockState(), entity.getBlockState(), Block.UPDATE_CLIENTS);
     }
 }

@@ -15,6 +15,7 @@ dependencies {
     compileOnly("maven.modrinth:farmers-delight-refabricated:${farmers_delight_refabricated_version}") { transitive = false }
     compileOnly("maven.modrinth:cultural-delights:${cultural_delights_fabric_version}") { transitive = false }
     compileOnly("maven.modrinth:choppers-delight:${choppers_delight_fabric_version}") { transitive = false }
+    compileOnly("maven.modrinth:brewin-and-chewin-fly:${brewin_and_chewin_fly_version}") { transitive = false }
     // The API is in Diegesis' common jar; the Fabric jar of the library plays in the game.
     compileOnly "com.pockyl.diegesis:common:${diegesis_version}"
     // The recipe viewers, compile only: the mod loads without them.
@@ -67,10 +68,11 @@ dependencies {
     // Not in the fabric-api jar: the module that runs the tests (the version fabric-api's POM names).
     gameTestMods 'net.fabricmc.fabric-api:fabric-gametest-api-v1:4.0.22+4a7fa0819e'
     // -Paddons: the addons with a 26.2 Fabric build whose stations open: Cultural Delights' oven and vat, Chopper's Delight's
-    // boards, Cooking for Blockheads' oven (with Balm).
+    // boards, Brewin' and Chewin' Fly's keg, Cooking for Blockheads' oven (with Balm).
     if (providers.gradleProperty('addons').isPresent()) {
         gameTestMods "maven.modrinth:cultural-delights:${cultural_delights_fabric_version}"
         gameTestMods "maven.modrinth:choppers-delight:${choppers_delight_fabric_version}"
+        gameTestMods "maven.modrinth:brewin-and-chewin-fly:${brewin_and_chewin_fly_version}"
         gameTestMods 'maven.modrinth:cooking-for-blockheads:5BNOzfAU' // Cooking for Blockheads 26.2.0.6
         gameTestMods 'maven.modrinth:balm:qLWYe5p7'                   // Balm 26.2.0.9, which it needs
     }

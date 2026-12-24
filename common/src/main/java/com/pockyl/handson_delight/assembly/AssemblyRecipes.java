@@ -948,6 +948,12 @@ public final class AssemblyRecipes {
         return assign(ingredients, layers, 0, used, taken, bottomOnly) ? taken : null;
     }
 
+    /** Which of {@code ingredients} each of {@code food} takes, in any order; null when that food is not the start of them. */
+    public static int[] assign(List<Ingredient> ingredients, List<ItemStack> food) {
+        int[] taken = new int[food.size()];
+        return food.size() <= ingredients.size() && assign(ingredients, food, 0, new boolean[ingredients.size()], taken, -1) ? taken : null;
+    }
+
     private static boolean assign(List<Ingredient> ingredients, List<ItemStack> layers, int next, boolean[] used, int[] taken,
             int bottomOnly) {
         if (next == layers.size()) {

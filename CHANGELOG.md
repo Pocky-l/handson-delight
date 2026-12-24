@@ -1,19 +1,13 @@
 # Changelog
 
-## [1.10.0] - 2026-12-23
+## [1.10.0] - 2026-12-25
 ### Added
-- Extra Delight's workstations are stations on Forge, with its [unofficial backport](https://modrinth.com/mod/extra-delight-unofficial-port) 1.1.6:
-  - the oven: lay the dough on its tray or pan, push it in and close the door;
-  - the mixing bowl: crack the eggs, pour the milk and stir with the spoon; pick butter in the recipe book while milk is in it, and the whipped cream stays in the bowl to become butter;
-  - the melting pot: melt chocolate, marshmallows or ice and draw it off into bottles;
-  - the vat: fill it, put on the lid and let it age;
-  - the chiller: an ice box whose doors swing open, with a mold on its shelf and a drip pan;
-  - the dough shaping board: roll the dough out with the pin and press the cutter into it.
+- The oven, mixing bowl, melting pot, vat, chiller and dough shaping board of Extra Delight's [unofficial backport](https://modrinth.com/mod/extra-delight-unofficial-port) are stations on Forge.
 - Each of the six can be turned off in `config/handson_delight.properties` and keeps its own menu then.
 - Extra Delight's box grater is rubbed over the food on the cutting board instead of chopping like a knife.
 - The endstone stove of [Ender's Delight](https://modrinth.com/mod/enders-delight) opens the stove station on Forge: lay the food on, turn it and take it off.
 - The baking mat of [Ube's Delight](https://modrinth.com/mod/ubes-delight) is a station on Forge: lay the food on it and roll it with the pin until the dough is ready.
-- The recipe book can hang nearer or farther and lean back, for shaders that blur it (GitHub #71): hold it with the left button by its cover or empty paper and turn the wheel, with Shift to lean it. A right click there puts it back. The numbers are `book.distance` and `book.tilt` in `config/handson_delight-book.properties`.
+- The recipe book can hang nearer or farther and lean back, for shaders that blur it (GitHub #71).
 - Beer and other fizzy drinks hiss softly as they run from the tap of [Brewin' and Chewin'](https://modrinth.com/mod/brewin-and-chewin)'s keg.
 - Dishes cooked at the stations count for [Meal Mastery](https://modrinth.com/mod/farmers-delight-meal-mastery), and its cooking speed bonus works at them (GitHub #75).
 

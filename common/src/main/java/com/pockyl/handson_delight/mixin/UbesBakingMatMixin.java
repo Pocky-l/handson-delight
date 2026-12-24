@@ -1,0 +1,188 @@
+package com.pockyl.handson_delight.mixin;
+
+import chefmooon.ubesdelight.common.block.BakingMatBlock;
+import chefmooon.ubesdelight.common.block.entity.BakingMatBlockEntity;
+import chefmooon.ubesdelight.common.crafting.BakingMatRecipe;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import vectorwing.farmersdelight.refabricated.inventory.ItemStackHandler;
+import vectorwing.farmersdelight.refabricated.inventory.RecipeWrapper;
+
+import com.pockyl.handson_delight.KitchenRecipes;
+import com.pockyl.handson_delight.RecipeParts;
+import com.pockyl.handson_delight.station.CaughtDrops;
+import com.pockyl.handson_delight.station.KitchenMat;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Ube's Delight's baking mat as a {@link KitchenMat}. Its rolls run as its own click and its dispenser run them; while the station
+ * rolls, what the mat throws out is caught for the cook ({@link CaughtDrops}).
+ */
+@Pseudo
+@Mixin(value = BakingMatBlockEntity.class, remap = false)
+abstract class UbesBakingMatMixin implements KitchenMat {
+    @Shadow
+    @Final
+    private ItemStackHandler inventory;
+    /** The recipe the cook means, tried before the mat's own search; null for none. */
+    @Unique
+    private Identifier handson$preferred;
+
+    @Unique
+    private Object handson$readFrom;
+    @Unique
+    private List<Baking> handson$bakings = List.of();
+
+    @Shadow
+    public abstract boolean processItemUsingTool(ItemStack tool, Player player);
+
+    @Unique
+    private BlockEntity handson$self() {
+        return (BlockEntity) (Object) this;
+    }
+
+    @Override
+    public List<ItemStack> handson$food() {
+        List<ItemStack> food = new ArrayList<>();
+        for (int slot = 0; slot < PLACES; slot++) {
+            if (!inventory.getStackInSlot(slot).isEmpty()) {
+                food.add(inventory.getStackInSlot(slot).copy());
+            }
+        }
+        return food;
+    }
+
+    @Override
+    public void handson$lay(List<ItemStack> food) {
+        for (int slot = 0; slot < PLACES; slot++) {
+            ItemStack stack = slot < food.size() ? food.get(slot) : ItemStack.EMPTY;
+            if (!ItemStack.matches(stack, inventory.getStackInSlot(slot))) {
+                inventory.setStackInSlot(slot, stack.copy());
+            }
+        }
+    }
+
+    @Override
+    public boolean handson$isWorked() {
+        BlockState state = handson$self().getBlockState();
+        return state.hasProperty(BakingMatBlock.PROCESSING) && state.getValue(BakingMatBlock.PROCESSING);
+    }
+
+    @Override
+    public void handson$release() {
+        Level level = handson$self().getLevel();
+        if (level != null && !level.isClientSide() && handson$isWorked()) {
+            level.setBlockAndUpdate(handson$self().getBlockPos(), handson$self().getBlockState().setValue(BakingMatBlock.PROCESSING, false));
+        }
+    }
+
+    @Override
+    public boolean handson$roll(ItemStack pin, Player player) {
+        return processItemUsingTool(pin, player);
+    }
+
+    @Override
+    public void handson$prefer(Identifier recipe) {
+        handson$preferred = recipe;
+    }
+
+    @Override
+    public List<Baking> handson$bakings() {
+        Level level = handson$self().getLevel();
+        if (level == null) {
+            return List.of();
+        }
+        Object recipes = KitchenRecipes.source(level);
+        if (recipes != handson$readFrom) {
+            handson$bakings = handson$read(level);
+            handson$readFrom = recipes;
+        }
+        return handson$bakings;
+    }
+
+    @Unique
+    private static List<Baking> handson$read(Level level) {
+        List<Baking> bakings = new ArrayList<>();
+        for (RecipeHolder<?> holder : KitchenRecipes.recipes(level)) {
+            if (!(holder.value() instanceof BakingMatRecipe mat) || mat.getIngredients().isEmpty() || mat.getResultList().isEmpty()) {
+                continue;
+            }
+            List<ItemStack> stages = new ArrayList<>();
+            for (Ingredient stage : mat.getProcessStages()) {
+                ItemStack[] items = RecipeParts.items(stage);
+                if (items.length > 0) {
+                    // The mat lays the first item of a stage.
+                    stages.add(items[0].copyWithCount(1));
+                }
+            }
+            bakings.add(new Baking(holder.id().identifier(), List.copyOf(mat.getIngredients()), List.copyOf(stages), mat.getTool(),
+                    mat.getResultList().get(0).create()));
+        }
+        return List.copyOf(bakings);
+    }
+
+    /** Two recipes may take the same food: the one the cook means goes first, as long as the food and the tool are still its own. */
+    @Inject(method = "getMatchingRecipe", at = @At("HEAD"), cancellable = true)
+    private void handson$preferredFirst(RecipeWrapper food, ItemStack tool, Player player, ServerLevel level,
+            CallbackInfoReturnable<Optional<RecipeHolder<BakingMatRecipe>>> callback) {
+        if (handson$preferred == null) {
+            return;
+        }
+        RecipeHolder<?> holder = KitchenRecipes.byId(level, handson$preferred).orElse(null);
+        if (holder != null && holder.value() instanceof BakingMatRecipe recipe && recipe.matches(food, level)
+                && recipe.getTool().test(tool)) {
+            callback.setReturnValue(Optional.of(new RecipeHolder<>(holder.id(), recipe)));
+        }
+    }
+
+    /** What the mat throws out beside it goes to the cook whose roll it was. */
+    @Inject(method = "spawnResults", at = @At("HEAD"), cancellable = true, require = 0)
+    private void handson$toTheCook(List<ItemStack> results, CallbackInfo callback) {
+        BlockPos pos = handson$self().getBlockPos();
+        boolean caught = false;
+        for (ItemStack stack : results) {
+            // Every one is caught or none: whether something catches does not change between them.
+            caught = CaughtDrops.take(stack, pos.getX() + 0.5, pos.getY() + 0.2, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
+        }
+        if (caught) {
+            callback.cancel();
+        }
+    }
+
+    /** Many rolls at one click are heard once. */
+    @Inject(method = "playSound", at = @At("HEAD"), cancellable = true, require = 0)
+    private void handson$heardOnce(SoundEvent sound, float volume, float pitch, CallbackInfo callback) {
+        if (CaughtDrops.isQuiet()) {
+            callback.cancel();
+        }
+    }
+
+    /** And throw their crumbs once. */
+    @Inject(method = "spawnParticles", at = @At("HEAD"), cancellable = true, require = 0)
+    private static void handson$crumbsOnce(Level level, BlockPos pos, ItemStack stack, int count, CallbackInfo callback) {
+        if (CaughtDrops.isQuiet()) {
+            callback.cancel();
+        }
+    }
+}

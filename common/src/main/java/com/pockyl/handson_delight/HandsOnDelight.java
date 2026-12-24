@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 
+import com.pockyl.handson_delight.station.BakingMatStation;
 import com.pockyl.handson_delight.station.BasinStation;
 import com.pockyl.handson_delight.station.BowlStation;
 import com.pockyl.handson_delight.station.ChoppingBlockStation;
@@ -74,6 +75,9 @@ public final class HandsOnDelight {
         }
         if (HandsOnConfig.cuisineBoard()) {
             CuisineBoardStation.register();
+        }
+        if (HandsOnConfig.bakingMat()) {
+            BakingMatStation.register();
         }
         if (HandsOnConfig.choppingBlock()) {
             ChoppingBlockStation.register();

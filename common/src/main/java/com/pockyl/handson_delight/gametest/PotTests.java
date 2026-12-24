@@ -1173,6 +1173,8 @@ public final class PotTests {
         private final StationType type;
         private final StationState state;
         final List<Player> users = new ArrayList<>();
+        /** The last data each effect was played with, as the clients would get it. */
+        final Map<Identifier, CompoundTag> effects = new HashMap<>();
 
         TestStation(Level level, BlockPos pos) {
             this(level, pos, CookingPotStation.TYPE);
@@ -1222,6 +1224,7 @@ public final class PotTests {
 
         @Override
         public void effect(Identifier effect, String node, CompoundTag data) {
+            effects.put(effect, data.copy());
         }
     }
 }

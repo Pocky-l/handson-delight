@@ -145,6 +145,8 @@ Built on [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis).
   like the cooking pot. An [Iron's Spells 'n Spellbooks](https://modrinth.com/mod/irons-spells-n-spellbooks) scroll
   clicked on it hangs over its rim and its school shows on the pot: a fire scroll burns under it and heats it. Dishes
   that need a school wait for their scroll, which blinks on the badge and stands with them in the book.
+- **Baking mat** of [Ube's Delight](https://modrinth.com/mod/ubes-delight). Lay the food on it and roll it with the rolling pin,
+  stage after stage, until the dough is ready.
 - **Mixing bowl** of [Extra Delight](https://modrinth.com/mod/extradelight). Drop the food in, pour liquids from their
   bottles and buckets, crack eggs over the rim (a right click cracks one for its white and gives you the yolk). Your
   spoon or whisk stands in the bowl: click its handle and stir, each circle round the bowl is a stir, and everything in
@@ -232,7 +234,7 @@ How much of each mod's kitchen opens as stations right in the world. A dash mean
 | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/immortalers-delight.png" width="20" height="20" align="top"> [Immortalers Delight](https://modrinth.com/mod/immortalers-delight) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-0.png" width="64" height="8"> *planned* | | |
 | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/legendary-delicacies.png" width="20" height="20" align="top"> [Legendary Delicacies](https://www.curseforge.com/minecraft/mc-mods/legendary-delicacies) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-0.png" width="64" height="8"> *planned* | | |
 | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/survivors-delight.png" width="20" height="20" align="top"> [Survivor's Delight](https://www.curseforge.com/minecraft/mc-mods/survivors-delight) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-0.png" width="64" height="8"> *planned* | | |
-| <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/ubes-delight.png" width="20" height="20" align="top"> [Ube's Delight](https://modrinth.com/mod/ubes-delight) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-0.png" width="64" height="8"> *planned* | | |
+| <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/ubes-delight.png" width="20" height="20" align="top"> [Ube's Delight](https://modrinth.com/mod/ubes-delight) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-100.png" width="64" height="8"> 100% | ✅ | ✅ |
 | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/vintage-delight.png" width="20" height="20" align="top"> [Vintage Delight](https://modrinth.com/mod/vintage-delight) | <img src="https://cdn.jsdelivr.net/gh/Pocky-l/handson-delight@main/docs/compat/bar-0.png" width="64" height="8"> *planned* | | |
 
 </details>
@@ -278,6 +280,7 @@ which each player sets in their own file.
 | `kettle` | `true` | The kettles of Farmer's Respite and Youkai's Feasts as stations. Off, each is used as before |
 | `grill`, `basin` | `true` | Barbeque's Delight's grill and ingredients basin as stations. Off, they are used as before |
 | `cuisine_board` | `true` | Youkai's Feasts' cuisine board as a station. Off, it is used as before |
+| `baking_mat` | `true` | Ube's Delight's baking mat as a station. Off, it is used as before |
 | `chopping_block` | `true` | Sable Trees' chopping block (a tree's stump) as a station. Off, it is used as before |
 | `youkai_pots` | `true` | Youkai's Feasts' small iron pot, short iron pot and stockpot as stations. Off, they are used as before. They keep their own cooking times |
 | `youkai_steamer` | `true` | Youkai's Feasts' steamer as a station. Off, it is used as before. It keeps its own steaming times |

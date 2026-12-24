@@ -21,6 +21,7 @@
     "OvenMixin",
     "VatMixin",
     "VatUprightMixin",
+    "UbesBakingMatMixin",
     "DecoratedBoardMixin",
     "CfbOvenTopMixin",
     "ShapedRecipeAccessor",

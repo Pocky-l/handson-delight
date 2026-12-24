@@ -29,6 +29,7 @@ public final class BlockSounds {
     public static final SoundEvent WOOD_BREAK = get(SoundEvents.WOOD.breakSound());
     public static final SoundEvent WOOD_HIT = get(SoundEvents.WOOD.hitSound());
     public static final SoundEvent WOOD_PLACE = get(SoundEvents.WOOD.placeSound());
+    public static final SoundEvent WOOD_STEP = get(SoundEvents.WOOD.stepSound());
     public static final SoundEvent WOOL_STEP = get(SoundEvents.WOOL.stepSound());
 
     private BlockSounds() {

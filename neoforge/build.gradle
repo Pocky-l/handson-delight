@@ -201,7 +201,7 @@ if (providers.gradleProperty('addons').isPresent()) {
                     'rustic-delight:sAaG4pSA',        // Rustic Delight 1.7.1
                     "ubes-delight:${ubes_delight_version}", // Ube's Delight neoforge-1.21.1-0.4.15: its baking mat
                     'crabbers-delight:j5Nzh8kh',      // Crabber's Delight 1.3.1
-                    "cultural-delights:${cultural_delights_version}", // Cultural Delights 0.19.8-1.21.1
+                    "cultural-delights:${cultural_delights_version}", // Cultural Delights 0.19.9-1.21.1
                     'barbeques-delight-forge:rvUhMw6d', // Barbeque's Delight 1.3.0
                     'festive-delight:FP8ZwEus',       // Festive Delight 2.0.0
                     "farmers-spell:${farmers_spell_version}", // Farmer's Spell 'n Spell Book 1.0.7.1: its alchemist pot

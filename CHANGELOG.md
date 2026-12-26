@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.11.1+1.21.1] - 2026-12-26
+### Fixed
+- [Cultural Delights](https://modrinth.com/mod/cultural-delights) 0.19.9 on NeoForge: a cold oven can be lit with a flint and steel or a fire charge, and put out with a shovel or a water bucket. Before, the click opened the station and the oven stayed cold.
+
 ## [1.11.0+1.21.1] - 2026-12-25
 ### Added
 - The baking mat of [Ube's Delight](https://modrinth.com/mod/ubes-delight) is a station: lay the food on it and roll it with the pin until the dough is ready.

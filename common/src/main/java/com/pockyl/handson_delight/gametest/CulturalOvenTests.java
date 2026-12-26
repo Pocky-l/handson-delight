@@ -1,17 +1,23 @@
 package com.pockyl.handson_delight.gametest;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.handson_delight.platform.Platform;
@@ -138,6 +144,48 @@ public final class CulturalOvenTests {
         helper.assertFalse(OvenLogic.isOpen(setup.station), "an oven left alone is shut");
         helper.assertFalse(helper.getLevel().getBlockState(setup.pos).getValue(BlockStateProperties.OPEN), "the block shows it shut");
         helper.succeed();
+    }
+
+    /**
+     * An oven lit by hand (Cultural Delights 0.19.9, its option on): a flint and steel lights it and a shovel puts it out, clicked on
+     * the block as a player does, and neither opens the station. An empty hand opens it lit or cold. An oven heated from below opens
+     * with a flint and steel too: it has no use for one.
+     */
+    public static void fireIsLitOnTheOvenItself(GameTestHelper helper) {
+        Setup setup = oven(helper);
+        if (setup == null) {
+            return;
+        }
+        ServerPlayer cook = TestPlayers.serverPlayer(helper, "cook");
+        BlockState cold = helper.getLevel().getBlockState(setup.pos).setValue(BlockStateProperties.LIT, false);
+        helper.getLevel().setBlockAndUpdate(setup.pos, cold);
+        helper.assertTrue(opens(cook, setup.pos), "an empty hand opens a cold oven");
+        cook.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.FLINT_AND_STEEL));
+        if (!CulturalOven.isLitByHand()) {
+            helper.assertTrue(opens(cook, setup.pos), "an oven heated from below opens with a flint and steel");
+            helper.succeed();
+            return;
+        }
+        helper.assertFalse(opens(cook, setup.pos), "a flint and steel is for the cold oven, not for the station");
+        use(cook, setup.pos);
+        helper.assertTrue(helper.getLevel().getBlockState(setup.pos).getValue(BlockStateProperties.LIT), "the flint and steel lit it");
+        helper.assertTrue(opens(cook, setup.pos), "a lit oven opens with a flint and steel in the hand");
+        cook.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
+        helper.assertFalse(opens(cook, setup.pos), "a water bucket is for the fire");
+        cook.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SHOVEL));
+        helper.assertFalse(opens(cook, setup.pos), "a shovel is for the fire");
+        use(cook, setup.pos);
+        helper.assertFalse(helper.getLevel().getBlockState(setup.pos).getValue(BlockStateProperties.LIT), "the shovel put it out");
+        helper.succeed();
+    }
+
+    private static boolean opens(Player player, BlockPos pos) {
+        return OvenStation.TYPE.openCondition().test(player, pos, player.level().getBlockState(pos));
+    }
+
+    private static void use(ServerPlayer player, BlockPos pos) {
+        player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false));
     }
 
     /**

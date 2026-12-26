@@ -196,9 +196,13 @@ public final class OvenStation {
         return !player.isSecondaryUseActive() && EdOven.of(player.level().getBlockEntity(pos)) != null;
     }
 
-    /** Sneaking keeps Cultural Delights' oven's own menu. */
+    /** Sneaking keeps Cultural Delights' oven's own menu; what lights it or puts it out is used on the oven itself. */
     private static boolean opensCultural(Player player, BlockPos pos, BlockState state) {
-        return !player.isSecondaryUseActive() && CulturalOven.of(player.level().getBlockEntity(pos)) != null;
+        if (player.isSecondaryUseActive()) {
+            return false;
+        }
+        CulturalOven oven = CulturalOven.of(player.level().getBlockEntity(pos));
+        return oven != null && !oven.tendsFire(player.getMainHandItem());
     }
 
     /**

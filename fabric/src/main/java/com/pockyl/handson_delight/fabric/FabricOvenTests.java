@@ -66,6 +66,11 @@ public final class FabricOvenTests implements FabricGameTest {
         CulturalOvenTests.aWaitingDishGoesWithTheCookWhoLeaves(helper);
     }
 
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void fireIsLitOnTheOvenItself(GameTestHelper helper) {
+        CulturalOvenTests.fireIsLitOnTheOvenItself(helper);
+    }
+
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void everyLooseBakingLaidByHand(GameTestHelper helper) {
         CulturalOvenTests.everyLooseBakingLaidByHand(helper);

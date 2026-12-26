@@ -1,7 +1,13 @@
 package com.pockyl.handson_delight.station;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.FireChargeItem;
+import net.minecraft.world.item.FlintAndSteelItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -19,12 +25,14 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * Cultural Delights' oven, as the oven station sees it. Its block entity keeps an item handler of the loader's own class (NeoForge's,
  * or Refabricated's on Fabric), so it is reached by name: the same field and method names in both of its builds, no class of that mod
  * needed. Slots as its menu has them: nine for what bakes, a 3 x 3 grid, then the output. It bakes by itself, the whole tray as one set
- * into a dish, while the block under it is a heat source of Farmer's Delight; the station only reads it and puts things in and out.
+ * into a dish, while the block under it is a heat source of Farmer's Delight or, since 0.19.9, while it is lit by hand
+ * ({@link #isLitByHand}); the station only reads it and puts things in and out.
  * With the door open the heat goes: its count of how far it has baked stays where it was ({@link #whileDoor}).
  */
 public final class CulturalOven implements KitchenOven {
@@ -38,7 +46,12 @@ public final class CulturalOven implements KitchenOven {
     public static final ResourceLocation BAKING = ResourceLocation.fromNamespaceAndPath(MOD_ID, "baking");
     public static final ResourceLocation BAKING_SHAPED = ResourceLocation.fromNamespaceAndPath(MOD_ID, "baking_shaped");
 
+    private static final String CONFIG = "com.baisylia.culturaldelights.Configuration";
+    private static final TagKey<Item> WATER_BUCKETS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "buckets/water"));
+
     private static Class<?> entityClass;
+    /** Its option {@code ovenWorksWithoutHeatSource}; null before 0.19.9, whose oven only knows the heat under it. */
+    private static Supplier<?> litByHand;
     private static Field progressField;
     private static Field totalField;
     private static Method handlerMethod;
@@ -82,12 +95,39 @@ public final class CulturalOven implements KitchenOven {
             progressField = progress;
             totalField = total;
             handlerMethod = handler;
+            litByHand = litByHandOption(type.getClassLoader());
             entityClass = type;
             return true;
         } catch (ReflectiveOperationException | RuntimeException e) {
             fail(e);
             return false;
         }
+    }
+
+    private static Supplier<?> litByHandOption(ClassLoader loader) {
+        try {
+            return Class.forName(CONFIG, true, loader).getField("OVEN_WORKS_WITHOUT_HEAT_SOURCE").get(null) instanceof Supplier<?> option
+                    ? option : null;
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+    }
+
+    /** Whether it is lit and put out by hand, as Farmer's Delight's stove, instead of by the heat under it: the mod's own option. */
+    public static boolean isLitByHand() {
+        return litByHand != null && Boolean.TRUE.equals(litByHand.get());
+    }
+
+    /**
+     * Whether {@code held} lights this oven or puts it out, by the oven's own rules: a flint and steel or a fire charge on a cold one,
+     * a shovel or a water bucket on a lit one. The station has no use for them there, and only the block itself can do it.
+     */
+    public boolean tendsFire(ItemStack held) {
+        if (!isLitByHand()) {
+            return false;
+        }
+        return isHot() ? held.is(ItemTags.SHOVELS) || held.is(WATER_BUCKETS)
+                : held.getItem() instanceof FlintAndSteelItem || held.getItem() instanceof FireChargeItem;
     }
 
     private static void fail(Exception e) {
@@ -205,12 +245,12 @@ public final class CulturalOven implements KitchenOven {
         return isHeated(entity.getBlockState());
     }
 
-    /** Whether the block under it heats it: the oven lights itself by that every tick. */
+    /** Whether it is lit: by hand, or by the oven itself every tick while the block under it heats it. */
     public static boolean isHeated(BlockState state) {
         return state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT);
     }
 
-    /** A set that makes a dish lies on the tray, and no heat under it. */
+    /** A set that makes a dish lies on the tray, and the oven is cold. */
     @Override
     public boolean waitsForHeat() {
         Level level = entity.getLevel();

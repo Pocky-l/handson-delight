@@ -890,6 +890,11 @@ public final class ModGameTests {
         VatTests.everyAgingFromItsFoodDroppedIn(helper);
     }
 
+    @GameTest(template = "empty")
+    public static void fireIsLitOnTheOvenItself(GameTestHelper helper) {
+        CulturalOvenTests.fireIsLitOnTheOvenItself(helper);
+    }
+
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void sausagesAndMashLaidByHandBake(GameTestHelper helper) {
         CulturalOvenTests.sausagesAndMashLaidByHandBake(helper);

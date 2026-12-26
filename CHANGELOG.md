@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.11.1+1.21.1] - Unreleased
+## [1.11.1+1.21.1] - 2026-12-27
 ### Fixed
 - [Cultural Delights](https://modrinth.com/mod/cultural-delights) 0.19.9 on NeoForge: a cold oven can be lit with a flint and steel or a fire charge, and put out with a shovel or a water bucket.
 
